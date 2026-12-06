@@ -72,13 +72,26 @@ A player can also appear on its own under *Devices & services > Discovered*; use
 You can change the switch later in the integration's options. Discovery uses SSDP, so Home Assistant needs to be on the
 same network segment and the player needs to be on. If nothing is found you are offered manual entry.
 
+## Polling
+
+*Settings > Devices & services > Sony UBP > Configure* has two intervals, in seconds:
+
+| Option | Default | Recommended minimum |
+| --- | --- | --- |
+| While the player is **on** | 10 | 5 |
+| While the player is **off** | 30 | 15 |
+
+The minimums are advice only. Any value above zero is accepted, and a warning is logged if you go below the
+recommendation. Lower values can make the player unresponsive. After a power command the integration polls every 5 s
+for about a minute regardless. An older single `scan_interval` setting is read as the "on" interval.
+
 ## Known limits
 
 These are properties of the player, not bugs (see the protocol notes):
 
 - **Play vs. pause cannot be detected.** `playing` means a disc or app is up: its menu, playing, or paused all look the same.
 - **No disc title or artwork** is exposed, only the format.
-- **Polling is deliberately gentle** (default 10 s, minimum 5 s). The player's network stack gets unreliable under heavy polling or overlapping commands.
+- **Polling is deliberately gentle.** The player's network stack gets unreliable under heavy polling or overlapping commands. See *Polling* below.
 - Picking an app in the source list **restarts it** if it is already running.
 - The player must be on while you add it.
 
@@ -87,6 +100,11 @@ These are properties of the player, not bugs (see the protocol notes):
 Quick Start mode (fast boot) may make the player's behavior less predictable: In limited testing, `viewing` went missing while
 DIAL still reported the player running. The integration treats a
 disc as active if **either** signal says so, so it works either way. If you see odd behavior, try turning Quick Start off. Quick Start is required for power on commands.
+
+## Icon
+
+The integration ships Home Assistant's Sony brand images in `custom_components/sony_ubp/brand/`. Home Assistant
+2026.3 or newer is needed to show local brand images; older versions show the generic icon.
 
 ## Troubleshooting
 

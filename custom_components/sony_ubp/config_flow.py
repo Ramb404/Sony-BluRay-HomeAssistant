@@ -34,11 +34,12 @@ from .const import (
     CONF_PIN,
     CONF_SCAN_INTERVAL,
     DEFAULT_NAME,
-    DEFAULT_SCAN_INTERVAL,
+    CONF_SCAN_INTERVAL_OFF,
+    CONF_SCAN_INTERVAL_ON,
+    DEFAULT_SCAN_INTERVAL_OFF,
+    DEFAULT_SCAN_INTERVAL_ON,
     DOMAIN,
     IRCC_SSDP_ST,
-    MAX_SCAN_INTERVAL,
-    MIN_SCAN_INTERVAL,
 )
 
 PIN_SCHEMA = vol.Schema({vol.Required(CONF_PIN): str})
@@ -355,6 +356,11 @@ class SonyBdpConfigFlow(ConfigFlow, domain=DOMAIN):
         )
 
 
+# Any positive number of seconds is accepted; the recommended minimums are
+# advice only (see the option descriptions) and a warning is logged below them.
+_interval_validator = vol.All(vol.Coerce(float), vol.Range(min=0, min_included=False))
+
+
 class SonyBdpOptionsFlow(OptionsFlow):
     """Polling interval and auto discovery."""
 
@@ -369,12 +375,18 @@ class SonyBdpOptionsFlow(OptionsFlow):
             data_schema=vol.Schema(
                 {
                     vol.Required(
-                        CONF_SCAN_INTERVAL,
-                        default=options.get(CONF_SCAN_INTERVAL, DEFAULT_SCAN_INTERVAL),
-                    ): vol.All(
-                        vol.Coerce(int),
-                        vol.Range(min=MIN_SCAN_INTERVAL, max=MAX_SCAN_INTERVAL),
-                    ),
+                        CONF_SCAN_INTERVAL_ON,
+                        default=options.get(
+                            CONF_SCAN_INTERVAL_ON,
+                            options.get(CONF_SCAN_INTERVAL, DEFAULT_SCAN_INTERVAL_ON),
+                        ),
+                    ): _interval_validator,
+                    vol.Required(
+                        CONF_SCAN_INTERVAL_OFF,
+                        default=options.get(
+                            CONF_SCAN_INTERVAL_OFF, DEFAULT_SCAN_INTERVAL_OFF
+                        ),
+                    ): _interval_validator,
                     vol.Required(
                         CONF_AUTO_DISCOVERY,
                         default=options.get(CONF_AUTO_DISCOVERY, True),

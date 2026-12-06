@@ -8,12 +8,17 @@ CONF_CLIENT_ID = "client_id"
 CONF_PIN = "pin"
 CONF_MAC = "mac"
 CONF_MODEL = "model"
-CONF_SCAN_INTERVAL = "scan_interval"
+CONF_SCAN_INTERVAL = "scan_interval"  # legacy single option, read as the "on" interval
+CONF_SCAN_INTERVAL_ON = "scan_interval_on"
+CONF_SCAN_INTERVAL_OFF = "scan_interval_off"
 CONF_AUTO_DISCOVERY = "auto_discovery"
 
-DEFAULT_SCAN_INTERVAL = 10
-MIN_SCAN_INTERVAL = 5
-MAX_SCAN_INTERVAL = 120
+# Seconds between polls while the player is on / off. The minimums are only
+# recommendations (a warning is logged below them), never enforced.
+DEFAULT_SCAN_INTERVAL_ON = 10
+DEFAULT_SCAN_INTERVAL_OFF = 30
+RECOMMENDED_MIN_INTERVAL_ON = 5
+RECOMMENDED_MIN_INTERVAL_OFF = 15
 DEFAULT_NAME = "Sony Blu-ray Player"
 CLIENT_NAME = "Home Assistant"
 

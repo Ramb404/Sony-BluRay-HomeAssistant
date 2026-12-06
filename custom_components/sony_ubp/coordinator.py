@@ -32,8 +32,13 @@ from .const import (
     BOOST_SECONDS,
     CONF_MAC,
     CONF_SCAN_INTERVAL,
-    DEFAULT_SCAN_INTERVAL,
+    CONF_SCAN_INTERVAL_OFF,
+    CONF_SCAN_INTERVAL_ON,
+    DEFAULT_SCAN_INTERVAL_OFF,
+    DEFAULT_SCAN_INTERVAL_ON,
     DOMAIN,
+    RECOMMENDED_MIN_INTERVAL_OFF,
+    RECOMMENDED_MIN_INTERVAL_ON,
     WAKE_COOLDOWN,
 )
 
@@ -66,15 +71,38 @@ class SonyBdpCoordinator(DataUpdateCoordinator[SonyBdpData]):
     def __init__(
         self, hass: HomeAssistant, entry: SonyBdpConfigEntry, client: SonyBdpClient
     ) -> None:
-        self._base_interval = timedelta(
-            seconds=entry.options.get(CONF_SCAN_INTERVAL, DEFAULT_SCAN_INTERVAL)
+        options = entry.options
+        on_seconds = float(
+            options.get(
+                CONF_SCAN_INTERVAL_ON,
+                options.get(CONF_SCAN_INTERVAL, DEFAULT_SCAN_INTERVAL_ON),
+            )
         )
+        off_seconds = float(
+            options.get(CONF_SCAN_INTERVAL_OFF, DEFAULT_SCAN_INTERVAL_OFF)
+        )
+        if on_seconds < RECOMMENDED_MIN_INTERVAL_ON:
+            _LOGGER.warning(
+                "Polling every %ss while on is below the recommended %ss; "
+                "the player may become unresponsive",
+                on_seconds,
+                RECOMMENDED_MIN_INTERVAL_ON,
+            )
+        if off_seconds < RECOMMENDED_MIN_INTERVAL_OFF:
+            _LOGGER.warning(
+                "Polling every %ss while off is below the recommended %ss; "
+                "the player may become unresponsive",
+                off_seconds,
+                RECOMMENDED_MIN_INTERVAL_OFF,
+            )
+        self._interval_on = timedelta(seconds=on_seconds)
+        self._interval_off = timedelta(seconds=off_seconds)
         super().__init__(
             hass,
             _LOGGER,
             config_entry=entry,
             name=DOMAIN,
-            update_interval=self._base_interval,
+            update_interval=self._interval_on,
         )
         self.client = client
         self.mac: str | None = entry.data.get(CONF_MAC)
@@ -89,14 +117,21 @@ class SonyBdpCoordinator(DataUpdateCoordinator[SonyBdpData]):
         self._boost_until = time.monotonic() + seconds
         self._tune()
 
-    def _tune(self) -> None:
+    def _tune(self, ready: bool | None = None) -> None:
+        """Pick the poll interval: boosted, else the on or off interval."""
+        if ready is None:
+            ready = self.data is None or self.data.ready
         if time.monotonic() < self._boost_until:
             self.update_interval = timedelta(seconds=BOOST_INTERVAL)
         else:
-            self.update_interval = self._base_interval
+            self.update_interval = self._interval_on if ready else self._interval_off
 
     async def _async_update_data(self) -> SonyBdpData:
-        self._tune()
+        data = await self._poll()
+        self._tune(data.ready)
+        return data
+
+    async def _poll(self) -> SonyBdpData:
         try:
             status = await self.client.get_status()
         except SonyBdpAuthError as err:

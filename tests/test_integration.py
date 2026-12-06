@@ -23,6 +23,8 @@ from custom_components.sony_ubp.const import (
     CONF_MODEL,
     CONF_PIN,
     CONF_SCAN_INTERVAL,
+    CONF_SCAN_INTERVAL_OFF,
+    CONF_SCAN_INTERVAL_ON,
     DOMAIN,
     IRCC_CODES,
     IRCC_SSDP_ST,
@@ -297,11 +299,89 @@ async def test_options_flow_toggles_discovery(
     assert CONF_AUTO_DISCOVERY in result["data_schema"].schema
 
     result = await hass.config_entries.options.async_configure(
-        result["flow_id"], {CONF_SCAN_INTERVAL: 20, CONF_AUTO_DISCOVERY: False}
+        result["flow_id"],
+        {
+            CONF_SCAN_INTERVAL_ON: 20,
+            CONF_SCAN_INTERVAL_OFF: 60,
+            CONF_AUTO_DISCOVERY: False,
+        },
     )
     assert result["type"] is FlowResultType.CREATE_ENTRY
     await hass.async_block_till_done()
-    assert setup.options == {CONF_SCAN_INTERVAL: 20, CONF_AUTO_DISCOVERY: False}
+    assert setup.options == {
+        CONF_SCAN_INTERVAL_ON: 20,
+        CONF_SCAN_INTERVAL_OFF: 60,
+        CONF_AUTO_DISCOVERY: False,
+    }
+
+
+async def test_options_flow_accepts_values_below_the_recommendation(
+    hass: HomeAssistant, mock_player: MockPlayer, setup
+) -> None:
+    result = await hass.config_entries.options.async_init(setup.entry_id)
+    result = await hass.config_entries.options.async_configure(
+        result["flow_id"],
+        {CONF_SCAN_INTERVAL_ON: 1, CONF_SCAN_INTERVAL_OFF: 2, CONF_AUTO_DISCOVERY: True},
+    )
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    await hass.async_block_till_done()
+    assert setup.options[CONF_SCAN_INTERVAL_ON] == 1
+    assert setup.options[CONF_SCAN_INTERVAL_OFF] == 2
+
+
+async def test_options_flow_rejects_zero(
+    hass: HomeAssistant, mock_player: MockPlayer, setup
+) -> None:
+    result = await hass.config_entries.options.async_init(setup.entry_id)
+    with pytest.raises(Exception):
+        await hass.config_entries.options.async_configure(
+            result["flow_id"],
+            {CONF_SCAN_INTERVAL_ON: 0, CONF_SCAN_INTERVAL_OFF: 30, CONF_AUTO_DISCOVERY: True},
+        )
+
+
+# ------------------------------------------------------------ poll intervals
+
+
+async def test_interval_follows_power_state(
+    hass: HomeAssistant, mock_player: MockPlayer
+) -> None:
+    entry = make_entry(options={CONF_SCAN_INTERVAL_ON: 7, CONF_SCAN_INTERVAL_OFF: 42})
+    entry.add_to_hass(hass)
+    await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    coordinator = entry.runtime_data
+
+    await coordinator.async_refresh()
+    assert coordinator.update_interval.total_seconds() == 7
+
+    mock_player.on = False
+    await coordinator.async_refresh()
+    assert coordinator.update_interval.total_seconds() == 42
+
+    mock_player.on = True
+    await coordinator.async_refresh()
+    assert coordinator.update_interval.total_seconds() == 7
+
+    coordinator.boost()
+    assert coordinator.update_interval.total_seconds() == 5
+    await unload_all(hass)
+
+
+async def test_old_single_interval_is_used_as_the_on_interval(
+    hass: HomeAssistant, mock_player: MockPlayer
+) -> None:
+    entry = make_entry(options={CONF_SCAN_INTERVAL: 17})
+    entry.add_to_hass(hass)
+    await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    coordinator = entry.runtime_data
+    await coordinator.async_refresh()
+    assert coordinator.update_interval.total_seconds() == 17
+    mock_player.on = False
+    await coordinator.async_refresh()
+    assert coordinator.update_interval.total_seconds() == 30  # default for off
+    await unload_all(hass)
 
 
 # --------------------------------------------------------------------- state

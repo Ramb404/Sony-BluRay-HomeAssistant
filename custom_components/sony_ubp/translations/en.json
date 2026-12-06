@@ -68,11 +68,13 @@
       "init": {
         "title": "Sony Blu-ray player options",
         "data": {
-          "scan_interval": "Polling interval (seconds)",
+          "scan_interval_on": "Polling interval while the player is on (seconds)",
+          "scan_interval_off": "Polling interval while the player is off (seconds)",
           "auto_discovery": "Keep the address up to date automatically"
         },
         "data_description": {
-          "scan_interval": "The player's network stack is fragile. Lower values can make it unresponsive.",
+          "scan_interval_on": "Recommended: 5 or more. The player's network stack is fragile and can become unresponsive if polled too often. Lower values are allowed at your own risk.",
+          "scan_interval_off": "Recommended: 15 or more. While the player is off every poll waits for a timeout, so a longer interval is fine. Lower values are allowed at your own risk.",
           "auto_discovery": "When on, Home Assistant updates the stored IP address if the player announces a new one."
         }
       }

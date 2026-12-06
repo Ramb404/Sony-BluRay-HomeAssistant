@@ -3,7 +3,7 @@
 ## 0.1.0 - alpha - UNTESTED
 
 > **This release is untested.** The Home Assistant integration has never been run in a real Home Assistant instance or
-> controlled a real player. Only automated tests against a simulated player (34 tests) have passed. The underlying
+> controlled a real player. Only automated tests against a simulated player (38 tests) have passed. The underlying
 > protocol behavior was checked by hand with the `tools/sonytool` program on a single UBP-X700, not through this integration.
 
 ### Added (all untested on real hardware through Home Assistant)
@@ -13,11 +13,14 @@
 - Remote entity with all 43 remote commands.
 - Sensors and binary sensors: power, content active, disc present, disc format, activity, and diagnostics.
 - Buttons: Eject, Home, Top menu.
-- Setup with PIN pairing, re-pairing, reconfigure, and a polling-interval option.
+- Setup with PIN pairing, re-pairing, reconfigure, and separate polling intervals for when the player is on (default 10 s) and off (default 30 s).
+  Recommended minimums only (5 s and 15 s), no enforced minimum. A previous single `scan_interval` is read as the "on" interval.
 - Auto discovery with a setup switch (on by default): discovered players are listed and the stored address follows the
   player when it changes. **Untested on a real network**; it did not work from the author's PC during manual testing, so
   manual entry may be needed.
 - Diagnostics download with the PIN, address and MAC redacted.
+- Sony brand images shipped locally (shown on Home Assistant 2026.3 or newer).
+- HACS and hassfest validation workflows.
 - `tools/sonytool`, a command-line program for testing the protocol.
 
 ### Known untested areas
