@@ -935,6 +935,7 @@ hidden in the saved file. Your PIN is not saved anywhere.
 		}
 		extra++
 		step(fmt.Sprintf("paths %d", p), func() { cmdPaths([]string{strconv.Itoa(p)}) })
+		step(fmt.Sprintf("rawhttp %d", p), func() { rawHTTPMatrix(p) })
 	}
 
 	section("5. Information that needs no pairing")
@@ -1081,4 +1082,54 @@ func safeName(s string) string {
 		s = s[:30]
 	}
 	return s
+}
+
+// rawHTTPMatrix sends a handful of differently shaped HTTP-like requests over a plain TCP connection
+// and prints each full reply (status line, headers and the start of the body). It is for identifying
+// services that answer an ordinary GET with an error, such as HTTP 400.
+func rawHTTPMatrix(port int) {
+	host := hostPort(port)
+	ua := "Linux/3.10 UPnP/1.0 Sony-BDP/2.0"
+	reqs := []struct{ name, text string }{
+		{"GET / HTTP/1.0, no headers", "GET / HTTP/1.0\r\n\r\n"},
+		{"GET / HTTP/1.1 with Host", "GET / HTTP/1.1\r\nHost: " + host + "\r\n\r\n"},
+		{"GET / with Sony-like User-Agent", "GET / HTTP/1.1\r\nHost: " + host + "\r\nUser-Agent: " + ua + "\r\n\r\n"},
+		{"OPTIONS *", "OPTIONS * HTTP/1.1\r\nHost: " + host + "\r\n\r\n"},
+		{"HEAD /", "HEAD / HTTP/1.1\r\nHost: " + host + "\r\n\r\n"},
+		{"POST / empty", "POST / HTTP/1.1\r\nHost: " + host + "\r\nContent-Length: 0\r\n\r\n"},
+		{"POST / SOAP-style", "POST / HTTP/1.1\r\nHost: " + host + "\r\nContent-Type: text/xml; charset=\"utf-8\"\r\nSOAPACTION: \"\"\r\nContent-Length: 0\r\n\r\n"},
+		{"POST / JSON-style", "POST / HTTP/1.1\r\nHost: " + host + "\r\nContent-Type: application/json\r\nContent-Length: 2\r\n\r\n{}"},
+		{"SUBSCRIBE / (UPnP events)", "SUBSCRIBE / HTTP/1.1\r\nHost: " + host + "\r\nNT: upnp:event\r\nTIMEOUT: Second-30\r\nCALLBACK: <http://127.0.0.1:9/>\r\n\r\n"},
+		{"M-SEARCH * over TCP", "M-SEARCH * HTTP/1.1\r\nHost: " + host + "\r\nMAN: \"ssdp:discover\"\r\nMX: 1\r\nST: ssdp:all\r\n\r\n"},
+	}
+	fmt.Printf("  -- %d differently shaped requests to port %d, one at a time\n", len(reqs), port)
+	for _, r := range reqs {
+		conn, err := net.DialTimeout("tcp", host, 3*time.Second)
+		if err != nil {
+			fmt.Printf("  [%s] connect error: %v\n", r.name, err)
+			continue
+		}
+		_, _ = conn.Write([]byte(r.text))
+		_ = conn.SetReadDeadline(time.Now().Add(2500 * time.Millisecond))
+		var buf bytes.Buffer
+		tmp := make([]byte, 2048)
+		for buf.Len() < 4096 {
+			n, rerr := conn.Read(tmp)
+			buf.Write(tmp[:n])
+			if rerr != nil {
+				break
+			}
+		}
+		conn.Close()
+		reply := strings.ReplaceAll(buf.String(), "\r\n", " | ")
+		reply = strings.ReplaceAll(reply, "\n", " | ")
+		if len(reply) > 700 {
+			reply = reply[:700] + "..."
+		}
+		if reply == "" {
+			reply = "(no reply)"
+		}
+		fmt.Printf("  [%s]\n      -> %s\n", r.name, reply)
+		time.Sleep(400 * time.Millisecond)
+	}
 }

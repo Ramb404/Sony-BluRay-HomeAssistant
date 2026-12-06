@@ -1061,6 +1061,7 @@ const help = `Commands
   subscribe <port> <path>  UPnP event subscription, prints pushed events (Enter to stop)
   tcp <port> [text]        raw TCP poke, e.g. tcp 50004
   paths <port>             gently GET a list of common paths on a port, one at a time
+  rawhttp <port>           send ~10 differently shaped HTTP-like requests to a port and print the full replies
   report                   run EVERY test automatically and save a report to Downloads (also what happens
                            when the program is started with no arguments, e.g. by double-clicking it)
   wake [mac]               Wake-on-LAN magic packet
@@ -1123,6 +1124,13 @@ func dispatch(cmd string, a []string) bool {
 		cmdPaths(a)
 	case "report":
 		runReport()
+	case "rawhttp":
+		if !needHost() || len(a) == 0 {
+			fmt.Println("usage: rawhttp <port>   e.g. rawhttp 54400")
+			return true
+		}
+		p, _ := strconv.Atoi(a[0])
+		rawHTTPMatrix(p)
 	case "wake":
 		cmdWake(a)
 	case "raw":
