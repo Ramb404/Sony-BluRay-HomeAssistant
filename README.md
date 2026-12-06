@@ -36,11 +36,13 @@ extra dependencies. Used the notes in
 2. Turn the player **on**, then *Settings > Devices & services > Add integration > Sony UBP / BDP-CE*.
 3. Pick the player (or enter its IP address) and enter the **PIN shown on the TV**.
 
-Power on needs **Remote Start** enabled on the player.
-
 Setting a static IP address is recommended.
 
-If the player is in the settings menu, registration will fail.
+## Limitations
+
+- This integration views top menu, play, and pause states as one state. This is a limitation with the player.
+- If the player is in the settings menu when attempting to pair, it will be unsuccessful.
+- Power on control requires **Remote Start** and **Quick Start Mode** to be enabled on the player.
 
 ## Documentation
 
