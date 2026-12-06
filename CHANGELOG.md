@@ -11,7 +11,6 @@ Minor changes
   logged below the recommendation. A previous single `scan_interval` is read as the "on" interval.
 - Home Assistant's Sony icon and logo are shipped with the integration (shown on Home Assistant 2026.3 or newer).
 - HACS and hassfest validation workflows, plus a test workflow, to prepare for the default HACS list.
-- Manifest now has the code owner, documentation link and issue tracker.
 - README: polling and icon sections, Quick Start notes.
 
 ## 0.1.0 - alpha - UNTESTED
