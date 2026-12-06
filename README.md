@@ -4,10 +4,9 @@
 [![HACS Validation](https://github.com/Ramb404/Sony-BluRay-HomeAssistant/actions/workflows/hacs.yml/badge.svg)](https://github.com/Ramb404/Sony-BluRay-HomeAssistant/actions/workflows/hacs.yml)
 [![Tests](https://github.com/Ramb404/Sony-BluRay-HomeAssistant/actions/workflows/tests.yml/badge.svg)](https://github.com/Ramb404/Sony-BluRay-HomeAssistant/actions/workflows/tests.yml)
 
-Local IP control for Sony's 2017-2018 era Blu-ray players (developed on a **UBP-X700**). No cloud, no
-extra dependencies. Built on the protocol notes in
-[kevinclark/sony-bdp-ip](https://github.com/kevinclark/sony-bdp-ip/blob/main/docs/PROTOCOL.md) and then
-checked against a real player.
+Local IP control for Sony's 2017-2018 era Blu-ray players (confirmed to work on a **UBP-X700**). No cloud, no
+extra dependencies. Started with the notes in
+[kevinclark/sony-bdp-ip](https://github.com/kevinclark/sony-bdp-ip/blob/main/docs/PROTOCOL.md) and added features not seen in that integration.
 
 ## What you get
 
