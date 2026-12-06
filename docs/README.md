@@ -1,6 +1,6 @@
 # Documentation
 
-Documentation for the Sony UBP / BDP-CE Blu-ray Player integration (alpha, untested; see the
+Documentation for the Sony UBP / BDP-CE Blu-ray Player integration (see the
 [changelog](../CHANGELOG.md)).
 
 | Page | What is in it |

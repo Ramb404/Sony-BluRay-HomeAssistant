@@ -1,6 +1,6 @@
 # Changelog
 
-## v0.1.1 - alpha - TESTED
+## v0.1.1
 
 Minor changes
 
