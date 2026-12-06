@@ -40,6 +40,8 @@ Power on needs **Remote Start** enabled on the player.
 
 Setting a static IP address is recommended.
 
+If the player is in the settings menu, registration will fail.
+
 ## Documentation
 
 All details are in the [docs](docs/README.md) folder:
