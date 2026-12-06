@@ -1,4 +1,4 @@
-name: Validate
+name: HACS Validation
 
 on:
   push:
@@ -8,13 +8,7 @@ on:
   workflow_dispatch:
 
 jobs:
-  hassfest:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: home-assistant/actions/hassfest@master
-
-  hacs:
+  validate:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

@@ -12,6 +12,9 @@ Minor changes
 - Home Assistant's Sony icon and logo are shipped with the integration (shown on Home Assistant 2026.3 or newer).
 - HACS and hassfest validation workflows, plus a test workflow, to prepare for the default HACS list.
 - README: polling and icon sections, Quick Start notes.
+- New `docs/` folder (setup, remote commands, polling, troubleshooting, protocol notes, testing). The README is now a short
+  overview with status badges that links to it, and the manifest documentation link points to it.
+- Workflows split into `hassfest.yml`, `hacs.yml` and `tests.yml`.
 
 ## v0.1.0 - alpha - UNTESTED
 
