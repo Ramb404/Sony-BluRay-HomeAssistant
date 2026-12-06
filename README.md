@@ -31,7 +31,7 @@ Power on needs **Remote Start** enabled on the player.
 All details are in the [docs](docs/README.md) folder:
 
 - [Setup](docs/setup.md): install, pairing, power, auto discovery
-- [Remote commands](docs/remote-commands.md): all 43 buttons
+- [Remote commands](docs/remote-commands.md): a list of all 43 buttons
 - [Polling](docs/polling.md): on and off intervals
 - [Troubleshooting](docs/troubleshooting.md): known limits, Quick Start, common problems
 - [Protocol notes](docs/protocol.md): what was observed on the player
