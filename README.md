@@ -84,9 +84,9 @@ These are properties of the player, not bugs (see the protocol notes):
 
 ### Quick Start setting
 
-While testing, Quick Start mode (fast boot) made the player's behavior less predictable: `viewing` went missing while
-DIAL still reported the player running, and the player became flaky after repeated on/off commands. The integration treats a
-disc as active if **either** signal says so, so it works either way. If you see odd behavior, try turning Quick Start off.
+Quick Start mode (fast boot) may make the player's behavior less predictable: In limited testing, `viewing` went missing while
+DIAL still reported the player running. The integration treats a
+disc as active if **either** signal says so, so it works either way. If you see odd behavior, try turning Quick Start off. Quick Start is required for power on commands.
 
 ## Troubleshooting
 
@@ -98,7 +98,7 @@ disc as active if **either** signal says so, so it works either way. If you see 
 ## Test tool
 
 `tools/sonytool` is the small command-line program used to verify the protocol on real hardware (pairing,
-status probes, a gentle `lite` poller, button sending, DIAL apps, Wake-on-LAN). Build a Windows exe with
+status probes, a gentle `lite` poller, button sending, DIAL apps, Wake-on-LAN). If you are interested in testing your player, especially if it is of a similar, but different model, build a Windows exe with
 `GOOS=windows GOARCH=amd64 go build -o sonytool.exe .` from that folder.
 
 ## Development
