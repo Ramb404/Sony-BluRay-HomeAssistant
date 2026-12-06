@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from unittest.mock import AsyncMock, patch
+
 import pytest
 
 from custom_components.sony_ubp import client as client_module
@@ -14,6 +16,13 @@ pytest_plugins = "pytest_homeassistant_custom_component"
 def auto_enable_custom_integrations(enable_custom_integrations):
     """Let Home Assistant load custom_components/ in tests."""
     return
+
+
+@pytest.fixture(autouse=True)
+def mock_ssdp_scanner():
+    """The manifest depends on ssdp; keep its real network scanner out of tests."""
+    with patch("homeassistant.components.ssdp.async_setup", new=AsyncMock(return_value=True)):
+        yield
 
 
 @pytest.fixture

@@ -1,13 +1,31 @@
 {
   "config": {
+    "flow_title": "{name}",
     "step": {
       "user": {
         "title": "Sony Blu-ray player",
-        "description": "Turn the player on first. Enter its IP address (a DHCP reservation is recommended). 'Remote Start' on the player is only needed to power it on from Home Assistant.",
+        "description": "Home Assistant can search your network for the player. Turn this off to type its address yourself. While it is on, the stored address also follows the player if it changes. Turn the player on first.",
+        "data": {
+          "auto_discovery": "Find the player automatically"
+        }
+      },
+      "discover": {
+        "title": "Choose your player",
+        "data": {
+          "host": "Player"
+        }
+      },
+      "manual": {
+        "title": "Enter the player's address",
+        "description": "Turn the player on, then enter its IP address (a DHCP reservation is recommended). 'Remote Start' on the player is only needed to power it on from Home Assistant.",
         "data": {
           "host": "IP address",
           "mac": "MAC address (only if it is not detected)"
         }
+      },
+      "confirm": {
+        "title": "Set up {name}?",
+        "description": "A Sony Blu-ray player was found at {host}. Make sure it is on; you will pair with a PIN shown on the TV next."
       },
       "pair": {
         "title": "Pair with the player",
@@ -34,11 +52,13 @@
       "cannot_connect": "Could not reach the player. Make sure it is on and the IP address is right.",
       "invalid_auth": "That PIN was not accepted. A new PIN is now on the TV.",
       "mac_required": "The player did not report its MAC address. Enter it so it can be woken over the network.",
+      "none_found": "No players were found. Make sure the player is on, or enter its address here.",
       "wrong_device": "That address belongs to a different player."
     },
     "abort": {
       "already_configured": "This player is already set up.",
       "cannot_connect": "Could not reach the player. Make sure it is on.",
+      "not_supported": "That device is not a supported Sony Blu-ray player.",
       "reauth_successful": "Paired again successfully.",
       "reconfigure_successful": "The player's address was updated."
     }
@@ -48,10 +68,12 @@
       "init": {
         "title": "Sony Blu-ray player options",
         "data": {
-          "scan_interval": "Polling interval (seconds)"
+          "scan_interval": "Polling interval (seconds)",
+          "auto_discovery": "Keep the address up to date automatically"
         },
         "data_description": {
-          "scan_interval": "The player's network stack is fragile. Lower values can make it unresponsive."
+          "scan_interval": "The player's network stack is fragile. Lower values can make it unresponsive.",
+          "auto_discovery": "When on, Home Assistant updates the stored IP address if the player announces a new one."
         }
       }
     }

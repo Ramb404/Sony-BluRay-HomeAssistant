@@ -9,12 +9,15 @@ CONF_PIN = "pin"
 CONF_MAC = "mac"
 CONF_MODEL = "model"
 CONF_SCAN_INTERVAL = "scan_interval"
+CONF_AUTO_DISCOVERY = "auto_discovery"
 
 DEFAULT_SCAN_INTERVAL = 10
 MIN_SCAN_INTERVAL = 5
 MAX_SCAN_INTERVAL = 120
 DEFAULT_NAME = "Sony Blu-ray Player"
 CLIENT_NAME = "Home Assistant"
+
+IRCC_SSDP_ST = "urn:schemas-sony-com:service:IRCC:1"
 
 PORT_IRCC = 50001
 PORT_CERS = 50002

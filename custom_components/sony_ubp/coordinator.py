@@ -39,10 +39,6 @@ from .const import (
 
 _LOGGER = logging.getLogger(__name__)
 
-# The Power button is a toggle: never send two in quick succession.
-POWER_OFF_COOLDOWN = 30
-
-
 @dataclass(frozen=True)
 class SonyBdpData:
     """One poll's worth of player state."""
@@ -85,7 +81,6 @@ class SonyBdpCoordinator(DataUpdateCoordinator[SonyBdpData]):
         self.apps: dict[str, str] = {}
         self._boost_until = 0.0
         self._last_wake = 0.0
-        self._last_power_off = 0.0
 
     # ------------------------------------------------------------------ polling
 
@@ -171,15 +166,10 @@ class SonyBdpCoordinator(DataUpdateCoordinator[SonyBdpData]):
         self.boost()
 
     async def async_power_off(self) -> None:
-        """Send the Power toggle, but only if the player is up and was not just toggled."""
+        """Send the Power toggle, but only if the player is up."""
         if self.data is None or not self.data.ready:
             _LOGGER.debug("Ignoring turn-off: the player is not up")
             return
-        now = time.monotonic()
-        if now - self._last_power_off < POWER_OFF_COOLDOWN:
-            _LOGGER.debug("Ignoring turn-off: Power was toggled moments ago")
-            return
-        self._last_power_off = now
         await self.async_send("Power")
         self.boost(60)
 

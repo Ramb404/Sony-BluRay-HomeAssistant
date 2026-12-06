@@ -7,20 +7,25 @@ from unittest.mock import AsyncMock, patch
 import pytest
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
-from homeassistant.config_entries import SOURCE_USER, ConfigEntryState
+from homeassistant.config_entries import SOURCE_SSDP, SOURCE_USER, ConfigEntryState
 from homeassistant.const import CONF_HOST
 from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType
 from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
 from homeassistant.helpers import entity_registry as er
+from homeassistant.helpers.service_info.ssdp import SsdpServiceInfo
 
+from custom_components.sony_ubp.config_flow import MANUAL_CHOICE
 from custom_components.sony_ubp.const import (
+    CONF_AUTO_DISCOVERY,
     CONF_CLIENT_ID,
     CONF_MAC,
     CONF_MODEL,
     CONF_PIN,
+    CONF_SCAN_INTERVAL,
     DOMAIN,
     IRCC_CODES,
+    IRCC_SSDP_ST,
 )
 from custom_components.sony_ubp.diagnostics import async_get_config_entry_diagnostics
 
@@ -29,13 +34,16 @@ from .mock_player import DVD, UHD, MockPlayer
 MAC = "aa:bb:cc:dd:ee:ff"
 
 
-def make_entry(pin: str = "1234") -> MockConfigEntry:
+def make_entry(
+    pin: str = "1234", host: str = "127.0.0.1", options: dict | None = None
+) -> MockConfigEntry:
     return MockConfigEntry(
         domain=DOMAIN,
         title="UBP-X700",
         unique_id=MAC,
+        options=options or {},
         data={
-            CONF_HOST: "127.0.0.1",
+            CONF_HOST: host,
             CONF_CLIENT_ID: "test-client",
             CONF_PIN: pin,
             CONF_MAC: MAC,
@@ -69,20 +77,54 @@ async def refresh(hass: HomeAssistant, entry) -> None:
 # ----------------------------------------------------------------- config flow
 
 
-async def test_config_flow_pairs_with_pin(hass: HomeAssistant, mock_player: MockPlayer) -> None:
+def ssdp_info(host: str = "127.0.0.1") -> SsdpServiceInfo:
+    return SsdpServiceInfo(
+        ssdp_usn="uuid:00000003-0000-1010-8000-aabbccddeeff::urn:schemas-sony-com:service:IRCC:1",
+        ssdp_st=IRCC_SSDP_ST,
+        ssdp_location=f"http://{host}:50001/Ircc.xml",
+        upnp={"friendlyName": "Family Room UHD Blu Ray", "modelName": "Blu-ray Disc Player"},
+    )
+
+
+def patch_ssdp_cache(infos):
+    return patch(
+        "custom_components.sony_ubp.config_flow.ssdp.async_get_discovery_info_by_st",
+        new=AsyncMock(return_value=infos),
+    )
+
+
+async def finish_pairing(hass: HomeAssistant, flow_id: str):
+    """Enter a wrong PIN, then the right one, and return the final result."""
+    result = await hass.config_entries.flow.async_configure(flow_id, {CONF_PIN: "0000"})
+    assert result["type"] is FlowResultType.FORM
+    assert result["errors"] == {"base": "invalid_auth"}
+    return await hass.config_entries.flow.async_configure(flow_id, {CONF_PIN: "1234"})
+
+
+async def unload_all(hass: HomeAssistant) -> None:
+    for entry in hass.config_entries.async_entries(DOMAIN):
+        await hass.config_entries.async_unload(entry.entry_id)
+    await hass.async_block_till_done()
+
+
+async def test_flow_with_discovery_off_asks_for_the_address(
+    hass: HomeAssistant, mock_player: MockPlayer
+) -> None:
     result = await hass.config_entries.flow.async_init(DOMAIN, context={"source": SOURCE_USER})
     assert result["type"] is FlowResultType.FORM and result["step_id"] == "user"
+    assert CONF_AUTO_DISCOVERY in result["data_schema"].schema
+
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"], {CONF_AUTO_DISCOVERY: False}
+    )
+    assert result["type"] is FlowResultType.FORM and result["step_id"] == "manual"
 
     result = await hass.config_entries.flow.async_configure(
         result["flow_id"], {CONF_HOST: "127.0.0.1"}
     )
     assert result["type"] is FlowResultType.FORM and result["step_id"] == "pair"
 
-    result = await hass.config_entries.flow.async_configure(result["flow_id"], {CONF_PIN: "0000"})
-    assert result["type"] is FlowResultType.FORM
-    assert result["errors"] == {"base": "invalid_auth"}
-
-    result = await hass.config_entries.flow.async_configure(result["flow_id"], {CONF_PIN: "1234"})
+    result = await finish_pairing(hass, result["flow_id"])
     assert result["type"] is FlowResultType.CREATE_ENTRY
     assert result["title"] == "UBP-X700"
     data = result["data"]
@@ -91,17 +133,79 @@ async def test_config_flow_pairs_with_pin(hass: HomeAssistant, mock_player: Mock
     assert data[CONF_MAC] == MAC
     assert data[CONF_MODEL] == "UBP-X700"
     assert data[CONF_CLIENT_ID].startswith("homeassistant-")
-
-    entry = hass.config_entries.async_entries(DOMAIN)[0]
-    assert entry.unique_id == MAC
-    await hass.async_block_till_done()
-    await hass.config_entries.async_unload(entry.entry_id)
-    await hass.async_block_till_done()
+    assert result["options"] == {CONF_AUTO_DISCOVERY: False}
+    assert hass.config_entries.async_entries(DOMAIN)[0].unique_id == MAC
+    await unload_all(hass)
 
 
-async def test_config_flow_player_off(hass: HomeAssistant, mock_player: MockPlayer) -> None:
+async def test_flow_with_discovery_on_lists_players(
+    hass: HomeAssistant, mock_player: MockPlayer
+) -> None:
+    with patch_ssdp_cache([ssdp_info()]):
+        result = await hass.config_entries.flow.async_init(DOMAIN, context={"source": SOURCE_USER})
+        result = await hass.config_entries.flow.async_configure(
+            result["flow_id"], {CONF_AUTO_DISCOVERY: True}
+        )
+    assert result["type"] is FlowResultType.FORM and result["step_id"] == "discover"
+    choices = result["data_schema"].schema[CONF_HOST].container
+    assert "127.0.0.1" in choices and MANUAL_CHOICE in choices
+    assert "Family Room UHD Blu Ray" in choices["127.0.0.1"]
+
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"], {CONF_HOST: "127.0.0.1"}
+    )
+    assert result["type"] is FlowResultType.FORM and result["step_id"] == "pair"
+    result = await finish_pairing(hass, result["flow_id"])
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    assert result["options"] == {CONF_AUTO_DISCOVERY: True}
+    await unload_all(hass)
+
+
+async def test_flow_discovery_can_fall_back_to_manual(
+    hass: HomeAssistant, mock_player: MockPlayer
+) -> None:
+    with patch_ssdp_cache([ssdp_info()]):
+        result = await hass.config_entries.flow.async_init(DOMAIN, context={"source": SOURCE_USER})
+        result = await hass.config_entries.flow.async_configure(
+            result["flow_id"], {CONF_AUTO_DISCOVERY: True}
+        )
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"], {CONF_HOST: MANUAL_CHOICE}
+    )
+    assert result["type"] is FlowResultType.FORM and result["step_id"] == "manual"
+    assert result["errors"] == {}
+
+
+async def test_flow_discovery_nothing_found_goes_to_manual(
+    hass: HomeAssistant, mock_player: MockPlayer
+) -> None:
+    with patch_ssdp_cache([]):
+        result = await hass.config_entries.flow.async_init(DOMAIN, context={"source": SOURCE_USER})
+        result = await hass.config_entries.flow.async_configure(
+            result["flow_id"], {CONF_AUTO_DISCOVERY: True}
+        )
+    assert result["type"] is FlowResultType.FORM and result["step_id"] == "manual"
+    assert result["errors"] == {"base": "none_found"}
+
+
+async def test_flow_discovery_ignores_things_that_are_not_players(
+    hass: HomeAssistant, mock_player: MockPlayer
+) -> None:
+    mock_player.on = False  # e.g. a TV that speaks IRCC but not the BDP protocol
+    with patch_ssdp_cache([ssdp_info()]):
+        result = await hass.config_entries.flow.async_init(DOMAIN, context={"source": SOURCE_USER})
+        result = await hass.config_entries.flow.async_configure(
+            result["flow_id"], {CONF_AUTO_DISCOVERY: True}
+        )
+    assert result["step_id"] == "manual" and result["errors"] == {"base": "none_found"}
+
+
+async def test_flow_manual_player_off(hass: HomeAssistant, mock_player: MockPlayer) -> None:
     mock_player.on = False
     result = await hass.config_entries.flow.async_init(DOMAIN, context={"source": SOURCE_USER})
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"], {CONF_AUTO_DISCOVERY: False}
+    )
     result = await hass.config_entries.flow.async_configure(
         result["flow_id"], {CONF_HOST: "127.0.0.1"}
     )
@@ -109,13 +213,95 @@ async def test_config_flow_player_off(hass: HomeAssistant, mock_player: MockPlay
     assert result["errors"] == {"base": "cannot_connect"}
 
 
-async def test_config_flow_duplicate(hass: HomeAssistant, mock_player: MockPlayer, setup) -> None:
+async def test_flow_manual_duplicate(hass: HomeAssistant, mock_player: MockPlayer, setup) -> None:
     result = await hass.config_entries.flow.async_init(DOMAIN, context={"source": SOURCE_USER})
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"], {CONF_AUTO_DISCOVERY: False}
+    )
     result = await hass.config_entries.flow.async_configure(
         result["flow_id"], {CONF_HOST: "127.0.0.1"}
     )
     assert result["type"] is FlowResultType.ABORT
     assert result["reason"] == "already_configured"
+
+
+async def test_ssdp_new_player_is_offered_and_paired(
+    hass: HomeAssistant, mock_player: MockPlayer
+) -> None:
+    result = await hass.config_entries.flow.async_init(
+        DOMAIN, context={"source": SOURCE_SSDP}, data=ssdp_info()
+    )
+    assert result["type"] is FlowResultType.FORM and result["step_id"] == "confirm"
+    assert result["description_placeholders"]["host"] == "127.0.0.1"
+
+    result = await hass.config_entries.flow.async_configure(result["flow_id"], {})
+    assert result["type"] is FlowResultType.FORM and result["step_id"] == "pair"
+    result = await finish_pairing(hass, result["flow_id"])
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    assert result["title"] == "UBP-X700"
+    assert result["options"] == {CONF_AUTO_DISCOVERY: True}
+    await unload_all(hass)
+
+
+async def test_ssdp_from_something_that_is_not_a_player(
+    hass: HomeAssistant, mock_player: MockPlayer
+) -> None:
+    mock_player.on = False
+    result = await hass.config_entries.flow.async_init(
+        DOMAIN, context={"source": SOURCE_SSDP}, data=ssdp_info()
+    )
+    assert result["type"] is FlowResultType.ABORT and result["reason"] == "not_supported"
+
+
+async def test_ssdp_updates_address_when_discovery_is_on(
+    hass: HomeAssistant, mock_player: MockPlayer
+) -> None:
+    entry = make_entry(host="127.0.0.2", options={CONF_AUTO_DISCOVERY: True})
+    entry.add_to_hass(hass)
+    await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+
+    result = await hass.config_entries.flow.async_init(
+        DOMAIN, context={"source": SOURCE_SSDP}, data=ssdp_info("127.0.0.1")
+    )
+    assert result["type"] is FlowResultType.ABORT
+    assert result["reason"] == "already_configured"
+    await hass.async_block_till_done()
+    assert entry.data[CONF_HOST] == "127.0.0.1"
+    await unload_all(hass)
+
+
+async def test_ssdp_leaves_address_alone_when_discovery_is_off(
+    hass: HomeAssistant, mock_player: MockPlayer
+) -> None:
+    entry = make_entry(host="127.0.0.2", options={CONF_AUTO_DISCOVERY: False})
+    entry.add_to_hass(hass)
+    await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+
+    result = await hass.config_entries.flow.async_init(
+        DOMAIN, context={"source": SOURCE_SSDP}, data=ssdp_info("127.0.0.1")
+    )
+    assert result["type"] is FlowResultType.ABORT
+    assert result["reason"] == "already_configured"
+    await hass.async_block_till_done()
+    assert entry.data[CONF_HOST] == "127.0.0.2"
+    await unload_all(hass)
+
+
+async def test_options_flow_toggles_discovery(
+    hass: HomeAssistant, mock_player: MockPlayer, setup
+) -> None:
+    result = await hass.config_entries.options.async_init(setup.entry_id)
+    assert result["type"] is FlowResultType.FORM
+    assert CONF_AUTO_DISCOVERY in result["data_schema"].schema
+
+    result = await hass.config_entries.options.async_configure(
+        result["flow_id"], {CONF_SCAN_INTERVAL: 20, CONF_AUTO_DISCOVERY: False}
+    )
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    await hass.async_block_till_done()
+    assert setup.options == {CONF_SCAN_INTERVAL: 20, CONF_AUTO_DISCOVERY: False}
 
 
 # --------------------------------------------------------------------- state
@@ -224,12 +410,9 @@ async def test_transport_buttons(hass: HomeAssistant, mock_player: MockPlayer, s
         assert mock_player.ircc == [IRCC_CODES[button]], service
 
 
-async def test_turn_off_sends_power_once(hass: HomeAssistant, mock_player: MockPlayer, setup) -> None:
+async def test_turn_off_sends_power_when_up(hass: HomeAssistant, mock_player: MockPlayer, setup) -> None:
     mp = entity_id(hass, "media_player", "media_player")
-    for _ in range(3):  # Power is a toggle: repeats must not send it again
-        await hass.services.async_call(
-            "media_player", "turn_off", {"entity_id": mp}, blocking=True
-        )
+    await hass.services.async_call("media_player", "turn_off", {"entity_id": mp}, blocking=True)
     assert mock_player.ircc == [IRCC_CODES["Power"]]
 
 

@@ -1,13 +1,15 @@
-"""Config flow: host -> PIN pairing, plus reauth, reconfigure and options."""
+"""Config flow: discover or enter a player, pair with its PIN; reauth, reconfigure, options."""
 
 from __future__ import annotations
 
 import uuid
 from collections.abc import Mapping
 from typing import Any
+from urllib.parse import urlparse
 
 import voluptuous as vol
 
+from homeassistant.components import ssdp
 from homeassistant.config_entries import (
     ConfigEntry,
     ConfigFlow,
@@ -17,10 +19,15 @@ from homeassistant.config_entries import (
 from homeassistant.const import CONF_HOST
 from homeassistant.core import callback
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
+from homeassistant.helpers.service_info.ssdp import (
+    ATTR_UPNP_FRIENDLY_NAME,
+    SsdpServiceInfo,
+)
 
 from .client import SonyBdpClient, SonyBdpError, normalize_mac
 from .const import (
     CLIENT_NAME,
+    CONF_AUTO_DISCOVERY,
     CONF_CLIENT_ID,
     CONF_MAC,
     CONF_MODEL,
@@ -29,11 +36,17 @@ from .const import (
     DEFAULT_NAME,
     DEFAULT_SCAN_INTERVAL,
     DOMAIN,
+    IRCC_SSDP_ST,
     MAX_SCAN_INTERVAL,
     MIN_SCAN_INTERVAL,
 )
 
 PIN_SCHEMA = vol.Schema({vol.Required(CONF_PIN): str})
+MANUAL_CHOICE = "__manual__"
+
+
+def _host_from_location(location: str | None) -> str | None:
+    return urlparse(location or "").hostname
 
 
 class SonyBdpConfigFlow(ConfigFlow, domain=DOMAIN):
@@ -46,48 +59,173 @@ class SonyBdpConfigFlow(ConfigFlow, domain=DOMAIN):
         self._host = ""
         self._mac: str | None = None
         self._model: str | None = None
+        self._found_name: str | None = None
+        self._auto_discovery = True
 
     @staticmethod
     @callback
     def async_get_options_flow(config_entry: ConfigEntry) -> SonyBdpOptionsFlow:
         return SonyBdpOptionsFlow()
 
-    # ---------------------------------------------------------------- new device
+    # ------------------------------------------------------------------- helpers
+
+    def _new_client(self, host: str) -> SonyBdpClient:
+        return SonyBdpClient(
+            async_get_clientsession(self.hass),
+            host,
+            f"homeassistant-{uuid.uuid4().hex[:12]}",
+        )
+
+    async def _async_validate_host(
+        self, host: str, manual_mac: str | None = None
+    ) -> str | None:
+        """Probe a host. Returns an error key, or None after storing what we learned."""
+        client = self._new_client(host)
+        try:
+            info = await client.get_system_info()
+        except SonyBdpError:
+            return "cannot_connect"
+        mac = info["mac"] or normalize_mac(manual_mac)
+        if mac is None:
+            return "mac_required"
+        await self.async_set_unique_id(mac)
+        self._abort_if_unique_id_configured(updates={CONF_HOST: host})
+        self._client = client
+        self._host = host
+        self._mac = mac
+        self._model = await client.get_model()
+        return None
+
+    def _show_manual(self, errors: dict[str, str] | None = None) -> ConfigFlowResult:
+        return self.async_show_form(
+            step_id="manual",
+            data_schema=vol.Schema(
+                {vol.Required(CONF_HOST): str, vol.Optional(CONF_MAC): str}
+            ),
+            errors=errors or {},
+        )
+
+    async def _async_find_players(self) -> dict[str, str]:
+        """Players SSDP has seen, as {host: label}. Anything that is not a BDP-CE player is dropped."""
+        infos = await ssdp.async_get_discovery_info_by_st(self.hass, IRCC_SSDP_ST)
+        configured = {entry.unique_id for entry in self._async_current_entries()}
+        found: dict[str, str] = {}
+        for info in infos:
+            host = _host_from_location(info.ssdp_location)
+            if not host or host in found:
+                continue
+            try:
+                system = await self._new_client(host).get_system_info()
+            except SonyBdpError:
+                continue  # a TV or something else that also speaks IRCC
+            if system["mac"] in configured:
+                continue
+            name = info.upnp.get(ATTR_UPNP_FRIENDLY_NAME) or DEFAULT_NAME
+            found[host] = f"{name} ({host})"
+        return found
+
+    # ----------------------------------------------------------------- new device
 
     async def async_step_user(
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
-        errors: dict[str, str] = {}
+        """First step: search automatically, or type the address."""
         if user_input is not None:
-            host = user_input[CONF_HOST].strip()
-            client = SonyBdpClient(
-                async_get_clientsession(self.hass),
-                host,
-                f"homeassistant-{uuid.uuid4().hex[:12]}",
-            )
-            try:
-                info = await client.get_system_info()
-            except SonyBdpError:
-                errors["base"] = "cannot_connect"
-            else:
-                mac = info["mac"] or normalize_mac(user_input.get(CONF_MAC))
-                if mac is None:
-                    errors["base"] = "mac_required"
-                else:
-                    await self.async_set_unique_id(mac)
-                    self._abort_if_unique_id_configured(updates={CONF_HOST: host})
-                    self._client = client
-                    self._host = host
-                    self._mac = mac
-                    self._model = await client.get_model()
-                    return await self.async_step_pair()
-
+            self._auto_discovery = user_input[CONF_AUTO_DISCOVERY]
+            if self._auto_discovery:
+                return await self.async_step_discover()
+            return self._show_manual()
         return self.async_show_form(
             step_id="user",
             data_schema=vol.Schema(
-                {vol.Required(CONF_HOST): str, vol.Optional(CONF_MAC): str}
+                {vol.Required(CONF_AUTO_DISCOVERY, default=True): bool}
             ),
-            errors=errors,
+        )
+
+    async def async_step_discover(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        if user_input is not None:
+            choice = user_input[CONF_HOST]
+            if choice == MANUAL_CHOICE:
+                return self._show_manual()
+            error = await self._async_validate_host(choice)
+            if error is None:
+                return await self.async_step_pair()
+            return self._show_manual({"base": error})
+
+        players = await self._async_find_players()
+        if not players:
+            return self._show_manual({"base": "none_found"})
+        return self.async_show_form(
+            step_id="discover",
+            data_schema=vol.Schema(
+                {
+                    vol.Required(CONF_HOST): vol.In(
+                        {**players, MANUAL_CHOICE: "Enter an address manually"}
+                    )
+                }
+            ),
+        )
+
+    async def async_step_manual(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        errors: dict[str, str] = {}
+        if user_input is not None:
+            error = await self._async_validate_host(
+                user_input[CONF_HOST].strip(), user_input.get(CONF_MAC)
+            )
+            if error is None:
+                return await self.async_step_pair()
+            errors["base"] = error
+        return self._show_manual(errors)
+
+    async def async_step_ssdp(
+        self, discovery_info: SsdpServiceInfo
+    ) -> ConfigFlowResult:
+        """A player announced itself on the network."""
+        host = _host_from_location(discovery_info.ssdp_location)
+        if not host:
+            return self.async_abort(reason="not_supported")
+        client = self._new_client(host)
+        try:
+            system = await client.get_system_info()
+        except SonyBdpError:
+            return self.async_abort(reason="not_supported")
+        mac = system["mac"]
+        if mac is None:
+            return self.async_abort(reason="not_supported")
+
+        await self.async_set_unique_id(mac)
+        entry = self.hass.config_entries.async_entry_for_domain_unique_id(DOMAIN, mac)
+        if entry is not None:
+            # Known player: follow its address if auto discovery is on for it.
+            if entry.options.get(CONF_AUTO_DISCOVERY, True):
+                self._abort_if_unique_id_configured(updates={CONF_HOST: host})
+            return self.async_abort(reason="already_configured")
+
+        self._client = client
+        self._host = host
+        self._mac = mac
+        self._model = await client.get_model()
+        self._found_name = (
+            discovery_info.upnp.get(ATTR_UPNP_FRIENDLY_NAME)
+            or self._model
+            or DEFAULT_NAME
+        )
+        self.context["title_placeholders"] = {"name": self._found_name}
+        return await self.async_step_confirm()
+
+    async def async_step_confirm(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        if user_input is not None:
+            return await self.async_step_pair()
+        self._set_confirm_only()
+        return self.async_show_form(
+            step_id="confirm",
+            description_placeholders={"name": self._found_name or DEFAULT_NAME, "host": self._host},
         )
 
     async def async_step_pair(
@@ -133,6 +271,7 @@ class SonyBdpConfigFlow(ConfigFlow, domain=DOMAIN):
                 CONF_MAC: self._mac,
                 CONF_MODEL: self._model,
             },
+            options={CONF_AUTO_DISCOVERY: self._auto_discovery},
         )
 
     # -------------------------------------------------------------------- reauth
@@ -217,24 +356,29 @@ class SonyBdpConfigFlow(ConfigFlow, domain=DOMAIN):
 
 
 class SonyBdpOptionsFlow(OptionsFlow):
-    """Polling interval."""
+    """Polling interval and auto discovery."""
 
     async def async_step_init(
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
         if user_input is not None:
             return self.async_create_entry(data=user_input)
-        current = self.config_entry.options.get(
-            CONF_SCAN_INTERVAL, DEFAULT_SCAN_INTERVAL
-        )
+        options = self.config_entry.options
         return self.async_show_form(
             step_id="init",
             data_schema=vol.Schema(
                 {
-                    vol.Required(CONF_SCAN_INTERVAL, default=current): vol.All(
+                    vol.Required(
+                        CONF_SCAN_INTERVAL,
+                        default=options.get(CONF_SCAN_INTERVAL, DEFAULT_SCAN_INTERVAL),
+                    ): vol.All(
                         vol.Coerce(int),
                         vol.Range(min=MIN_SCAN_INTERVAL, max=MAX_SCAN_INTERVAL),
-                    )
+                    ),
+                    vol.Required(
+                        CONF_AUTO_DISCOVERY,
+                        default=options.get(CONF_AUTO_DISCOVERY, True),
+                    ): bool,
                 }
             ),
         )

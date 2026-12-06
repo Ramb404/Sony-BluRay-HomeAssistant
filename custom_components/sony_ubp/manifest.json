@@ -3,9 +3,16 @@
   "name": "Sony UBP / BDP-CE Blu-ray Player",
   "codeowners": [],
   "config_flow": true,
+  "dependencies": ["ssdp"],
   "documentation": "https://github.com/kevinclark/sony-bdp-ip/blob/main/docs/PROTOCOL.md",
   "integration_type": "device",
   "iot_class": "local_polling",
   "requirements": [],
-  "version": "0.1.0"
+  "ssdp": [
+    {
+      "st": "urn:schemas-sony-com:service:IRCC:1",
+      "modelName": "Blu-ray Disc Player"
+    }
+  ],
+  "version": "0.2.0"
 }
