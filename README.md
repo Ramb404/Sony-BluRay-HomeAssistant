@@ -1,4 +1,4 @@
-# Sony UBP / BDP-CE Blu-ray Player for Home Assistant (alpha)
+# Sony UBP / BDP-CE Blu-ray Player for Home Assistant
 
 [![Hassfest](https://github.com/Ramb404/Sony-BluRay-HomeAssistant/actions/workflows/hassfest.yml/badge.svg)](https://github.com/Ramb404/Sony-BluRay-HomeAssistant/actions/workflows/hassfest.yml)
 [![HACS Validation](https://github.com/Ramb404/Sony-BluRay-HomeAssistant/actions/workflows/hacs.yml/badge.svg)](https://github.com/Ramb404/Sony-BluRay-HomeAssistant/actions/workflows/hacs.yml)
@@ -8,10 +8,6 @@ Local IP control for Sony's 2017-2018 era Blu-ray players (developed on a **UBP-
 extra dependencies. Built on the protocol notes in
 [kevinclark/sony-bdp-ip](https://github.com/kevinclark/sony-bdp-ip/blob/main/docs/PROTOCOL.md) and then
 checked against a real player.
-
-> **Status: alpha, untested.** This integration has only been exercised by automated tests against a simulated
-> player. It has not been run in a real Home Assistant instance, and many features have not been tried on real hardware.
-> Expect rough edges. See the [changelog](CHANGELOG.md).
 
 ## What you get
 
