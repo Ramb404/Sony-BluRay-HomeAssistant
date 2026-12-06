@@ -38,10 +38,12 @@ Run `sonytool.exe shell` (or `go run . shell`) for the interactive prompt. Type 
 `info`, `pair`, `status`, `probe`, `cmds`, `apps`, `send`, `ports`, `paths`, `tcp`, `raw`, `lite`, `wake` and more.
 `report` runs the full automatic report.
 
-Build from this folder (Go 1.24 or newer):
+Build from this folder (Go 1.24 or newer). The first command builds the guided test that testers run. The second builds a
+"manual" exe that opens the interactive prompt when double-clicked:
 
 ```
 GOOS=windows GOARCH=amd64 go build -trimpath -ldflags="-s -w" -o sonytool.exe .
+GOOS=windows GOARCH=amd64 go build -trimpath -ldflags="-s -w -X main.defaultMode=shell" -o sonytool-manual.exe .
 go build -o sonytool .            # Linux or macOS
 ```
 

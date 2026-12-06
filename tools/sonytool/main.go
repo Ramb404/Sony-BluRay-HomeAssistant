@@ -1137,8 +1137,13 @@ func dispatch(cmd string, a []string) bool {
 	return true
 }
 
+// defaultMode is what happens when the program is started with no arguments: "report" (the guided
+// automatic test, for testers) or "shell" (the interactive prompt). Set at build time with
+// -ldflags "-X main.defaultMode=shell" to make the manual build.
+var defaultMode = "report"
+
 func main() {
-	if len(os.Args) == 1 || os.Args[1] == "report" {
+	if (len(os.Args) == 1 && defaultMode == "report") || (len(os.Args) > 1 && os.Args[1] == "report") {
 		noSave = true // report mode never writes the PIN to disk
 	}
 	loadCfg()
@@ -1146,7 +1151,7 @@ func main() {
 		dispatch(os.Args[1], os.Args[2:])
 		return
 	}
-	if len(os.Args) == 1 {
+	if len(os.Args) == 1 && defaultMode == "report" {
 		runReport()
 		return
 	}
