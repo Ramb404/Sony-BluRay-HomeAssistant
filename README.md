@@ -32,7 +32,9 @@ extra dependencies. Used the protocol notes from [kevinclark/sony-bdp-ip](https:
 
 ## Quick install
 
-1. Add this repo to HACS as a custom repository (category: Integration), install it and restart Home Assistant.
+[![Open your Home Assistant instance and open a repository inside the Home Assistant Community Store.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=Ramb404&repository=Sony-BluRay-HomeAssistant&category=integration)
+
+1. Add this repo to HACS as a custom repository (category: Integration) either from the above link or manually, install it and restart Home Assistant.
 2. Turn the player **on**, then *Settings > Devices & services > Add integration > Sony UBP / BDP-CE*.
 3. Pick the player (or enter its IP address) and enter the **PIN shown on the TV**.
 
