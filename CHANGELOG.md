@@ -1,0 +1,35 @@
+# Changelog
+
+## 0.1.0 - alpha - UNTESTED
+
+> **This release is untested.** The Home Assistant integration has never been run in a real Home Assistant instance or
+> controlled a real player. Only automated tests against a simulated player (34 tests) have passed. The underlying
+> protocol behavior was checked by hand with the `tools/sonytool` program on a single UBP-X700, not through this integration.
+
+### Added (all untested on real hardware through Home Assistant)
+
+- Media player: power on (Wake-on-LAN), power off (the Power toggle, sent only when the player is up), play, pause, stop,
+  next, previous, app launcher through the source list, and the `sony_ubp.eject` service.
+- Remote entity with all 43 remote commands.
+- Sensors and binary sensors: power, content active, disc present, disc format, activity, and diagnostics.
+- Buttons: Eject, Home, Top menu.
+- Setup with PIN pairing, re-pairing, reconfigure, and a polling-interval option.
+- Auto discovery with a setup switch (on by default): discovered players are listed and the stored address follows the
+  player when it changes. **Untested on a real network**; it did not work from the author's PC during manual testing, so
+  manual entry may be needed.
+- Diagnostics download with the PIN, address and MAC redacted.
+- `tools/sonytool`, a command-line program for testing the protocol.
+
+### Known untested areas
+
+- Everything above, running inside Home Assistant.
+- Wake-on-LAN from Home Assistant, and waking with Quick Start off and Remote Start on.
+- Which remote buttons actually work, beyond Home, Confirm, Eject, Play, Pause, Advance, Power and Top Menu.
+- Behavior with a UHD or Blu-ray disc (only a DVD was tried).
+- Pairing after a reboot or firmware update.
+
+### Known limits
+
+- Play and pause cannot be told apart; "playing" means a disc or app is up.
+- Disc titles and artwork are not available.
+- The Power toggle has no cooldown, so two quick turn-offs send two toggles.

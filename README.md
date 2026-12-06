@@ -1,9 +1,13 @@
-# Sony UBP / BDP-CE Blu-ray Player for Home Assistant
+# Sony UBP / BDP-CE Blu-ray Player for Home Assistant (alpha)
 
 Local IP control for Sony's 2017-2018 era Blu-ray players (developed on a **UBP-X700**). No cloud, no
 extra dependencies. Built on the protocol notes in
 [kevinclark/sony-bdp-ip](https://github.com/kevinclark/sony-bdp-ip/blob/main/docs/PROTOCOL.md) and then
 checked against a real player.
+
+> **Status: alpha, untested.** This integration has only been exercised by automated tests against a simulated
+> player. It has not been run in a real Home Assistant instance, and many features have not been tried on real hardware.
+> Expect rough edges. See the [changelog](CHANGELOG.md).
 
 ## What you get
 
@@ -21,6 +25,32 @@ checked against a real player.
 - **Off:** the `Power` button, which is a toggle. It is only sent when the player is up.
 - **State:** the player counts as on when it answers on the network. Off or fully shut down means it does not answer.
 - After a power command the integration polls every 5 s for about a minute so the UI follows boot and shutdown.
+
+## Remote commands
+
+Use these names with `remote.send_command` (case-insensitive). Raw base64 IRCC codes are also accepted.
+
+```yaml
+action: remote.send_command
+target:
+  entity_id: remote.ubp_x700_remote
+data:
+  command: [Down, Down, Confirm]
+  delay_secs: 0.4
+```
+
+| Group | Commands |
+| --- | --- |
+| Navigation | `Up`, `Down`, `Left`, `Right`, `Confirm`, `Return`, `Home`, `Options`, `TopMenu`, `PopUpMenu`, `Display` |
+| Playback | `Play`, `Pause`, `Stop`, `Rewind`, `Forward`, `Prev`, `Next`, `Replay`, `Advance`, `Eject` |
+| Numbers | `Num0`, `Num1`, `Num2`, `Num3`, `Num4`, `Num5`, `Num6`, `Num7`, `Num8`, `Num9` |
+| Color keys | `Red`, `Green`, `Yellow`, `Blue` |
+| Audio / video | `Audio`, `SubTitle`, `Angle`, `Mode3D`, `Karaoke` |
+| Other | `Netflix`, `Favorites`, `Power` |
+
+That is all 43 commands. The player's own command list matched this table exactly, but only some of the buttons have been
+pressed on real hardware (Home, Confirm, Eject, Play, Pause, Advance, Power and Top Menu). The rest are **untested**.
+`Power` is a toggle; prefer the media player's turn on / turn off.
 
 ## Install
 
