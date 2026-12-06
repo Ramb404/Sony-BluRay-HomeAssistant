@@ -5,8 +5,7 @@
 [![Tests](https://github.com/Ramb404/Sony-BluRay-HomeAssistant/actions/workflows/tests.yml/badge.svg)](https://github.com/Ramb404/Sony-BluRay-HomeAssistant/actions/workflows/tests.yml)
 
 Local IP control for Sony Blu-ray players. No cloud, no
-extra dependencies. Used the notes in
-[kevinclark/sony-bdp-ip](https://github.com/kevinclark/sony-bdp-ip/blob/main/docs/PROTOCOL.md) to find ports, and then made commands and status based on what was discovered.
+extra dependencies. Used the protocol notes from [kevinclark/sony-bdp-ip](https://github.com/kevinclark/sony-bdp-ip/blob/main/docs/PROTOCOL.md) as a reference to understand the device's network interface, then independently determined the commands, status handling, and implementation details through testing and exploration.
 
 ## What you get
 
