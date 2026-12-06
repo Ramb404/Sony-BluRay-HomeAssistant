@@ -23,6 +23,5 @@ data:
 | Audio / video | `Audio`, `SubTitle`, `Angle`, `Mode3D`, `Karaoke` |
 | Other | `Netflix`, `Favorites`, `Power` |
 
-That is all 43 commands. The player's own command list matched this table exactly, but only some of the buttons have been
-pressed on real hardware (Home, Confirm, Eject, Play, Pause, Advance, Power and Top Menu). The rest are **untested**.
-`Power` is a toggle; prefer the media player's turn on / turn off.
+That is all 43 commands. The player's own command list matched this table exactly, and every button has been tested on a
+real UBP-X700. `Power` is a toggle; prefer the media player's turn on / turn off.

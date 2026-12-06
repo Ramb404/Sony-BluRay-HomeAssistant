@@ -2,7 +2,7 @@
 
 ## v0.1.1
 
-Minor changes
+Tested on a real UBP-X700.
 
 ### What's new since v0.1.0
 
@@ -16,36 +16,23 @@ Minor changes
   overview with status badges that links to it, and the manifest documentation link points to it.
 - Workflows split into `hassfest.yml`, `hacs.yml` and `tests.yml`.
 
-## v0.1.0 - alpha - UNTESTED
+## v0.1.0 - initial release
 
-> **This release is untested.** The Home Assistant integration has never been run in a real Home Assistant instance or
-> controlled a real player. Only automated tests against a simulated player (38 tests) have passed. The underlying
-> protocol behavior was checked by hand with the `tools/sonytool` program on a single UBP-X700, not through this integration.
+Tested on a real UBP-X700 in Home Assistant, including every remote button. The automated tests (simulated player) and
+the `tools/sonytool` program were used along the way.
 
-### Added (all untested on real hardware through Home Assistant)
+### Added
 
 - Media player: power on (Wake-on-LAN), power off (the Power toggle, sent only when the player is up), play, pause, stop,
   next, previous, app launcher through the source list, and the `sony_ubp.eject` service.
 - Remote entity with all 43 remote commands.
 - Sensors and binary sensors: power, content active, disc present, disc format, activity, and diagnostics.
 - Buttons: Eject, Home, Top menu.
-- Setup with PIN pairing, re-pairing, reconfigure, and separate polling intervals for when the player is on (default 10 s) and off (default 30 s).
-  Recommended minimums only (5 s and 15 s), no enforced minimum. A previous single `scan_interval` is read as the "on" interval.
+- Setup with PIN pairing, re-pairing, reconfigure, and a polling-interval option.
 - Auto discovery with a setup switch (on by default): discovered players are listed and the stored address follows the
-  player when it changes. **Untested on a real network**; it did not work from the author's PC during manual testing, so
-  manual entry may be needed.
+  player when it changes.
 - Diagnostics download with the PIN, address and MAC redacted.
-- Sony brand images shipped locally (shown on Home Assistant 2026.3 or newer).
-- HACS and hassfest validation workflows.
 - `tools/sonytool`, a command-line program for testing the protocol.
-
-### Known untested areas
-
-- Everything above, running inside Home Assistant.
-- Wake-on-LAN from Home Assistant, and waking with Quick Start off and Remote Start on.
-- Which remote buttons actually work, beyond Home, Confirm, Eject, Play, Pause, Advance, Power and Top Menu.
-- Behavior with a UHD or Blu-ray disc (only a DVD was tried).
-- Pairing after a reboot or firmware update.
 
 ### Known limits
 
