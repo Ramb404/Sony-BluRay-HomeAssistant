@@ -7,6 +7,7 @@
   "documentation": "https://github.com/Ramb404/Sony-BluRay-HomeAssistant/blob/main/docs/README.md",
   "integration_type": "device",
   "iot_class": "local_polling",
+  "categories": ["media_entertainment"]
   "issue_tracker": "https://github.com/Ramb404/Sony-BluRay-HomeAssistant/issues",
   "requirements": [],
   "ssdp": [
