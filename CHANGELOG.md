@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Pairing now says when the player is busy or still starting (it answers HTTP 503, seen on a BDP-S3700) instead of reporting
+  that it could not be reached. Wait a minute and try again.
+
 ## v0.1.1
 
 Tested on a real UBP-X700.

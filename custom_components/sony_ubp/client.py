@@ -49,6 +49,10 @@ class SonyBdpCommandError(SonyBdpError):
     """The player answered but refused the command."""
 
 
+class SonyBdpBusyError(SonyBdpCommandError):
+    """The player answered HTTP 503: it is busy or still starting. Try again shortly."""
+
+
 class UnknownCommandError(SonyBdpError):
     """Not a known remote button name or IRCC code."""
 
@@ -209,6 +213,8 @@ class SonyBdpClient:
             return True
         if status == 200:
             return False
+        if status == 503:
+            raise SonyBdpBusyError("the player is busy or still starting")
         raise SonyBdpCommandError(f"register returned HTTP {status}")
 
     async def complete_pairing(self, pin: str, name: str) -> bool:
@@ -223,6 +229,8 @@ class SonyBdpClient:
         self.pin = None
         if status == 401:
             return False
+        if status == 503:
+            raise SonyBdpBusyError("the player is busy or still starting")
         raise SonyBdpCommandError(f"register returned HTTP {status}")
 
     def _register_params(self, name: str) -> dict[str, str]:

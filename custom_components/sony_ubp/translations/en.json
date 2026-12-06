@@ -49,6 +49,7 @@
       }
     },
     "error": {
+      "busy": "The player is busy or still starting up. Wait a minute and try again.",
       "cannot_connect": "Could not reach the player. Make sure it is on and the IP address is right.",
       "invalid_auth": "That PIN was not accepted. A new PIN is now on the TV.",
       "mac_required": "The player did not report its MAC address. Enter it so it can be woken over the network.",
@@ -57,6 +58,7 @@
     },
     "abort": {
       "already_configured": "This player is already set up.",
+      "busy": "The player is busy or still starting up. Wait a minute with it on its home screen, then try again.",
       "cannot_connect": "Could not reach the player. Make sure it is on.",
       "not_supported": "That device is not a supported Sony Blu-ray player.",
       "reauth_successful": "Paired again successfully.",

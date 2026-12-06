@@ -24,7 +24,7 @@ from homeassistant.helpers.service_info.ssdp import (
     SsdpServiceInfo,
 )
 
-from .client import SonyBdpClient, SonyBdpError, normalize_mac
+from .client import SonyBdpBusyError, SonyBdpClient, SonyBdpError, normalize_mac
 from .const import (
     CLIENT_NAME,
     CONF_AUTO_DISCOVERY,
@@ -237,6 +237,8 @@ class SonyBdpConfigFlow(ConfigFlow, domain=DOMAIN):
         if user_input is None:
             try:
                 needs_pin = await self._client.begin_pairing(CLIENT_NAME)
+            except SonyBdpBusyError:
+                return self.async_abort(reason="busy")
             except SonyBdpError:
                 return self.async_abort(reason="cannot_connect")
             if not needs_pin:
@@ -246,6 +248,8 @@ class SonyBdpConfigFlow(ConfigFlow, domain=DOMAIN):
                 paired = await self._client.complete_pairing(
                     user_input[CONF_PIN].strip(), CLIENT_NAME
                 )
+            except SonyBdpBusyError:
+                errors["base"] = "busy"
             except SonyBdpError:
                 errors["base"] = "cannot_connect"
             else:
@@ -297,6 +301,8 @@ class SonyBdpConfigFlow(ConfigFlow, domain=DOMAIN):
         if user_input is None:
             try:
                 needs_pin = await client.begin_pairing(CLIENT_NAME)
+            except SonyBdpBusyError:
+                return self.async_abort(reason="busy")
             except SonyBdpError:
                 return self.async_abort(reason="cannot_connect")
             if not needs_pin:
@@ -308,6 +314,8 @@ class SonyBdpConfigFlow(ConfigFlow, domain=DOMAIN):
                 paired = await client.complete_pairing(
                     user_input[CONF_PIN].strip(), CLIENT_NAME
                 )
+            except SonyBdpBusyError:
+                errors["base"] = "busy"
             except SonyBdpError:
                 errors["base"] = "cannot_connect"
             else:

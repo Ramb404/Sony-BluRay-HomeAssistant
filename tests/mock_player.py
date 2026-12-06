@@ -91,6 +91,8 @@ class MockPlayer:
         return web.Response(text=DMR, content_type="text/xml")
 
     async def _register(self, request: web.Request) -> web.Response:
+        if getattr(self, "register_busy", False):
+            return web.Response(status=503)
         return web.Response(status=200 if self._authorised(request) else 401)
 
     async def _status(self, request: web.Request) -> web.Response:

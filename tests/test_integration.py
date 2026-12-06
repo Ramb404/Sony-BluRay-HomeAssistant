@@ -603,3 +603,33 @@ async def test_diagnostics_redacts_secrets(hass: HomeAssistant, mock_player: Moc
     assert "1234" not in text and "test-client" not in text and "127.0.0.1" not in text
     assert diag["data"]["ready"] is True
     assert "Netflix" in diag["apps"]
+
+
+async def test_flow_pairing_busy_player_is_reported_as_busy(
+    hass: HomeAssistant, mock_player: MockPlayer
+) -> None:
+    mock_player.register_busy = True
+    result = await hass.config_entries.flow.async_init(DOMAIN, context={"source": SOURCE_USER})
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"], {CONF_AUTO_DISCOVERY: False}
+    )
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"], {CONF_HOST: "127.0.0.1"}
+    )
+    assert result["type"] is FlowResultType.ABORT
+    assert result["reason"] == "busy"
+
+    # Busy again after the PIN is entered: stay on the form with a retry message.
+    mock_player.register_busy = False
+    result = await hass.config_entries.flow.async_init(DOMAIN, context={"source": SOURCE_USER})
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"], {CONF_AUTO_DISCOVERY: False}
+    )
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"], {CONF_HOST: "127.0.0.1"}
+    )
+    assert result["step_id"] == "pair"
+    mock_player.register_busy = True
+    result = await hass.config_entries.flow.async_configure(result["flow_id"], {CONF_PIN: "1234"})
+    assert result["type"] is FlowResultType.FORM
+    assert result["errors"] == {"base": "busy"}
