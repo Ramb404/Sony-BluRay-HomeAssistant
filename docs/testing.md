@@ -16,4 +16,4 @@ venv/bin/python -m pytest
 ```
 
 The tests run the real client and coordinator against a simulated player (`tests/mock_player.py`), so they run anywhere
-without hardware. The integration itself has been tested on a real UBP-X700, including every remote button.
+without hardware. The integration itself has been tested on a real UBP-X700 (including every remote button) and a BDP-S3700, where everything tried worked the same.

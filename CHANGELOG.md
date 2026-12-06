@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Also tested on a BDP-S3700: it reports the same 43 remote commands with identical codes, and everything tried works the same as on the UBP-X700.
 - Pairing now says when the player is busy or still starting (it answers HTTP 503, seen on a BDP-S3700) instead of reporting
   that it could not be reached. Wait a minute and try again.
 

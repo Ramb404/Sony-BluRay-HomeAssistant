@@ -24,4 +24,4 @@ data:
 | Other | `Netflix`, `Favorites`, `Power` |
 
 That is all 43 commands. The player's own command list matched this table exactly, and every button has been tested on a
-real UBP-X700. `Power` is a toggle; prefer the media player's turn on / turn off.
+real UBP-X700. A BDP-S3700 reports the same 43 commands with identical codes. `Power` is a toggle; prefer the media player's turn on / turn off.
