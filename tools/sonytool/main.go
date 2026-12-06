@@ -873,6 +873,39 @@ func cmdTCP(a []string) {
 	}
 }
 
+// cmdPaths tries common HTTP paths on one port, slowly, and prints status and size.
+func cmdPaths(a []string) {
+	if !needHost() || len(a) == 0 {
+		fmt.Println("usage: paths <port>   e.g. paths 50201")
+		return
+	}
+	list := []string{
+		"/", "/dd.xml", "/dial.xml", "/dial/dd.xml", "/description.xml", "/desc.xml", "/device.xml",
+		"/ssdp/device-desc.xml", "/upnp/desc.xml", "/Ircc.xml", "/dmr.xml", "/appslist", "/apps",
+		"/getSystemInformation", "/getStatus", "/getRemoteCommandList", "/actionList", "/sony/system",
+		"/sony/guide", "/sony/avContent", "/sony/audio", "/api", "/status", "/info", "/version",
+		"/notification", "/event", "/events", "/ws", "/index.html",
+	}
+	fmt.Printf("GET %d paths on port %s (about %d s)\n", len(list), a[0], len(list)/3+1)
+	for _, p := range list {
+		code, body, err := req("GET", fmt.Sprintf("http://%s:%s%s", cfg.Host, a[0], p), nil, nil)
+		switch {
+		case err != nil:
+			fmt.Printf("  %-26s error: %v\n", p, err)
+		case code == 404:
+			fmt.Printf("  %-26s 404\n", p)
+		default:
+			first := strings.TrimSpace(strings.SplitN(body, "\n", 2)[0])
+			if len(first) > 70 {
+				first = first[:70]
+			}
+			fmt.Printf("  %-26s HTTP %d  %d bytes  %s\n", p, code, len(body), first)
+		}
+		time.Sleep(350 * time.Millisecond)
+	}
+	fmt.Println("done. Anything that is not 404 is worth a closer look.")
+}
+
 type portItem struct {
 	name string
 	port int
@@ -1021,6 +1054,7 @@ const help = `Commands
   stop <id>                DIAL stop an app (asks first)
   subscribe <port> <path>  UPnP event subscription, prints pushed events (Enter to stop)
   tcp <port> [text]        raw TCP poke, e.g. tcp 50004
+  paths <port>             gently GET a list of common paths on a port, one at a time
   wake [mac]               Wake-on-LAN magic packet
   raw <port> </path>       authenticated GET, for poking at untried endpoints
   help, quit`
@@ -1077,6 +1111,8 @@ func dispatch(cmd string, a []string) bool {
 		cmdSubscribe(a)
 	case "tcp":
 		cmdTCP(a)
+	case "paths":
+		cmdPaths(a)
 	case "wake":
 		cmdWake(a)
 	case "raw":
