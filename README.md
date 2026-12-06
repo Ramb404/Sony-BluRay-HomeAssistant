@@ -4,9 +4,9 @@
 [![HACS Validation](https://github.com/Ramb404/Sony-BluRay-HomeAssistant/actions/workflows/hacs.yml/badge.svg)](https://github.com/Ramb404/Sony-BluRay-HomeAssistant/actions/workflows/hacs.yml)
 [![Tests](https://github.com/Ramb404/Sony-BluRay-HomeAssistant/actions/workflows/tests.yml/badge.svg)](https://github.com/Ramb404/Sony-BluRay-HomeAssistant/actions/workflows/tests.yml)
 
-Local IP control for Sony's 2017-2018 era Blu-ray players (confirmed to work on a **UBP-X700**). No cloud, no
-extra dependencies. Started with the notes in
-[kevinclark/sony-bdp-ip](https://github.com/kevinclark/sony-bdp-ip/blob/main/docs/PROTOCOL.md) and added features not seen in that integration.
+Local IP control for Sony Blu-ray players. No cloud, no
+extra dependencies. Used the notes in
+[kevinclark/sony-bdp-ip](https://github.com/kevinclark/sony-bdp-ip/blob/main/docs/PROTOCOL.md) to find ports, and then made commands and status based on what was discovered.
 
 ## What you get
 
@@ -18,6 +18,18 @@ extra dependencies. Started with the notes in
 | `sensor` | **Disc format** (e.g. `UHD BD-ROM`, `DVD VIDEO`, `No disc`) and **Activity** (`off` / `home` / `content`). |
 | `button` | Eject, Home, Top menu. |
 
+## Supported Devices
+
+### Confirmed to Work
+
+- Sony UBP-X700
+- Sony BDP-S3700 
+
+### Expected to work
+
+- Sony UBP-X800
+- Similar players from around the same time
+
 ## Quick install
 
 1. Add this repo to HACS as a custom repository (category: Integration), install it and restart Home Assistant.
@@ -25,6 +37,8 @@ extra dependencies. Started with the notes in
 3. Pick the player (or enter its IP address) and enter the **PIN shown on the TV**.
 
 Power on needs **Remote Start** enabled on the player.
+
+Setting a static IP address is recommended.
 
 ## Documentation
 
