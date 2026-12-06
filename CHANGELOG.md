@@ -1,9 +1,8 @@
 # Changelog
 
-## 0.1.1 - alpha - UNTESTED
+## 0.1.1 - alpha - TESTED
 
-> **This release is untested.** It has the same status as 0.1.0: only automated tests against a simulated player
-> (38 tests) have passed, and the polling changes below have not been run on a real player.
+Minor changes
 
 ### What's new since 0.1.0
 
