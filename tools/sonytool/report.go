@@ -304,6 +304,7 @@ func scanSpecs() []portSpec {
 		8443: "web (TLS)", 9000: "web", 10000: "JSON API on newer models (UBP-X800 per another project)",
 		50001: "IRCC (remote buttons)", 50002: "CERS (pairing, status)", 50004: "RDIS (seen on UBP-X700)",
 		50201: "DIAL device description", 50202: "DIAL (apps)", 52323: "DLNA / UPnP renderer",
+		54400: "unidentified, open on some players (found by nmap)",
 	}
 	set := map[int]bool{}
 	for p := range known {
@@ -319,6 +320,9 @@ func scanSpecs() []portSpec {
 		set[p] = true
 	}
 	for p := 52322; p <= 52325; p++ {
+		set[p] = true
+	}
+	for p := 54399; p <= 54402; p++ {
 		set[p] = true
 	}
 	for p := 49152; p <= 49154; p++ {
