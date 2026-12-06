@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.1.1 - alpha - UNTESTED
+
+> **This release is untested.** It has the same status as 0.1.0: only automated tests against a simulated player
+> (38 tests) have passed, and the polling changes below have not been run on a real player.
+
+### What's new since 0.1.0
+
+- Two polling intervals instead of one: while the player is on (default 10 s) and while it is off (default 30 s).
+  Recommended minimums are 5 s and 15 s, but they are advice only. Any value above zero is accepted and a warning is
+  logged below the recommendation. A previous single `scan_interval` is read as the "on" interval.
+- Home Assistant's Sony icon and logo are shipped with the integration (shown on Home Assistant 2026.3 or newer).
+- HACS and hassfest validation workflows, plus a test workflow, to prepare for the default HACS list.
+- Manifest now has the code owner, documentation link and issue tracker.
+- README: polling and icon sections, Quick Start notes.
+
+The rest of this file is the 0.1.0 changelog, unchanged.
+
 ## 0.1.0 - alpha - UNTESTED
 
 > **This release is untested.** The Home Assistant integration has never been run in a real Home Assistant instance or
