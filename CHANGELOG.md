@@ -10,6 +10,14 @@
 - Pairing now says when the player is busy or still starting (it answers HTTP 503, seen on a BDP-S3700) instead of reporting
   that it could not be reached. Wait a minute and try again.
 
+## v0.1.2
+
+Tested on a real UBP-X700. This is the release published as v0.1.2. Its manifest still said 0.1.1; that is fixed after it.
+
+- The `docs/` folder, a shorter README with status badges, and separate `hassfest.yml`, `hacs.yml` and `tests.yml` workflows.
+- Tests now install `async-upnp-client` (`requirements_test.txt`).
+- Alpha labelling removed; the docs state that the integration and every remote button were tested on a real UBP-X700.
+
 ## v0.1.1
 
 Tested on a real UBP-X700.
