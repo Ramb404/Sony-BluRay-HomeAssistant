@@ -1,0 +1,357 @@
+"""Async client for Sony's legacy BDP-CE control protocols (CERS, IRCC, DIAL).
+
+Reverse-engineered notes: https://github.com/kevinclark/sony-bdp-ip (docs/PROTOCOL.md).
+This module deliberately has no Home Assistant imports so it can be tested on its own.
+"""
+
+from __future__ import annotations
+
+import asyncio
+import base64
+import binascii
+import ipaddress
+import logging
+import socket
+from typing import Any
+from xml.etree import ElementTree as ET
+
+import aiohttp
+
+from .const import (
+    IRCC_CODES,
+    PORT_CERS,
+    PORT_DIAL,
+    PORT_DMR,
+    PORT_IRCC,
+    VIDEO_APP_ID,
+)
+
+_LOGGER = logging.getLogger(__name__)
+
+REQUEST_TIMEOUT = 5.0
+IRCC_SERVICE = "urn:schemas-sony-com:service:IRCC:1"
+_IRCC_LOWER = {name.lower(): name for name in IRCC_CODES}
+
+
+class SonyBdpError(Exception):
+    """Base error."""
+
+
+class SonyBdpConnectionError(SonyBdpError):
+    """The player did not answer (powered off, booting, or network problem)."""
+
+
+class SonyBdpAuthError(SonyBdpError):
+    """The player rejected our credentials (not paired / PIN no longer valid)."""
+
+
+class SonyBdpCommandError(SonyBdpError):
+    """The player answered but refused the command."""
+
+
+class UnknownCommandError(SonyBdpError):
+    """Not a known remote button name or IRCC code."""
+
+
+def normalize_mac(value: str | None) -> str | None:
+    """Return a lowercase aa:bb:cc:dd:ee:ff MAC, or None if it is not one."""
+    if not value:
+        return None
+    cleaned = value.strip().lower().replace("-", ":")
+    parts = cleaned.split(":")
+    if len(parts) != 6 or any(len(p) != 2 for p in parts):
+        return None
+    try:
+        int("".join(parts), 16)
+    except ValueError:
+        return None
+    return cleaned
+
+
+def resolve_ircc(command: str) -> str:
+    """Turn a button name (case-insensitive) or raw base64 IRCC code into a code."""
+    key = command.strip()
+    name = _IRCC_LOWER.get(key.lower())
+    if name:
+        return IRCC_CODES[name]
+    if len(key) >= 12:
+        try:
+            base64.b64decode(key, validate=True)
+        except (binascii.Error, ValueError):
+            pass
+        else:
+            return key
+    raise UnknownCommandError(command)
+
+
+def format_disc(disc: dict[str, str] | None) -> str | None:
+    """Human description of the disc, e.g. 'UHD BD-ROM' or 'DVD VIDEO'."""
+    if not disc:
+        return None
+    media_type = disc.get("mediaType") or disc.get("type") or ""
+    media_format = disc.get("mediaFormat") or ""
+    if media_format.upper() == "UHD":
+        text = f"UHD {media_type}"
+    elif not media_format or media_format.upper() == media_type.upper():
+        text = media_type
+    else:
+        text = f"{media_type} {media_format}"
+    return text.strip() or "Disc"
+
+
+def _parse_xml(body: bytes) -> ET.Element:
+    try:
+        return ET.fromstring(body)
+    except ET.ParseError as err:
+        raise SonyBdpConnectionError(f"Unparseable response: {err}") from err
+
+
+def _local(tag: str) -> str:
+    return tag.rsplit("}", 1)[-1]
+
+
+class SonyBdpClient:
+    """Talks to one player. All requests are serialised: the player's network stack is fragile."""
+
+    def __init__(
+        self,
+        session: aiohttp.ClientSession,
+        host: str,
+        client_id: str,
+        pin: str | None = None,
+    ) -> None:
+        self._session = session
+        self.host = host
+        self.client_id = client_id
+        self.pin = pin
+        self._lock = asyncio.Lock()
+
+    # ------------------------------------------------------------------ plumbing
+
+    def _cers_headers(self) -> dict[str, str]:
+        headers = {
+            "X-CERS-DEVICE-ID": self.client_id,
+            "X-CERS-DEVICE-INFO": self.client_id,
+        }
+        if self.pin:
+            token = base64.b64encode(f":{self.pin}".encode()).decode()
+            headers["Authorization"] = f"Basic {token}"
+        return headers
+
+    async def _request(
+        self,
+        method: str,
+        port: int,
+        path: str,
+        *,
+        headers: dict[str, str] | None = None,
+        data: bytes | None = None,
+        params: dict[str, str] | None = None,
+        timeout: float = REQUEST_TIMEOUT,
+    ) -> tuple[int, bytes]:
+        url = f"http://{self.host}:{port}{path}"
+        merged = {"Connection": "close", **(headers or {})}
+        try:
+            async with self._lock, asyncio.timeout(timeout):
+                async with self._session.request(
+                    method, url, headers=merged, data=data, params=params
+                ) as resp:
+                    return resp.status, await resp.read()
+        except (TimeoutError, aiohttp.ClientError, OSError) as err:
+            raise SonyBdpConnectionError(f"{method} {url}: {err}") from err
+
+    # ---------------------------------------------------------------- no-auth info
+
+    async def get_system_info(self) -> dict[str, Any]:
+        """getSystemInformation (no pairing needed). Also proves the host is a player."""
+        status, body = await self._request("GET", PORT_CERS, "/getSystemInformation")
+        if status != 200:
+            raise SonyBdpConnectionError(f"getSystemInformation returned HTTP {status}")
+        root = _parse_xml(body)
+        mac = None
+        for func in root.iter("function"):
+            if func.get("name") == "WOL":
+                for item in func.iter("functionItem"):
+                    if item.get("field") == "MAC":
+                        mac = normalize_mac(item.get("value"))
+        name = root.findtext("name")
+        if name is None and mac is None:
+            raise SonyBdpConnectionError("Not a Sony BDP-CE style player")
+        return {"name": name, "generation": root.findtext("generation"), "mac": mac}
+
+    async def get_model(self) -> str | None:
+        """Model name from the DLNA descriptor, e.g. 'UBP-X700' (best effort)."""
+        try:
+            status, body = await self._request("GET", PORT_DMR, "/dmr.xml")
+        except SonyBdpConnectionError:
+            return None
+        if status != 200:
+            return None
+        try:
+            root = ET.fromstring(body)
+        except ET.ParseError:
+            return None
+        for el in root.iter():
+            if _local(el.tag) == "modelName" and el.text:
+                return el.text.strip()
+        return None
+
+    # --------------------------------------------------------------------- pairing
+
+    async def begin_pairing(self, name: str) -> bool:
+        """Start registration. True = the player now shows a PIN; False = already authorised."""
+        self.pin = None
+        status, _ = await self._request(
+            "GET", PORT_CERS, "/register", headers=self._cers_headers(),
+            params=self._register_params(name),
+        )
+        if status == 401:
+            return True
+        if status == 200:
+            return False
+        raise SonyBdpCommandError(f"register returned HTTP {status}")
+
+    async def complete_pairing(self, pin: str, name: str) -> bool:
+        """Finish registration with the on-screen PIN. True on success."""
+        self.pin = pin
+        status, _ = await self._request(
+            "GET", PORT_CERS, "/register", headers=self._cers_headers(),
+            params=self._register_params(name),
+        )
+        if status == 200:
+            return True
+        self.pin = None
+        if status == 401:
+            return False
+        raise SonyBdpCommandError(f"register returned HTTP {status}")
+
+    def _register_params(self, name: str) -> dict[str, str]:
+        return {
+            "name": name,
+            "registrationType": "initial",
+            "deviceId": self.client_id,
+            "wolSupport": "true",
+        }
+
+    # ---------------------------------------------------------------------- status
+
+    async def get_status(self) -> dict[str, Any]:
+        """CERS getStatus -> {'viewing': bool, 'viewing_source': str|None, 'disc': dict|None}."""
+        status, body = await self._request(
+            "GET", PORT_CERS, "/getStatus", headers=self._cers_headers()
+        )
+        if status == 401:
+            raise SonyBdpAuthError("Player rejected our credentials")
+        if status != 200:
+            raise SonyBdpConnectionError(f"getStatus returned HTTP {status}")
+        root = _parse_xml(body)
+        result: dict[str, Any] = {"viewing": False, "viewing_source": None, "disc": None}
+        for st in root.iter("status"):
+            items = {i.get("field"): i.get("value") for i in st.iter("statusItem")}
+            if st.get("name") == "viewing":
+                result["viewing"] = True
+                result["viewing_source"] = items.get("source")
+            elif st.get("name") == "disc":
+                result["disc"] = items
+        return result
+
+    async def dial_state(self, app_id: str = VIDEO_APP_ID) -> str | None:
+        """DIAL state of an app ('running'/'stopped'), or None if unknown."""
+        try:
+            status, body = await self._request("GET", PORT_DIAL, f"/apps/{app_id}")
+        except SonyBdpConnectionError:
+            return None
+        if status != 200:
+            return None
+        try:
+            root = ET.fromstring(body)
+        except ET.ParseError:
+            return None
+        for el in root.iter():
+            if _local(el.tag) == "state" and el.text:
+                return el.text.strip().lower()
+        return None
+
+    # ------------------------------------------------------------------------ apps
+
+    async def list_apps(self) -> dict[str, str]:
+        """DIAL app list as {display name: app id}."""
+        status, body = await self._request("GET", PORT_DIAL, "/appslist")
+        if status != 200:
+            raise SonyBdpCommandError(f"appslist returned HTTP {status}")
+        root = _parse_xml(body)
+        apps: dict[str, str] = {}
+        for app in root.iter():
+            if _local(app.tag) != "app":
+                continue
+            app_id = name = None
+            for child in app:
+                if _local(child.tag) == "id":
+                    app_id = (child.text or "").strip()
+                elif _local(child.tag) == "name":
+                    name = (child.text or "").strip()
+            if app_id and name:
+                apps[name] = app_id
+        return apps
+
+    async def launch_app(self, app_id: str) -> None:
+        """DIAL launch. Note: restarts the app if it is already running."""
+        status, _ = await self._request(
+            "POST", PORT_DIAL, f"/apps/{app_id}", data=b"",
+            headers={"Content-Type": "text/plain"},
+        )
+        if status not in (200, 201, 202):
+            raise SonyBdpCommandError(f"launch {app_id} returned HTTP {status}")
+
+    # ------------------------------------------------------------------------ IRCC
+
+    async def send_ircc(self, command: str) -> None:
+        """Press a remote button (name or raw IRCC code). Needs pairing."""
+        code = resolve_ircc(command)
+        envelope = (
+            '<?xml version="1.0" encoding="utf-8"?>'
+            '<s:Envelope xmlns:s="http://schemas.xmlsoap.org/soap/envelope/" '
+            's:encodingStyle="http://schemas.xmlsoap.org/soap/encoding/"><s:Body>'
+            f'<u:X_SendIRCC xmlns:u="{IRCC_SERVICE}"><IRCCCode>{code}</IRCCCode>'
+            "</u:X_SendIRCC></s:Body></s:Envelope>"
+        )
+        headers = {
+            "Content-Type": 'text/xml; charset="utf-8"',
+            "SOAPACTION": f'"{IRCC_SERVICE}#X_SendIRCC"',
+            **self._cers_headers(),
+        }
+        status, _ = await self._request(
+            "POST", PORT_IRCC, "/upnp/control/IRCC", headers=headers,
+            data=envelope.encode(),
+        )
+        if status == 401:
+            raise SonyBdpAuthError("Player rejected our credentials")
+        if status != 200:
+            raise SonyBdpCommandError(f"X_SendIRCC returned HTTP {status}")
+
+
+async def async_send_magic_packet(mac: str, host: str | None = None) -> None:
+    """Broadcast a Wake-on-LAN packet (limited broadcast plus the host's /24 broadcast)."""
+    normalized = normalize_mac(mac)
+    if normalized is None:
+        raise ValueError(f"Invalid MAC address: {mac}")
+    packet = b"\xff" * 6 + bytes.fromhex(normalized.replace(":", "")) * 16
+    targets = [("255.255.255.255", 9), ("255.255.255.255", 7)]
+    if host:
+        try:
+            net = ipaddress.ip_network(f"{host}/24", strict=False)
+        except ValueError:
+            pass
+        else:
+            targets.append((str(net.broadcast_address), 9))
+
+    def _send() -> None:
+        with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as sock:
+            sock.setsockopt(socket.SOL_SOCKET, socket.SO_BROADCAST, 1)
+            for target in targets:
+                try:
+                    sock.sendto(packet, target)
+                except OSError as err:
+                    _LOGGER.debug("WOL to %s failed: %s", target, err)
+
+    await asyncio.get_running_loop().run_in_executor(None, _send)

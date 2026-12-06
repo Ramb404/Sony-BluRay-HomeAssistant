@@ -1,0 +1,199 @@
+"""Polling coordinator and command helpers for the Sony UBP / BDP-CE integration."""
+
+from __future__ import annotations
+
+import asyncio
+import logging
+import time
+from dataclasses import dataclass
+from datetime import timedelta
+
+from homeassistant.config_entries import ConfigEntry
+from homeassistant.core import HomeAssistant
+from homeassistant.exceptions import (
+    ConfigEntryAuthFailed,
+    HomeAssistantError,
+    ServiceValidationError,
+)
+from homeassistant.helpers.update_coordinator import DataUpdateCoordinator
+
+from .client import (
+    SonyBdpAuthError,
+    SonyBdpClient,
+    SonyBdpConnectionError,
+    SonyBdpError,
+    UnknownCommandError,
+    async_send_magic_packet,
+    format_disc,
+    resolve_ircc,
+)
+from .const import (
+    BOOST_INTERVAL,
+    BOOST_SECONDS,
+    CONF_MAC,
+    CONF_SCAN_INTERVAL,
+    DEFAULT_SCAN_INTERVAL,
+    DOMAIN,
+    WAKE_COOLDOWN,
+)
+
+_LOGGER = logging.getLogger(__name__)
+
+# The Power button is a toggle: never send two in quick succession.
+POWER_OFF_COOLDOWN = 30
+
+
+@dataclass(frozen=True)
+class SonyBdpData:
+    """One poll's worth of player state."""
+
+    ready: bool
+    viewing: bool = False
+    disc: dict[str, str] | None = None
+    dial_running: bool = False
+
+    @property
+    def content_active(self) -> bool:
+        """A disc/app is up (menu, playing or paused - the player cannot say which)."""
+        return self.ready and (self.viewing or self.dial_running)
+
+    @property
+    def disc_format(self) -> str | None:
+        return format_disc(self.disc)
+
+
+class SonyBdpCoordinator(DataUpdateCoordinator[SonyBdpData]):
+    """Polls the player gently and wraps the guarded power/IRCC commands."""
+
+    config_entry: SonyBdpConfigEntry
+
+    def __init__(
+        self, hass: HomeAssistant, entry: SonyBdpConfigEntry, client: SonyBdpClient
+    ) -> None:
+        self._base_interval = timedelta(
+            seconds=entry.options.get(CONF_SCAN_INTERVAL, DEFAULT_SCAN_INTERVAL)
+        )
+        super().__init__(
+            hass,
+            _LOGGER,
+            config_entry=entry,
+            name=DOMAIN,
+            update_interval=self._base_interval,
+        )
+        self.client = client
+        self.mac: str | None = entry.data.get(CONF_MAC)
+        self.apps: dict[str, str] = {}
+        self._boost_until = 0.0
+        self._last_wake = 0.0
+        self._last_power_off = 0.0
+
+    # ------------------------------------------------------------------ polling
+
+    def boost(self, seconds: float = BOOST_SECONDS) -> None:
+        """Poll faster for a while (after a power command)."""
+        self._boost_until = time.monotonic() + seconds
+        self._tune()
+
+    def _tune(self) -> None:
+        if time.monotonic() < self._boost_until:
+            self.update_interval = timedelta(seconds=BOOST_INTERVAL)
+        else:
+            self.update_interval = self._base_interval
+
+    async def _async_update_data(self) -> SonyBdpData:
+        self._tune()
+        try:
+            status = await self.client.get_status()
+        except SonyBdpAuthError as err:
+            raise ConfigEntryAuthFailed("Pairing with the player was lost") from err
+        except SonyBdpConnectionError:
+            # Off, asleep or still booting: a normal state, not an error.
+            return SonyBdpData(ready=False)
+
+        dial = await self.client.dial_state()
+        if not self.apps:
+            try:
+                self.apps = await self.client.list_apps()
+            except SonyBdpError as err:
+                _LOGGER.debug("Could not load the app list yet: %s", err)
+        return SonyBdpData(
+            ready=True,
+            viewing=status["viewing"],
+            disc=status["disc"],
+            dial_running=dial == "running",
+        )
+
+    # ----------------------------------------------------------------- commands
+
+    def require_ready(self) -> None:
+        if self.data is not None and not self.data.ready:
+            raise HomeAssistantError(
+                "The player is off or not responding. Turn it on first."
+            )
+
+    async def async_send(self, *commands: str, delay: float = 0.4) -> None:
+        """Press one or more remote buttons, validated up front."""
+        try:
+            for command in commands:
+                resolve_ircc(command)
+        except UnknownCommandError as err:
+            raise ServiceValidationError(f"Unknown remote command: {err}") from err
+        self.require_ready()
+        for index, command in enumerate(commands):
+            try:
+                await self.client.send_ircc(command)
+            except SonyBdpAuthError as err:
+                self.config_entry.async_start_reauth(self.hass)
+                raise HomeAssistantError(
+                    "Pairing with the player was lost. Re-authenticate in Settings."
+                ) from err
+            except SonyBdpError as err:
+                raise HomeAssistantError(f"Could not send {command}: {err}") from err
+            if index < len(commands) - 1:
+                await asyncio.sleep(delay)
+        await self.async_request_refresh()
+
+    async def async_power_on(self) -> None:
+        """Wake-on-LAN. Needs 'Remote Start' enabled on the player."""
+        if self.data is not None and self.data.ready:
+            return
+        if not self.mac:
+            raise HomeAssistantError("No MAC address stored, cannot send Wake-on-LAN")
+        now = time.monotonic()
+        if now - self._last_wake < WAKE_COOLDOWN:
+            _LOGGER.debug("Ignoring turn-on: a wake was sent moments ago")
+            return
+        self._last_wake = now
+        try:
+            await async_send_magic_packet(self.mac, self.client.host)
+        except (OSError, ValueError) as err:
+            raise HomeAssistantError(f"Could not send Wake-on-LAN: {err}") from err
+        self.boost()
+
+    async def async_power_off(self) -> None:
+        """Send the Power toggle, but only if the player is up and was not just toggled."""
+        if self.data is None or not self.data.ready:
+            _LOGGER.debug("Ignoring turn-off: the player is not up")
+            return
+        now = time.monotonic()
+        if now - self._last_power_off < POWER_OFF_COOLDOWN:
+            _LOGGER.debug("Ignoring turn-off: Power was toggled moments ago")
+            return
+        self._last_power_off = now
+        await self.async_send("Power")
+        self.boost(60)
+
+    async def async_launch_app(self, name: str) -> None:
+        """Launch a DIAL app by display name (restarts it if already running)."""
+        app_id = self.apps.get(name)
+        if app_id is None:
+            raise ServiceValidationError(f"Unknown app: {name}")
+        self.require_ready()
+        try:
+            await self.client.launch_app(app_id)
+        except SonyBdpError as err:
+            raise HomeAssistantError(f"Could not launch {name}: {err}") from err
+        await self.async_request_refresh()
+
+
+type SonyBdpConfigEntry = ConfigEntry[SonyBdpCoordinator]

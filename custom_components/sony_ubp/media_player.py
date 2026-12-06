@@ -1,0 +1,115 @@
+"""Media player: power, transport buttons, app launcher (source list) and eject."""
+
+from __future__ import annotations
+
+from typing import Any
+
+from homeassistant.components.media_player import (
+    MediaPlayerEntity,
+    MediaPlayerEntityFeature,
+    MediaPlayerState,
+)
+from homeassistant.core import HomeAssistant
+from homeassistant.helpers import entity_platform
+from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
+
+from .const import VIDEO_APP_NAME
+from .coordinator import SonyBdpConfigEntry, SonyBdpCoordinator
+from .entity import SonyBdpEntity
+
+PARALLEL_UPDATES = 1
+
+
+async def async_setup_entry(
+    hass: HomeAssistant,
+    entry: SonyBdpConfigEntry,
+    async_add_entities: AddConfigEntryEntitiesCallback,
+) -> None:
+    async_add_entities([SonyBdpMediaPlayer(entry.runtime_data)])
+    platform = entity_platform.async_get_current_platform()
+    platform.async_register_entity_service("eject", None, "async_eject")
+
+
+class SonyBdpMediaPlayer(SonyBdpEntity, MediaPlayerEntity):
+    """The player.
+
+    State is OFF when the player is unreachable, PLAYING when a disc or app is
+    up (menu, playing or paused - the player cannot report which) and IDLE when
+    it is on at its home screen.
+    """
+
+    _attr_name = None
+    _attr_supported_features = (
+        MediaPlayerEntityFeature.TURN_ON
+        | MediaPlayerEntityFeature.TURN_OFF
+        | MediaPlayerEntityFeature.PLAY
+        | MediaPlayerEntityFeature.PAUSE
+        | MediaPlayerEntityFeature.STOP
+        | MediaPlayerEntityFeature.NEXT_TRACK
+        | MediaPlayerEntityFeature.PREVIOUS_TRACK
+        | MediaPlayerEntityFeature.SELECT_SOURCE
+    )
+
+    def __init__(self, coordinator: SonyBdpCoordinator) -> None:
+        super().__init__(coordinator, "media_player")
+
+    @property
+    def state(self) -> MediaPlayerState:
+        data = self.coordinator.data
+        if not data.ready:
+            return MediaPlayerState.OFF
+        if data.content_active:
+            return MediaPlayerState.PLAYING
+        return MediaPlayerState.IDLE
+
+    @property
+    def media_title(self) -> str | None:
+        data = self.coordinator.data
+        return data.disc_format if data.ready else None
+
+    @property
+    def source(self) -> str | None:
+        data = self.coordinator.data
+        return VIDEO_APP_NAME if data.ready and data.dial_running else None
+
+    @property
+    def source_list(self) -> list[str] | None:
+        return sorted(self.coordinator.apps) or None
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any]:
+        data = self.coordinator.data
+        return {
+            "disc_present": data.disc is not None,
+            "disc_format": data.disc_format,
+            "cers_viewing": data.viewing,
+            "dial_video_player_running": data.dial_running,
+        }
+
+    async def async_turn_on(self) -> None:
+        await self.coordinator.async_power_on()
+
+    async def async_turn_off(self) -> None:
+        await self.coordinator.async_power_off()
+
+    async def async_media_play(self) -> None:
+        await self.coordinator.async_send("Play")
+
+    async def async_media_pause(self) -> None:
+        await self.coordinator.async_send("Pause")
+
+    async def async_media_stop(self) -> None:
+        await self.coordinator.async_send("Stop")
+
+    async def async_media_next_track(self) -> None:
+        await self.coordinator.async_send("Next")
+
+    async def async_media_previous_track(self) -> None:
+        await self.coordinator.async_send("Prev")
+
+    async def async_select_source(self, source: str) -> None:
+        await self.coordinator.async_launch_app(source)
+
+    async def async_eject(self) -> None:
+        """Open or close the disc tray (entity service sony_ubp.eject)."""
+        await self.coordinator.async_send("Eject")

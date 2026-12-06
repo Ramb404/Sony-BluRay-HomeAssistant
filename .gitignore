@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+venv/
+.venv/
+*.exe
+sony-bdp-test.json
+sony-bdp-watch.log
+sony-bdp-events.log
+sysinfo-*.xml

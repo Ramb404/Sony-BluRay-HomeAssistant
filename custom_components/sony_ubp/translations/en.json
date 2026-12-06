@@ -1,0 +1,65 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Sony Blu-ray player",
+        "description": "Turn the player on first. Enter its IP address (a DHCP reservation is recommended). 'Remote Start' on the player is only needed to power it on from Home Assistant.",
+        "data": {
+          "host": "IP address",
+          "mac": "MAC address (only if it is not detected)"
+        }
+      },
+      "pair": {
+        "title": "Pair with the player",
+        "description": "The player should now be showing a PIN on the TV. Enter it here.",
+        "data": {
+          "pin": "PIN"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Pair again",
+        "description": "The player no longer recognises Home Assistant. Make sure it is on, then enter the PIN it shows on the TV.",
+        "data": {
+          "pin": "PIN"
+        }
+      },
+      "reconfigure": {
+        "title": "Change the player's address",
+        "data": {
+          "host": "IP address"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Could not reach the player. Make sure it is on and the IP address is right.",
+      "invalid_auth": "That PIN was not accepted. A new PIN is now on the TV.",
+      "mac_required": "The player did not report its MAC address. Enter it so it can be woken over the network.",
+      "wrong_device": "That address belongs to a different player."
+    },
+    "abort": {
+      "already_configured": "This player is already set up.",
+      "cannot_connect": "Could not reach the player. Make sure it is on.",
+      "reauth_successful": "Paired again successfully.",
+      "reconfigure_successful": "The player's address was updated."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Sony Blu-ray player options",
+        "data": {
+          "scan_interval": "Polling interval (seconds)"
+        },
+        "data_description": {
+          "scan_interval": "The player's network stack is fragile. Lower values can make it unresponsive."
+        }
+      }
+    }
+  },
+  "services": {
+    "eject": {
+      "name": "Eject",
+      "description": "Opens or closes the disc tray."
+    }
+  }
+}

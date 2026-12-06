@@ -1,0 +1,5 @@
+eject:
+  target:
+    entity:
+      integration: sony_ubp
+      domain: media_player

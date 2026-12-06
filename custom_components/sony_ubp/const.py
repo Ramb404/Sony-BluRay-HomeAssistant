@@ -1,0 +1,79 @@
+"""Constants for the Sony UBP / BDP-CE Blu-ray integration."""
+
+from __future__ import annotations
+
+DOMAIN = "sony_ubp"
+
+CONF_CLIENT_ID = "client_id"
+CONF_PIN = "pin"
+CONF_MAC = "mac"
+CONF_MODEL = "model"
+CONF_SCAN_INTERVAL = "scan_interval"
+
+DEFAULT_SCAN_INTERVAL = 10
+MIN_SCAN_INTERVAL = 5
+MAX_SCAN_INTERVAL = 120
+DEFAULT_NAME = "Sony Blu-ray Player"
+CLIENT_NAME = "Home Assistant"
+
+PORT_IRCC = 50001
+PORT_CERS = 50002
+PORT_DIAL = 50202
+PORT_DMR = 52323
+
+VIDEO_APP_ID = "com.sony.videoplayer"
+VIDEO_APP_NAME = "Video Player"
+
+# After a power command, poll faster for this long so the UI follows boot/shutdown.
+BOOST_SECONDS = 90
+BOOST_INTERVAL = 5
+# Ignore repeated "turn on" requests inside this window (overlapping wake/power
+# commands made the player bounce during testing).
+WAKE_COOLDOWN = 60
+
+# Confirmed against a UBP-X700; the player's own command table matched this list.
+IRCC_CODES: dict[str, str] = {
+    "Confirm": "AAAAAwAAHFoAAAA9Aw==",
+    "Up": "AAAAAwAAHFoAAAA5Aw==",
+    "Down": "AAAAAwAAHFoAAAA6Aw==",
+    "Right": "AAAAAwAAHFoAAAA8Aw==",
+    "Left": "AAAAAwAAHFoAAAA7Aw==",
+    "Home": "AAAAAwAAHFoAAABCAw==",
+    "Options": "AAAAAwAAHFoAAAA/Aw==",
+    "Return": "AAAAAwAAHFoAAABDAw==",
+    "Num1": "AAAAAwAAHFoAAAAAAw==",
+    "Num2": "AAAAAwAAHFoAAAABAw==",
+    "Num3": "AAAAAwAAHFoAAAACAw==",
+    "Num4": "AAAAAwAAHFoAAAADAw==",
+    "Num5": "AAAAAwAAHFoAAAAEAw==",
+    "Num6": "AAAAAwAAHFoAAAAFAw==",
+    "Num7": "AAAAAwAAHFoAAAAGAw==",
+    "Num8": "AAAAAwAAHFoAAAAHAw==",
+    "Num9": "AAAAAwAAHFoAAAAIAw==",
+    "Num0": "AAAAAwAAHFoAAAAJAw==",
+    "Power": "AAAAAwAAHFoAAAAVAw==",
+    "Display": "AAAAAwAAHFoAAABBAw==",
+    "Audio": "AAAAAwAAHFoAAABkAw==",
+    "SubTitle": "AAAAAwAAHFoAAABjAw==",
+    "Favorites": "AAAAAwAAHFoAAABeAw==",
+    "Yellow": "AAAAAwAAHFoAAABpAw==",
+    "Blue": "AAAAAwAAHFoAAABmAw==",
+    "Red": "AAAAAwAAHFoAAABnAw==",
+    "Green": "AAAAAwAAHFoAAABoAw==",
+    "Play": "AAAAAwAAHFoAAAAaAw==",
+    "Stop": "AAAAAwAAHFoAAAAYAw==",
+    "Pause": "AAAAAwAAHFoAAAAZAw==",
+    "Rewind": "AAAAAwAAHFoAAAAbAw==",
+    "Forward": "AAAAAwAAHFoAAAAcAw==",
+    "Prev": "AAAAAwAAHFoAAABXAw==",
+    "Next": "AAAAAwAAHFoAAABWAw==",
+    "Replay": "AAAAAwAAHFoAAAB2Aw==",
+    "Advance": "AAAAAwAAHFoAAAB1Aw==",
+    "Angle": "AAAAAwAAHFoAAABlAw==",
+    "TopMenu": "AAAAAwAAHFoAAAAsAw==",
+    "PopUpMenu": "AAAAAwAAHFoAAAApAw==",
+    "Eject": "AAAAAwAAHFoAAAAWAw==",
+    "Karaoke": "AAAAAwAAHFoAAABKAw==",
+    "Netflix": "AAAAAwAAHFoAAABLAw==",
+    "Mode3D": "AAAAAwAAHFoAAABNAw==",
+}
