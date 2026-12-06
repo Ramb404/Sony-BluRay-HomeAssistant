@@ -1,10 +1,10 @@
 # Changelog
 
-## 0.1.1 - alpha - TESTED
+## v0.1.1 - alpha - TESTED
 
 Minor changes
 
-### What's new since 0.1.0
+### What's new since v0.1.0
 
 - Two polling intervals instead of one: while the player is on (default 10 s) and while it is off (default 30 s).
   Recommended minimums are 5 s and 15 s, but they are advice only. Any value above zero is accepted and a warning is
@@ -13,7 +13,7 @@ Minor changes
 - HACS and hassfest validation workflows, plus a test workflow, to prepare for the default HACS list.
 - README: polling and icon sections, Quick Start notes.
 
-## 0.1.0 - alpha - UNTESTED
+## v0.1.0 - alpha - UNTESTED
 
 > **This release is untested.** The Home Assistant integration has never been run in a real Home Assistant instance or
 > controlled a real player. Only automated tests against a simulated player (38 tests) have passed. The underlying
