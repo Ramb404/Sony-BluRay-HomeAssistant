@@ -1,12 +1,14 @@
 {
   "domain": "sony_ubp",
   "name": "Sony UBP / BDP-CE Blu-ray Player",
-  "codeowners": [],
+  "version": "0.1.0",
+  "codeowners": ["@Ramb404"],
   "config_flow": true,
   "dependencies": [
     "ssdp"
   ],
-  "documentation": "https://github.com/kevinclark/sony-bdp-ip/blob/main/docs/PROTOCOL.md",
+  "documentation": "https://github.com/Ramb404/Sony-BluRay-HomeAssistant/blob/main/README.md",
+  "issue_tracker": "https://github.com/Ramb404/Sony-BluRay-HomeAssistant/issues",
   "integration_type": "device",
   "iot_class": "local_polling",
   "requirements": [],
@@ -15,6 +17,5 @@
       "st": "urn:schemas-sony-com:service:IRCC:1",
       "modelName": "Blu-ray Disc Player"
     }
-  ],
-  "version": "0.1.0"
+  ]
 }
