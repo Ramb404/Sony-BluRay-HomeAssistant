@@ -15,6 +15,12 @@ protocol write-up this work started from is
 | DIAL 2.0 | 50202 | App list (`/appslist`), app state, launching apps |
 | Wake-on-LAN | UDP 9 and 7 | Power on, needs **Remote Start** enabled |
 
+Other ports seen open on both players: **50201** (the DIAL device description, `/dial.xml`) and **54400**. Port 54400 is an
+HTTP server that answers every request we tried (GET, HEAD, OPTIONS, POST, UPnP SUBSCRIBE, and a ten-path probe) with
+`400 Bad Request` and no body. The only identifying headers are `X-AV-Client-Info.sony.com` and
+`X-AV-Physical-Unit-Info.sony.com`, which carry the model name. It is not used by this integration. Its purpose is
+unconfirmed; the Sony AV headers suggest a DLNA content-streaming endpoint that needs a valid media URL.
+
 DLNA (port 52323) was also examined and is not used: its transport state and events did not reflect playback.
 
 ## Pairing
