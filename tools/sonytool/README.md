@@ -1,0 +1,48 @@
+# sonytool: test your Blu-ray player
+
+A single program that checks a Sony Blu-ray player over your home network and saves a report. Use it to help
+add support for a player model that has not been tested yet. No install, no dependencies.
+
+## For testers (Windows)
+
+1. Download `sonytool.exe` from this folder.
+2. Turn your player **on** and wait for its Home screen. Take out any disc and close any app.
+3. Double-click `sonytool.exe`. Windows may warn that it is from an unknown publisher (the program is not
+   code-signed). Choose *More info*, then *Run anyway*.
+4. Answer the questions. It asks for the model number, finds the player (or asks for its IP address), and asks you
+   to enter the PIN the player shows on the TV when pairing.
+5. Follow the prompts. Some steps ask you to press buttons on the player's own remote, start a disc, or turn the
+   player off and on. The whole run takes about 5 to 10 minutes.
+6. When it finishes it saves `sony-bluray-report-<date>-<model>.txt` in your **Downloads** folder.
+   Send that file back (for example by attaching it to a GitHub issue).
+
+What it does and does not do:
+
+- It reads information from the player, and (only if you agree) presses harmless remote buttons. It never presses
+  Power, Eject, Confirm or Netflix.
+- It sends a Wake-on-LAN packet only in the standby test, and only if you agree.
+- The MAC address is partly hidden in the report. The PIN is never written to disk or to the report.
+- It only talks to the player, to this computer's network for discovery, and nothing else. It sends no data
+  anywhere itself; you send the report file.
+- Every step is optional if you answer `n`. If a step fails the report keeps going, and a partial report is saved
+  as it goes.
+
+What the report contains: which network ports the player has open (including port 10000, which some newer models are
+reported to use), what it answers for each service, its app list, its own remote-command list compared with the one
+this integration uses, status readings while idle, playing and paused, which buttons it accepts, what it answers in
+standby, and how long it takes to wake with Wake-on-LAN.
+
+## For developers
+
+Run `sonytool.exe shell` (or `go run . shell`) for the interactive prompt. Type `help` for the commands: `discover`,
+`info`, `pair`, `status`, `probe`, `cmds`, `apps`, `send`, `ports`, `paths`, `tcp`, `raw`, `lite`, `wake` and more.
+`report` runs the full automatic report.
+
+Build from this folder (Go 1.24 or newer):
+
+```
+GOOS=windows GOARCH=amd64 go build -trimpath -ldflags="-s -w" -o sonytool.exe .
+go build -o sonytool .            # Linux or macOS
+```
+
+Files: `main.go` holds the protocol commands and the interactive shell. `report.go` is the automatic report.

@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- `tools/sonytool` is now a guided, automatic test program: run it with no arguments (double-click the exe) and it scans the
+  player's ports, dumps what every service answers, tests pairing, status in different playback states, buttons, standby and
+  Wake-on-LAN, and saves a report to the Downloads folder. The interactive prompt is now `sonytool.exe shell`. Source and a
+  Windows exe are in `tools/sonytool`; see its README.
 - Also tested on a BDP-S3700: it reports the same 43 remote commands with identical codes, and everything tried works the same as on the UBP-X700.
 - Pairing now says when the player is busy or still starting (it answers HTTP 503, seen on a BDP-S3700) instead of reporting
   that it could not be reached. Wait a minute and try again.

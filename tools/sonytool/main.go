@@ -99,7 +99,13 @@ func loadCfg() {
 	}
 }
 
+// noSave stops the config (and so the PIN) being written to disk; report mode sets it.
+var noSave bool
+
 func saveCfg() {
+	if noSave {
+		return
+	}
 	b, _ := json.MarshalIndent(cfg, "", "  ")
 	if err := os.WriteFile(cfgPath(), b, 0o600); err != nil {
 		fmt.Println("warning: could not save config:", err)
@@ -1055,6 +1061,8 @@ const help = `Commands
   subscribe <port> <path>  UPnP event subscription, prints pushed events (Enter to stop)
   tcp <port> [text]        raw TCP poke, e.g. tcp 50004
   paths <port>             gently GET a list of common paths on a port, one at a time
+  report                   run EVERY test automatically and save a report to Downloads (also what happens
+                           when the program is started with no arguments, e.g. by double-clicking it)
   wake [mac]               Wake-on-LAN magic packet
   raw <port> </path>       authenticated GET, for poking at untried endpoints
   help, quit`
@@ -1113,6 +1121,8 @@ func dispatch(cmd string, a []string) bool {
 		cmdTCP(a)
 	case "paths":
 		cmdPaths(a)
+	case "report":
+		runReport()
 	case "wake":
 		cmdWake(a)
 	case "raw":
@@ -1128,12 +1138,19 @@ func dispatch(cmd string, a []string) bool {
 }
 
 func main() {
+	if len(os.Args) == 1 || os.Args[1] == "report" {
+		noSave = true // report mode never writes the PIN to disk
+	}
 	loadCfg()
-	if len(os.Args) > 1 {
+	if len(os.Args) > 1 && os.Args[1] != "shell" {
 		dispatch(os.Args[1], os.Args[2:])
 		return
 	}
-	fmt.Println("sonytool - Sony UBP-X700 IP control test harness")
+	if len(os.Args) == 1 {
+		runReport()
+		return
+	}
+	fmt.Println("sonytool - Sony Blu-ray IP control test harness (interactive shell)")
 	fmt.Println("host:", map[bool]string{true: cfg.Host, false: "(not set - run: discover, then: host <ip>)"}[cfg.Host != ""])
 	fmt.Println("type 'help' for commands")
 	for {

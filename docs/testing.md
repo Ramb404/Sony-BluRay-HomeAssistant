@@ -4,9 +4,10 @@
 
 ## Test tool
 
-`tools/sonytool` is the small command-line program used to verify the protocol on real hardware (pairing,
-status probes, a gentle `lite` poller, button sending, DIAL apps, Wake-on-LAN). If you are interested in testing your player, especially if it is of a similar, but different model, build a Windows exe with
-`GOOS=windows GOARCH=amd64 go build -o sonytool.exe .` from that folder.
+`tools/sonytool` is a small program for testing a Blu-ray player on your own network. It is how this integration was
+verified on real players, and it is the easiest way to help add support for another model. See
+[tools/sonytool/README.md](../tools/sonytool/README.md) for the step-by-step instructions. In short: run
+`sonytool.exe`, answer a few questions, and send back the report file it saves to your Downloads folder.
 
 ## Development
 
