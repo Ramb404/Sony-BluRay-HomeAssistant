@@ -14,8 +14,6 @@ Minor changes
 - Manifest now has the code owner, documentation link and issue tracker.
 - README: polling and icon sections, Quick Start notes.
 
-The rest of this file is the 0.1.0 changelog, unchanged.
-
 ## 0.1.0 - alpha - UNTESTED
 
 > **This release is untested.** The Home Assistant integration has never been run in a real Home Assistant instance or
