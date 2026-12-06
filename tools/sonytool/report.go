@@ -623,11 +623,13 @@ func buttonTest() {
 	}
 	var names []string
 	for k := range ircc {
-		if !skipButtons[k] {
+		if !skipButtons[k] && k != "Favorites" && k != "Return" {
 			names = append(names, k)
 		}
 	}
 	sort.Strings(names)
+	// Favorites goes almost last, with Return straight after it (Favorites may open a screen).
+	names = append(names, "Favorites", "Return")
 	ok, bad := 0, 0
 	sendCode("Home")
 	time.Sleep(2 * time.Second)
@@ -714,6 +716,12 @@ func standbyAndWake() {
 	fmt.Printf("  SSDP replies from the player while off: %d\n", n)
 	fact("Standby: %d SSDP replies from the player", n)
 
+	if isOff(rs) || isOff(qs) {
+		fmt.Println("  Skipping the Wake-on-LAN test: Remote Start or Quick Start is off, so the player is not expected to wake this way.")
+		fact("Wake-on-LAN: skipped because Remote Start or Quick Start is off")
+		pause("Turn the player back on with its own remote, wait for the Home screen")
+		return
+	}
 	if !askYN("Send Wake-on-LAN now and time how long the player takes to come back?", true) {
 		pause("Turn the player back on with its remote, wait for the Home screen")
 		return
@@ -746,6 +754,12 @@ func standbyAndWake() {
 		fact("Wake-on-LAN: did NOT bring the player back within 150 s")
 		pause("Turn the player on with its own remote and wait for the Home screen")
 	}
+}
+
+// isOff is true when the tester answered that a setting is off.
+func isOff(a string) bool {
+	a = strings.ToLower(strings.TrimSpace(a))
+	return a == "off" || a == "no" || a == "n" || strings.HasPrefix(a, "off")
 }
 
 func standbyCheck(label string) {
@@ -858,6 +872,17 @@ hidden in the saved file. Your PIN is not saved anywhere.
 	specs := scanSpecs()
 	fmt.Printf("  checking %d ports a few at a time (about 20 s)...\n", len(specs))
 	states := scanLimited(specs)
+	for _, cp := range []int{portIRCC, portCERS, portDMR} {
+		for try := 1; try <= 3 && states[cp] == "timeout"; try++ {
+			fmt.Printf("  port %d did not answer; trying again in 3 s (%d/3)...\n", cp, try)
+			time.Sleep(3 * time.Second)
+			states[cp] = portState(cp)
+			if states[cp] == "open" {
+				fmt.Printf("  port %d answered on retry %d (the player was slow to respond at first)\n", cp, try)
+				fact("Port %d was slow: answered only on retry %d of the first scan", cp, try)
+			}
+		}
+	}
 	var open []int
 	for _, s := range specs {
 		st := states[s.port]

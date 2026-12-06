@@ -20,7 +20,7 @@ What it does and does not do:
 
 - It reads information from the player, and (only if you agree) presses harmless remote buttons. It never presses
   Power, Eject, Confirm or Netflix.
-- It sends a Wake-on-LAN packet only in the standby test, and only if you agree.
+- It sends a Wake-on-LAN packet only in the standby test, only if you agree, and not at all if you say Remote Start or Quick Start is off.
 - The MAC address is partly hidden in the report. The PIN is never written to disk or to the report.
 - It only talks to the player, to this computer's network for discovery, and nothing else. It sends no data
   anywhere itself; you send the report file.
