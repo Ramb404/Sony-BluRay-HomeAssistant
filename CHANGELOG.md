@@ -1,9 +1,11 @@
 # Changelog
 
-## Unreleased
+## v0.1.3
+
+This release collects everything since v0.1.2: clearer setup errors, a wake fix, a new test tool and BDP-S3700 confirmation.
 
 - Setup now tells apart three failures instead of always saying "could not reach the player": the connection was refused
-  (nothing listening on the control port), the device answered but is not a supported player, and the player is busy. This
+  (nothing listening on the control port), the device answered but is not currently supported, and the player is busy. This
   should make reports from older models, such as the BDP-S470, much easier to act on.
 - Fixed turn-on being ignored if it was the first wake within a minute of the machine starting (the cooldown clock was
   compared against zero).
