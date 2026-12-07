@@ -85,6 +85,8 @@ class MockPlayer:
     # ----------------------------------------------------------------- handlers
 
     async def _system_info(self, request: web.Request) -> web.Response:
+        if getattr(self, "not_a_player", False):
+            return web.Response(status=404)  # something else answers on this port
         return web.Response(text=SYSTEM_INFO, content_type="text/xml")
 
     async def _dmr(self, request: web.Request) -> web.Response:

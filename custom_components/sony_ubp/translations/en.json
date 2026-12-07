@@ -54,6 +54,8 @@
       "invalid_auth": "That PIN was not accepted. A new PIN is now on the TV.",
       "mac_required": "The player did not report its MAC address. Enter it so it can be woken over the network.",
       "none_found": "No players were found. Make sure the player is on, or enter its address here.",
+      "port_refused": "The address is reachable, but the player refused the connection on its control port. If you just turned it on, wait a minute and try again.",
+      "unsupported_model": "That device answered but does not look like a supported Sony player. Older models may not work yet: see the testing page in the project documentation and open an issue with a report from the test tool.",
       "wrong_device": "That address belongs to a different player."
     },
     "abort": {

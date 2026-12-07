@@ -1,0 +1,51 @@
+name: Release
+
+# Push a tag such as v0.1.3 and this publishes a GitHub release for it, with the notes taken
+# from CHANGELOG.md and the Windows test tool attached. It refuses to run if the tag and the
+# version in manifest.json disagree.
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check the tag matches manifest.json
+        run: |
+          tag="${GITHUB_REF_NAME#v}"
+          manifest="$(python3 -c 'import json;print(json.load(open("custom_components/sony_ubp/manifest.json"))["version"])')"
+          if [ "$tag" != "$manifest" ]; then
+            echo "Tag $tag does not match manifest version $manifest"; exit 1
+          fi
+
+      - name: Notes from CHANGELOG.md
+        run: |
+          awk -v v="## ${GITHUB_REF_NAME}" '$0==v || index($0, v" ")==1 {f=1; next} /^## / {f=0} f' CHANGELOG.md > notes.md
+          if [ ! -s notes.md ]; then echo "See CHANGELOG.md" > notes.md; fi
+          cat notes.md
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.24"
+
+      - name: Build the test tool
+        working-directory: tools/sonytool
+        run: |
+          GOOS=windows GOARCH=amd64 go build -trimpath -ldflags="-s -w" -o ../../sonytool.exe .
+          GOOS=windows GOARCH=amd64 go build -trimpath -ldflags="-s -w -X main.defaultMode=shell" -o ../../sonytool-manual.exe .
+
+      - uses: softprops/action-gh-release@v2
+        with:
+          body_path: notes.md
+          files: |
+            sonytool.exe
+            sonytool-manual.exe
+          prerelease: false

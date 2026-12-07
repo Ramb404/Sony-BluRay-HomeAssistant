@@ -41,6 +41,14 @@ class SonyBdpConnectionError(SonyBdpError):
     """The player did not answer (powered off, booting, or network problem)."""
 
 
+class SonyBdpRefusedError(SonyBdpConnectionError):
+    """The host answered but refused the connection (nothing listens on that port)."""
+
+
+class SonyBdpUnsupportedError(SonyBdpError):
+    """The host answered but does not look like a supported Sony BDP-CE style player."""
+
+
 class SonyBdpAuthError(SonyBdpError):
     """The player rejected our credentials (not paired / PIN no longer valid)."""
 
@@ -161,6 +169,10 @@ class SonyBdpClient:
                     method, url, headers=merged, data=data, params=params
                 ) as resp:
                     return resp.status, await resp.read()
+        except aiohttp.ClientConnectorError as err:
+            if isinstance(err.os_error, ConnectionRefusedError):
+                raise SonyBdpRefusedError(f"{method} {url}: refused") from err
+            raise SonyBdpConnectionError(f"{method} {url}: {err}") from err
         except (TimeoutError, aiohttp.ClientError, OSError) as err:
             raise SonyBdpConnectionError(f"{method} {url}: {err}") from err
 
@@ -170,8 +182,11 @@ class SonyBdpClient:
         """getSystemInformation (no pairing needed). Also proves the host is a player."""
         status, body = await self._request("GET", PORT_CERS, "/getSystemInformation")
         if status != 200:
-            raise SonyBdpConnectionError(f"getSystemInformation returned HTTP {status}")
-        root = _parse_xml(body)
+            raise SonyBdpUnsupportedError(f"getSystemInformation returned HTTP {status}")
+        try:
+            root = ET.fromstring(body)
+        except ET.ParseError as err:
+            raise SonyBdpUnsupportedError(f"Unparseable response: {err}") from err
         mac = None
         for func in root.iter("function"):
             if func.get("name") == "WOL":
@@ -180,7 +195,7 @@ class SonyBdpClient:
                         mac = normalize_mac(item.get("value"))
         name = root.findtext("name")
         if name is None and mac is None:
-            raise SonyBdpConnectionError("Not a Sony BDP-CE style player")
+            raise SonyBdpUnsupportedError("Not a Sony BDP-CE style player")
         return {"name": name, "generation": root.findtext("generation"), "mac": mac}
 
     async def get_model(self) -> str | None:

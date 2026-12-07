@@ -24,7 +24,14 @@ from homeassistant.helpers.service_info.ssdp import (
     SsdpServiceInfo,
 )
 
-from .client import SonyBdpBusyError, SonyBdpClient, SonyBdpError, normalize_mac
+from .client import (
+    SonyBdpBusyError,
+    SonyBdpClient,
+    SonyBdpError,
+    SonyBdpRefusedError,
+    SonyBdpUnsupportedError,
+    normalize_mac,
+)
 from .const import (
     CLIENT_NAME,
     CONF_AUTO_DISCOVERY,
@@ -84,6 +91,10 @@ class SonyBdpConfigFlow(ConfigFlow, domain=DOMAIN):
         client = self._new_client(host)
         try:
             info = await client.get_system_info()
+        except SonyBdpRefusedError:
+            return "port_refused"
+        except SonyBdpUnsupportedError:
+            return "unsupported_model"
         except SonyBdpError:
             return "cannot_connect"
         mac = info["mac"] or normalize_mac(manual_mac)
@@ -346,6 +357,10 @@ class SonyBdpConfigFlow(ConfigFlow, domain=DOMAIN):
             )
             try:
                 info = await client.get_system_info()
+            except SonyBdpRefusedError:
+                errors["base"] = "port_refused"
+            except SonyBdpUnsupportedError:
+                errors["base"] = "unsupported_model"
             except SonyBdpError:
                 errors["base"] = "cannot_connect"
             else:

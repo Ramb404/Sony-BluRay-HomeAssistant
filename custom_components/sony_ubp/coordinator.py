@@ -108,7 +108,7 @@ class SonyBdpCoordinator(DataUpdateCoordinator[SonyBdpData]):
         self.mac: str | None = entry.data.get(CONF_MAC)
         self.apps: dict[str, str] = {}
         self._boost_until = 0.0
-        self._last_wake = 0.0
+        self._last_wake: float | None = None
 
     # ------------------------------------------------------------------ polling
 
@@ -190,7 +190,7 @@ class SonyBdpCoordinator(DataUpdateCoordinator[SonyBdpData]):
         if not self.mac:
             raise HomeAssistantError("No MAC address stored, cannot send Wake-on-LAN")
         now = time.monotonic()
-        if now - self._last_wake < WAKE_COOLDOWN:
+        if self._last_wake is not None and now - self._last_wake < WAKE_COOLDOWN:
             _LOGGER.debug("Ignoring turn-on: a wake was sent moments ago")
             return
         self._last_wake = now

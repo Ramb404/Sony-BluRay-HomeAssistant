@@ -1,0 +1,39 @@
+name: My player does not work / new model
+description: Setup fails, or you want a Sony Blu-ray player model added or confirmed.
+title: "[Model] <your player's model number>"
+labels: ["new model"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for helping! The fastest way to add or fix support for a model is a report from the test tool.
+
+        1. Download `sonytool.exe` from [tools/sonytool](https://github.com/Ramb404/Sony-BluRay-HomeAssistant/tree/main/tools/sonytool) (Windows).
+        2. Turn the player on, wait for the Home screen, and double-click the exe. Answer the questions (about 5 to 10 minutes).
+        3. It saves `sony-bluray-report-....txt` in your Downloads folder. Attach that file below.
+
+        MAC addresses are partly hidden in the report and your PIN is never saved.
+  - type: input
+    id: model
+    attributes:
+      label: Player model
+      placeholder: e.g. BDP-S470, UBP-X800
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happens
+      description: The exact error message in Home Assistant (for example "could not reach the player"), and what you tried.
+    validations:
+      required: true
+  - type: textarea
+    id: report
+    attributes:
+      label: Test tool report
+      description: Drag the report file here, or paste its contents.
+  - type: input
+    id: version
+    attributes:
+      label: Integration version and Home Assistant version
+      placeholder: e.g. 0.1.2 / 2026.12.0

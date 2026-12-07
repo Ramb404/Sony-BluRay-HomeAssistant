@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- Setup now tells apart three failures instead of always saying "could not reach the player": the connection was refused
+  (nothing listening on the control port), the device answered but is not a supported player, and the player is busy. This
+  should make reports from older models, such as the BDP-S470, much easier to act on.
+- Fixed turn-on being ignored if it was the first wake within a minute of the machine starting (the cooldown clock was
+  compared against zero).
+- Issue templates for new-model and bug reports, a release workflow that checks the tag against the manifest version
+  and attaches the test tool, and Dependabot for the GitHub Actions.
 - `tools/sonytool` is now a guided, automatic test program: run it with no arguments (double-click the exe) and it scans the
   player's ports, dumps what every service answers, tests pairing, status in different playback states, buttons, standby and
   Wake-on-LAN, and saves a report to the Downloads folder. The interactive prompt is now `sonytool.exe shell`. Source and a

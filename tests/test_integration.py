@@ -633,3 +633,41 @@ async def test_flow_pairing_busy_player_is_reported_as_busy(
     result = await hass.config_entries.flow.async_configure(result["flow_id"], {CONF_PIN: "1234"})
     assert result["type"] is FlowResultType.FORM
     assert result["errors"] == {"base": "busy"}
+
+
+async def test_flow_unsupported_device_gets_its_own_error(
+    hass: HomeAssistant, mock_player: MockPlayer
+) -> None:
+    mock_player.not_a_player = True
+    result = await hass.config_entries.flow.async_init(DOMAIN, context={"source": SOURCE_USER})
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"], {CONF_AUTO_DISCOVERY: False}
+    )
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"], {CONF_HOST: "127.0.0.1"}
+    )
+    assert result["type"] is FlowResultType.FORM
+    assert result["errors"] == {"base": "unsupported_model"}
+
+
+async def test_flow_refused_connection_gets_its_own_error(
+    hass: HomeAssistant, socket_enabled, monkeypatch
+) -> None:
+    import socket
+
+    from custom_components.sony_ubp import client as client_module
+
+    with socket.socket() as sock:  # grab a free port, then close it so connections are refused
+        sock.bind(("127.0.0.1", 0))
+        closed_port = sock.getsockname()[1]
+    monkeypatch.setattr(client_module, "PORT_CERS", closed_port)
+
+    result = await hass.config_entries.flow.async_init(DOMAIN, context={"source": SOURCE_USER})
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"], {CONF_AUTO_DISCOVERY: False}
+    )
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"], {CONF_HOST: "127.0.0.1"}
+    )
+    assert result["type"] is FlowResultType.FORM
+    assert result["errors"] == {"base": "port_refused"}

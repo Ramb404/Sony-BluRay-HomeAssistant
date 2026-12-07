@@ -1,0 +1,31 @@
+name: Bug report
+description: Something does not work as documented on a player that is already supported.
+labels: ["bug"]
+body:
+  - type: input
+    id: model
+    attributes:
+      label: Player model
+      placeholder: e.g. UBP-X700
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what you expected
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+  - type: textarea
+    id: diagnostics
+    attributes:
+      label: Diagnostics and logs
+      description: Download diagnostics from the device page (the PIN, address and MAC are redacted) and attach them. Paste relevant log lines too.
+  - type: input
+    id: version
+    attributes:
+      label: Integration version and Home Assistant version
+      placeholder: e.g. 0.1.2 / 2026.12.0

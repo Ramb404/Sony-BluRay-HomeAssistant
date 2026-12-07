@@ -30,6 +30,8 @@ extra dependencies. Used the protocol notes from [kevinclark/sony-bdp-ip](https:
 - Sony UBP-X800
 - Similar players from around the same time
 
+**Not working, or your model isn't listed?** Run the test tool and open an issue with its report. It takes about 10 minutes and is the fastest way to get a model added: see [testing](docs/testing.md).
+
 ## Quick install
 
 [![Open your Home Assistant instance and open a repository inside the Home Assistant Community Store.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=Ramb404&repository=Sony-BluRay-HomeAssistant&category=integration)
