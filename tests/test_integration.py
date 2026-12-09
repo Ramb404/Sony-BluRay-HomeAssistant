@@ -648,6 +648,10 @@ async def test_flow_unsupported_device_gets_its_own_error(
     )
     assert result["type"] is FlowResultType.FORM
     assert result["errors"] == {"base": "unsupported_model"}
+    diag = result["description_placeholders"]["diagnostic"]
+    assert "SonyBdpUnsupportedError" in diag
+    assert "Ports:" in diag and "50002=" in diag
+    assert "127.0.0.1" not in diag
 
 
 async def test_flow_refused_connection_gets_its_own_error(
@@ -671,3 +675,52 @@ async def test_flow_refused_connection_gets_its_own_error(
     )
     assert result["type"] is FlowResultType.FORM
     assert result["errors"] == {"base": "port_refused"}
+
+
+async def test_flow_retries_before_reporting_unreachable(
+    hass: HomeAssistant, mock_player: MockPlayer
+) -> None:
+    from custom_components.sony_ubp.client import SonyBdpClient, SonyBdpConnectionError
+
+    calls = 0
+    real = SonyBdpClient.get_system_info
+
+    async def flaky(self):
+        nonlocal calls
+        calls += 1
+        if calls < 3:
+            raise SonyBdpConnectionError("timeout")
+        return await real(self)
+
+    result = await hass.config_entries.flow.async_init(DOMAIN, context={"source": SOURCE_USER})
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"], {CONF_AUTO_DISCOVERY: False}
+    )
+    with patch.object(SonyBdpClient, "get_system_info", flaky):
+        result = await hass.config_entries.flow.async_configure(
+            result["flow_id"], {CONF_HOST: "127.0.0.1"}
+        )
+    assert calls == 3
+    assert result["step_id"] == "pair"
+
+
+async def test_flow_unreachable_reports_ports(hass: HomeAssistant) -> None:
+    from custom_components.sony_ubp.client import SonyBdpClient, SonyBdpConnectionError
+
+    async def down(self):
+        raise SonyBdpConnectionError("GET http://127.0.0.1:50002/x: timeout")
+
+    result = await hass.config_entries.flow.async_init(DOMAIN, context={"source": SOURCE_USER})
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"], {CONF_AUTO_DISCOVERY: False}
+    )
+    with patch.object(SonyBdpClient, "get_system_info", down), patch.object(
+        SonyBdpClient, "probe_ports", AsyncMock(return_value={50001: "timeout", 50002: "refused"})
+    ):
+        result = await hass.config_entries.flow.async_configure(
+            result["flow_id"], {CONF_HOST: "127.0.0.1"}
+        )
+    assert result["errors"] == {"base": "cannot_connect"}
+    diag = result["description_placeholders"]["diagnostic"]
+    assert "50001=timeout 50002=refused" in diag
+    assert "127.0.0.1" not in diag

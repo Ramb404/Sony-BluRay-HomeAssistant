@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import asyncio
+import logging
 import uuid
 from collections.abc import Mapping
 from typing import Any
@@ -27,6 +29,7 @@ from homeassistant.helpers.service_info.ssdp import (
 from .client import (
     SonyBdpBusyError,
     SonyBdpClient,
+    SonyBdpConnectionError,
     SonyBdpError,
     SonyBdpRefusedError,
     SonyBdpUnsupportedError,
@@ -49,6 +52,13 @@ from .const import (
     IRCC_SSDP_ST,
 )
 
+_LOGGER = logging.getLogger(__name__)
+
+# The player's network stack is slow to answer right after boot or a burst of
+# discovery traffic, so a failed first probe is retried before giving up.
+PROBE_ATTEMPTS = 3
+PROBE_RETRY_DELAY = 3.0
+
 PIN_SCHEMA = vol.Schema({vol.Required(CONF_PIN): str})
 MANUAL_CHOICE = "__manual__"
 
@@ -69,6 +79,7 @@ class SonyBdpConfigFlow(ConfigFlow, domain=DOMAIN):
         self._model: str | None = None
         self._found_name: str | None = None
         self._auto_discovery = True
+        self._diagnostic = ""
 
     @staticmethod
     @callback
@@ -84,18 +95,42 @@ class SonyBdpConfigFlow(ConfigFlow, domain=DOMAIN):
             f"homeassistant-{uuid.uuid4().hex[:12]}",
         )
 
+    async def _probe_system_info(self, client: SonyBdpClient) -> dict[str, Any]:
+        """getSystemInformation, retried a few times when the player does not answer."""
+        for attempt in range(PROBE_ATTEMPTS):
+            try:
+                return await client.get_system_info()
+            except SonyBdpUnsupportedError:
+                raise
+            except SonyBdpConnectionError:
+                if attempt == PROBE_ATTEMPTS - 1:
+                    raise
+                await asyncio.sleep(PROBE_RETRY_DELAY)
+        raise AssertionError("unreachable")  # pragma: no cover
+
+    async def _async_diagnostic(self, client: SonyBdpClient, err: SonyBdpError) -> str:
+        """One line to paste into an issue: which ports answered and what went wrong."""
+        ports = await client.probe_ports()
+        text = " ".join(f"{port}={state}" for port, state in ports.items())
+        detail = str(err).replace(client.host, "player")
+        line = f"Details: {type(err).__name__}: {detail}. Ports: {text}."
+        _LOGGER.warning("Setup could not use %s. %s", client.host, line)
+        return line
+
     async def _async_validate_host(
         self, host: str, manual_mac: str | None = None
     ) -> str | None:
         """Probe a host. Returns an error key, or None after storing what we learned."""
         client = self._new_client(host)
+        self._diagnostic = ""
         try:
-            info = await client.get_system_info()
-        except SonyBdpRefusedError:
-            return "port_refused"
-        except SonyBdpUnsupportedError:
-            return "unsupported_model"
-        except SonyBdpError:
+            info = await self._probe_system_info(client)
+        except SonyBdpError as err:
+            self._diagnostic = await self._async_diagnostic(client, err)
+            if isinstance(err, SonyBdpRefusedError):
+                return "port_refused"
+            if isinstance(err, SonyBdpUnsupportedError):
+                return "unsupported_model"
             return "cannot_connect"
         mac = info["mac"] or normalize_mac(manual_mac)
         if mac is None:
@@ -115,6 +150,7 @@ class SonyBdpConfigFlow(ConfigFlow, domain=DOMAIN):
                 {vol.Required(CONF_HOST): str, vol.Optional(CONF_MAC): str}
             ),
             errors=errors or {},
+            description_placeholders={"diagnostic": self._diagnostic},
         )
 
     async def _async_find_players(self) -> dict[str, str]:
@@ -127,7 +163,7 @@ class SonyBdpConfigFlow(ConfigFlow, domain=DOMAIN):
             if not host or host in found:
                 continue
             try:
-                system = await self._new_client(host).get_system_info()
+                system = await self._probe_system_info(self._new_client(host))
             except SonyBdpError:
                 continue  # a TV or something else that also speaks IRCC
             if system["mac"] in configured:
@@ -273,7 +309,10 @@ class SonyBdpConfigFlow(ConfigFlow, domain=DOMAIN):
                 except SonyBdpError:
                     errors["base"] = "cannot_connect"
         return self.async_show_form(
-            step_id="pair", data_schema=PIN_SCHEMA, errors=errors
+            step_id="pair",
+            data_schema=PIN_SCHEMA,
+            errors=errors,
+            description_placeholders={"diagnostic": ""},
         )
 
     def _create_entry(self, pin: str | None) -> ConfigFlowResult:
@@ -340,7 +379,10 @@ class SonyBdpConfigFlow(ConfigFlow, domain=DOMAIN):
                 except SonyBdpError:
                     errors["base"] = "cannot_connect"
         return self.async_show_form(
-            step_id="reauth_confirm", data_schema=PIN_SCHEMA, errors=errors
+            step_id="reauth_confirm",
+            data_schema=PIN_SCHEMA,
+            errors=errors,
+            description_placeholders={"diagnostic": ""},
         )
 
     # --------------------------------------------------------------- reconfigure
@@ -356,13 +398,15 @@ class SonyBdpConfigFlow(ConfigFlow, domain=DOMAIN):
                 async_get_clientsession(self.hass), host, entry.data[CONF_CLIENT_ID]
             )
             try:
-                info = await client.get_system_info()
-            except SonyBdpRefusedError:
-                errors["base"] = "port_refused"
-            except SonyBdpUnsupportedError:
-                errors["base"] = "unsupported_model"
-            except SonyBdpError:
-                errors["base"] = "cannot_connect"
+                info = await self._probe_system_info(client)
+            except SonyBdpError as err:
+                self._diagnostic = await self._async_diagnostic(client, err)
+                if isinstance(err, SonyBdpRefusedError):
+                    errors["base"] = "port_refused"
+                elif isinstance(err, SonyBdpUnsupportedError):
+                    errors["base"] = "unsupported_model"
+                else:
+                    errors["base"] = "cannot_connect"
             else:
                 if info["mac"] and info["mac"] != entry.unique_id:
                     errors["base"] = "wrong_device"
@@ -376,6 +420,7 @@ class SonyBdpConfigFlow(ConfigFlow, domain=DOMAIN):
                 {vol.Required(CONF_HOST, default=entry.data[CONF_HOST]): str}
             ),
             errors=errors,
+            description_placeholders={"diagnostic": self._diagnostic},
         )
 
 

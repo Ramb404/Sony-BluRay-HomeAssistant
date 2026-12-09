@@ -29,6 +29,8 @@ from .const import (
 _LOGGER = logging.getLogger(__name__)
 
 REQUEST_TIMEOUT = 5.0
+# Ports seen on Sony BDP-CE players (see docs/protocol.md), probed only for diagnostics.
+DIAGNOSTIC_PORTS = (50001, 50002, 50004, 50201, 50202, 52323, 54400, 10000)
 IRCC_SERVICE = "urn:schemas-sony-com:service:IRCC:1"
 _IRCC_LOWER = {name.lower(): name for name in IRCC_CODES}
 
@@ -214,6 +216,31 @@ class SonyBdpClient:
             if _local(el.tag) == "modelName" and el.text:
                 return el.text.strip()
         return None
+
+    async def probe_ports(self, timeout: float = 3.0) -> dict[int, str]:
+        """Plain TCP connect to the ports a Sony player is known to use.
+
+        Used only to build a diagnostic line for failed setups. Never raises.
+        Result values: open, refused, timeout, error.
+        """
+
+        async def one(port: int) -> tuple[int, str]:
+            writer = None
+            try:
+                async with asyncio.timeout(timeout):
+                    _, writer = await asyncio.open_connection(self.host, port)
+                return port, "open"
+            except ConnectionRefusedError:
+                return port, "refused"
+            except TimeoutError:
+                return port, "timeout"
+            except Exception:  # noqa: BLE001 - diagnostics must never raise
+                return port, "error"
+            finally:
+                if writer is not None:
+                    writer.close()
+
+        return dict(await asyncio.gather(*(one(p) for p in DIAGNOSTIC_PORTS)))
 
     # --------------------------------------------------------------------- pairing
 

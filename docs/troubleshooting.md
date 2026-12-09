@@ -9,6 +9,12 @@ Confirmed working: **Sony UBP-X700** and **Sony BDP-S3700**. Anything else is un
 **Sony BDP-S470 is not currently supported.** Setup reports "could not reach the player" (or "not currently supported").
 If you have this model, please run the [test tool](testing.md) and open an issue with the report so support can be added.
 
+### Reporting a setup failure
+
+When setup fails, the error ends with a line like `Details: SonyBdpConnectionError: ... Ports: 50001=open 50002=refused ...`
+(each port is `open`, `refused`, `timeout` or `error`). The same line is in the Home Assistant log. Please paste it into
+your issue, together with a [test tool](testing.md) report if you can run one. The IP address is left out.
+
 ## Known limits
 
 These are properties of the player, not bugs (see the protocol notes):
