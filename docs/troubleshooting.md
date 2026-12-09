@@ -11,11 +11,16 @@ If you have this model, please run the [test tool](testing.md) and open an issue
 
 ### Reporting a setup failure
 
-When setup fails, the error ends with a short summary, for example
-`Not working: control (port 50002) did not answer. (Error: ...)`. Only the parts that failed are listed
-(`did not answer` or `refused the connection`). If nothing answered, it says the player is probably off or the IP
-address is wrong. The same text is in the Home Assistant log. Please paste it into your issue, together with a
-[test tool](testing.md) report if you can run one. The IP address is left out.
+Setup shows one of these messages:
+
+- **The player could not be reached. Check the IP address and make sure the player is on.** Nothing answered on any of the
+  player's ports.
+- **The player refused the connection on port(s): ...** The player is reachable but is not accepting connections on those
+  ports. If you just turned it on, wait a minute and try again.
+- **That device answered but is not currently supported.** It responded, but not like a known Sony player.
+- **Setup failed for an unknown reason: ...** Please open an issue and paste the whole message.
+
+The same details are written to the Home Assistant log. A [test tool](testing.md) report helps even more.
 
 ## Known limits
 

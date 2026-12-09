@@ -4,9 +4,10 @@
 
 - Setup now retries a failed probe (3 attempts, 3 s apart) before reporting an error, since players are slow to answer
   right after boot or a burst of discovery traffic. This also applies to the discovery list and to reconfigure.
-- When setup fails, the error now ends with a plain-language summary of what the player did and did not answer, for
-  example `Not working: control (port 50002) did not answer.` Ports that answered are left out; if nothing answered it
-  says the player is probably off or the IP is wrong. The same text is written to the Home Assistant log. Paste it into an issue.
+- Setup errors are now more specific. If the player refuses the connection, the message names the refused ports (for
+  example "refused the connection on port(s): 50002"). If nothing answers it says the player could not be reached and to
+  check the IP address and that the player is on. If it fails for any other reason it says "Setup failed for an unknown
+  reason" followed by the error, so it can be pasted into an issue. The ports are checked automatically; the details are also logged.
 
 ## v0.1.3
 

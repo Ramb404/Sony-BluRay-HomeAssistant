@@ -208,9 +208,12 @@ async def test_flow_manual_player_off(hass: HomeAssistant, mock_player: MockPlay
     result = await hass.config_entries.flow.async_configure(
         result["flow_id"], {CONF_AUTO_DISCOVERY: False}
     )
-    result = await hass.config_entries.flow.async_configure(
-        result["flow_id"], {CONF_HOST: "127.0.0.1"}
-    )
+    from custom_components.sony_ubp.client import SonyBdpClient
+
+    with patch.object(SonyBdpClient, "probe_ports", AsyncMock(return_value={50002: "timeout"})):
+        result = await hass.config_entries.flow.async_configure(
+            result["flow_id"], {CONF_HOST: "127.0.0.1"}
+        )
     assert result["type"] is FlowResultType.FORM
     assert result["errors"] == {"base": "cannot_connect"}
 
@@ -648,9 +651,7 @@ async def test_flow_unsupported_device_gets_its_own_error(
     )
     assert result["type"] is FlowResultType.FORM
     assert result["errors"] == {"base": "unsupported_model"}
-    diag = result["description_placeholders"]["diagnostic"]
-    assert "returned HTTP 404" in diag
-    assert "127.0.0.1" not in diag
+    assert "returned HTTP 404" in result["description_placeholders"]["detail"]
 
 
 async def test_flow_refused_connection_gets_its_own_error(
@@ -703,7 +704,7 @@ async def test_flow_retries_before_reporting_unreachable(
     assert result["step_id"] == "pair"
 
 
-async def test_flow_unreachable_reports_ports(hass: HomeAssistant) -> None:
+async def _fail_setup(hass: HomeAssistant, ports: dict[int, str]):
     from custom_components.sony_ubp.client import SonyBdpClient, SonyBdpConnectionError
 
     async def down(self):
@@ -714,14 +715,28 @@ async def test_flow_unreachable_reports_ports(hass: HomeAssistant) -> None:
         result["flow_id"], {CONF_AUTO_DISCOVERY: False}
     )
     with patch.object(SonyBdpClient, "get_system_info", down), patch.object(
-        SonyBdpClient, "probe_ports", AsyncMock(return_value={50001: "timeout", 50002: "refused", 50201: "open"})
+        SonyBdpClient, "probe_ports", AsyncMock(return_value=ports)
     ):
-        result = await hass.config_entries.flow.async_configure(
+        return await hass.config_entries.flow.async_configure(
             result["flow_id"], {CONF_HOST: "127.0.0.1"}
         )
+
+
+async def test_flow_nothing_answers_says_check_the_ip(hass: HomeAssistant) -> None:
+    result = await _fail_setup(hass, {50001: "timeout", 50002: "timeout"})
     assert result["errors"] == {"base": "cannot_connect"}
-    diag = result["description_placeholders"]["diagnostic"]
-    assert "remote buttons (port 50001) did not answer" in diag
-    assert "control (port 50002) refused the connection" in diag
-    assert "port 50201" not in diag  # ports that are open are not listed
-    assert "127.0.0.1" not in diag
+
+
+async def test_flow_names_the_refused_ports(hass: HomeAssistant) -> None:
+    result = await _fail_setup(
+        hass, {50001: "refused", 50002: "refused", 50201: "open", 50202: "timeout"}
+    )
+    assert result["errors"] == {"base": "port_refused"}
+    assert result["description_placeholders"]["ports"] == "50001, 50002"
+
+
+async def test_flow_unknown_failure_shows_the_error(hass: HomeAssistant) -> None:
+    result = await _fail_setup(hass, {50001: "open", 50002: "timeout"})
+    assert result["errors"] == {"base": "unknown_error"}
+    detail = result["description_placeholders"]["detail"]
+    assert "timeout" in detail and "127.0.0.1" not in detail
