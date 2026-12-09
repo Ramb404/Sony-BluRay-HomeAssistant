@@ -59,6 +59,17 @@ _LOGGER = logging.getLogger(__name__)
 PROBE_ATTEMPTS = 3
 PROBE_RETRY_DELAY = 3.0
 
+PORT_LABELS = {
+    50001: "remote buttons",
+    50002: "control",
+    50004: "service 50004",
+    50201: "device description",
+    50202: "app launcher",
+    52323: "media renderer",
+    54400: "streaming",
+    10000: "extra API",
+}
+
 PIN_SCHEMA = vol.Schema({vol.Required(CONF_PIN): str})
 MANUAL_CHOICE = "__manual__"
 
@@ -109,13 +120,30 @@ class SonyBdpConfigFlow(ConfigFlow, domain=DOMAIN):
         raise AssertionError("unreachable")  # pragma: no cover
 
     async def _async_diagnostic(self, client: SonyBdpClient, err: SonyBdpError) -> str:
-        """One line to paste into an issue: which ports answered and what went wrong."""
+        """A plain-language summary to paste into an issue. Ports that answered are left out."""
         ports = await client.probe_ports()
-        text = " ".join(f"{port}={state}" for port, state in ports.items())
+        words = {
+            "refused": "refused the connection",
+            "timeout": "did not answer",
+            "error": "could not be checked",
+        }
+        problems = [
+            f"{PORT_LABELS.get(port, 'port')} (port {port}) {words.get(state, state)}"
+            for port, state in ports.items()
+            if state != "open"
+        ]
+        if not problems:
+            summary = "Every network port checked on the player answered."
+        elif len(problems) == len(ports):
+            summary = (
+                "Nothing on the player answered. It is probably off, in deep standby, "
+                "or the IP address is wrong."
+            )
+        else:
+            summary = "Not working: " + "; ".join(problems) + "."
         detail = str(err).replace(client.host, "player")
-        line = f"Details: {type(err).__name__}: {detail}. Ports: {text}."
-        _LOGGER.warning("Setup could not use %s. %s", client.host, line)
-        return line
+        _LOGGER.warning("Setup could not use %s. %s Error: %s", client.host, summary, detail)
+        return f"{summary} (Error: {detail})"
 
     async def _async_validate_host(
         self, host: str, manual_mac: str | None = None

@@ -649,8 +649,7 @@ async def test_flow_unsupported_device_gets_its_own_error(
     assert result["type"] is FlowResultType.FORM
     assert result["errors"] == {"base": "unsupported_model"}
     diag = result["description_placeholders"]["diagnostic"]
-    assert "SonyBdpUnsupportedError" in diag
-    assert "Ports:" in diag and "50002=" in diag
+    assert "returned HTTP 404" in diag
     assert "127.0.0.1" not in diag
 
 
@@ -715,12 +714,14 @@ async def test_flow_unreachable_reports_ports(hass: HomeAssistant) -> None:
         result["flow_id"], {CONF_AUTO_DISCOVERY: False}
     )
     with patch.object(SonyBdpClient, "get_system_info", down), patch.object(
-        SonyBdpClient, "probe_ports", AsyncMock(return_value={50001: "timeout", 50002: "refused"})
+        SonyBdpClient, "probe_ports", AsyncMock(return_value={50001: "timeout", 50002: "refused", 50201: "open"})
     ):
         result = await hass.config_entries.flow.async_configure(
             result["flow_id"], {CONF_HOST: "127.0.0.1"}
         )
     assert result["errors"] == {"base": "cannot_connect"}
     diag = result["description_placeholders"]["diagnostic"]
-    assert "50001=timeout 50002=refused" in diag
+    assert "remote buttons (port 50001) did not answer" in diag
+    assert "control (port 50002) refused the connection" in diag
+    assert "port 50201" not in diag  # ports that are open are not listed
     assert "127.0.0.1" not in diag

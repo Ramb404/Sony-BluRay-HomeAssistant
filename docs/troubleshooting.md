@@ -11,9 +11,11 @@ If you have this model, please run the [test tool](testing.md) and open an issue
 
 ### Reporting a setup failure
 
-When setup fails, the error ends with a line like `Details: SonyBdpConnectionError: ... Ports: 50001=open 50002=refused ...`
-(each port is `open`, `refused`, `timeout` or `error`). The same line is in the Home Assistant log. Please paste it into
-your issue, together with a [test tool](testing.md) report if you can run one. The IP address is left out.
+When setup fails, the error ends with a short summary, for example
+`Not working: control (port 50002) did not answer. (Error: ...)`. Only the parts that failed are listed
+(`did not answer` or `refused the connection`). If nothing answered, it says the player is probably off or the IP
+address is wrong. The same text is in the Home Assistant log. Please paste it into your issue, together with a
+[test tool](testing.md) report if you can run one. The IP address is left out.
 
 ## Known limits
 

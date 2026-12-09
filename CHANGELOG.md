@@ -4,9 +4,9 @@
 
 - Setup now retries a failed probe (3 attempts, 3 s apart) before reporting an error, since players are slow to answer
   right after boot or a burst of discovery traffic. This also applies to the discovery list and to reconfigure.
-- When setup fails, the error now ends with a diagnostic line: the exception type and message plus the state of the
-  ports a Sony player normally uses (50001, 50002, 50004, 50201, 50202, 52323, 54400, 10000), for example
-  `Ports: 50001=timeout 50002=refused ...`. The same line is written to the Home Assistant log. Paste it into an issue.
+- When setup fails, the error now ends with a plain-language summary of what the player did and did not answer, for
+  example `Not working: control (port 50002) did not answer.` Ports that answered are left out; if nothing answered it
+  says the player is probably off or the IP is wrong. The same text is written to the Home Assistant log. Paste it into an issue.
 
 ## v0.1.3
 
