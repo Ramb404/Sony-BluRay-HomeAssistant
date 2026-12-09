@@ -3,6 +3,8 @@
 Documentation for the Sony UBP / BDP-CE Blu-ray Player integration (see the
 [changelog](../CHANGELOG.md)).
 
+**Works on:** Sony UBP-X700 and BDP-S3700 (both tested). **Not currently supported:** BDP-S470.
+
 | Page | What is in it |
 | --- | --- |
 | [Setup](setup.md) | Installing, pairing, power on/off, auto discovery |

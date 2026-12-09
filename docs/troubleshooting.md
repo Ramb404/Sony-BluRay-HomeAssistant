@@ -2,6 +2,13 @@
 
 [Documentation index](README.md) · [Project README](../README.md)
 
+## Supported models
+
+Confirmed working: **Sony UBP-X700** and **Sony BDP-S3700**. Anything else is untested.
+
+**Sony BDP-S470 is not currently supported.** Setup reports "could not reach the player" (or "not currently supported").
+If you have this model, please run the [test tool](testing.md) and open an issue with the report so support can be added.
+
 ## Known limits
 
 These are properties of the player, not bugs (see the protocol notes):
