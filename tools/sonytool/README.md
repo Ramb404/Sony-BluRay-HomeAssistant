@@ -43,6 +43,11 @@ feeds, asks you to press Pause, Play and Stop on the remote, tries a few `getSta
 saves `sony-bluray-notify-<date>.txt` to Downloads. It presses no buttons itself. Allow it through the Windows firewall on private
 networks, because the player has to call the PC back.
 
+`playback` (paired players only) is a second guided test. It saves the full `getStatus` and `getContentInformation` answers while a disc
+plays, is paused, skips a chapter and stops, so a position or duration counter would show up. It also tries more `getHistoryList`
+class values, tries typing text into a text box that belongs to the player itself (read the on-screen steps first), and checks a list
+of read-only information pages. It saves `sony-bluray-playback-<date>.txt` to Downloads.
+
 Build from this folder (Go 1.24 or newer). The first command builds the guided test that testers run. The second builds a
 "manual" exe that opens the interactive prompt when double-clicked:
 

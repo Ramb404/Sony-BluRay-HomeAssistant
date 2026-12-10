@@ -14,6 +14,8 @@
 - Test tool (version 10): new `notify` command in the interactive shell. It is a guided test of the player's "Notification" feature (UPnP
   event subscriptions, `getStatus` variants that might wait for changes, endpoint names), plus read-only checks of playback position,
   volume and the history list, and an optional test of typing text into the player. It saves a report to Downloads.
+- Test tool (version 11): new `playback` command. It saves the full `getStatus` during playback (to look for a position or duration),
+  tries more history-list classes, tests typing text into a text box that belongs to the player, and scans for read-only information pages.
 - The Wake-on-LAN address now follows the player. When Home Assistant starts (or the integration reloads) with the player on, and the
   player reports a different Wake-on-LAN address than the one stored (for example after moving from Ethernet to Wi-Fi, or a mistyped
   address at setup), the reported one is used. Only the Wake-on-LAN address changes, never the player's identity, and an address that

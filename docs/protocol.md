@@ -70,6 +70,20 @@ What is known:
 - The protocol notes this project started from do not mention it either.
 - The player has crashed its network stack under unusual requests before, so any experiment needs care.
 
+Results of the `notify` test on a UBP-X700 (disc playing, paused, stopped):
+
+- The player accepts UPnP event subscriptions on AVTransport, RenderingControl and ConnectionManager (DIAL returns 501), but the
+  events do not follow disc or app playback. `TransportState` stays `NO_MEDIA_PRESENT` throughout, because AVTransport only tracks
+  DLNA network media. Only `CurrentTransportActions` changed ("Stop" when playback started, empty on pause), and Play and Stop sent
+  no event, so it is too unreliable to use.
+- No `getStatus` variant (`timeout`, `longPolling`, `notify`, `wait`, `event`) waits for a change. All answered at once.
+- None of 13 guessed endpoint names (`/notification`, `/subscribe`, `/events`, `/poll` and similar) exist. All returned 404.
+- `GetVolume` and `GetMute` return a UPnP error, and the event shows a fixed volume 0 and mute on, so there is no volume control.
+- `getHistoryList` only answers (200) with `?class=video`, which returned an empty list after a DVD played. The other forms return 400.
+- `getText` and `sendText` returned 503 while an app's own keyboard (Prime Video) was open. This probably means no player-owned
+  text box was open, so text entry is not ruled out. POST forms of `sendText` returned 404, so a GET with `?text=` is the likely shape.
+- Conclusion: polling stays the way to read the player. Position and duration, the history list and text entry are still open.
+
 Things worth trying, in the test tool, when someone is ready to investigate: extra options on `register`, a waiting or
 long-poll option on `getStatus`, and what the `UNR` entries in `Ircc.xml` (`X_UNR_Version` 1.3) imply.
 
