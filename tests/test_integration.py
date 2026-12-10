@@ -837,12 +837,14 @@ async def test_quick_start_comes_back_when_player_answers(hass: HomeAssistant, m
 
 
 async def test_existing_player_is_asked_about_quick_start(
-    hass: HomeAssistant, mock_player: MockPlayer
+    hass: HomeAssistant, hass_client, mock_player: MockPlayer
 ) -> None:
     from homeassistant.helpers import issue_registry as ir
+    from homeassistant.setup import async_setup_component
 
-    from custom_components.sony_ubp.repairs import async_create_fix_flow
-
+    # Go through Home Assistant's real Repairs API, as the UI does: it opens the flow by
+    # passing the issue's data to the first step, which once crashed with a KeyError (HTTP 500).
+    assert await async_setup_component(hass, "repairs", {})
     entry = make_entry()  # set up before the option existed: no quick_start key
     entry.add_to_hass(hass)
     assert await hass.config_entries.async_setup(entry.entry_id)
@@ -851,12 +853,20 @@ async def test_existing_player_is_asked_about_quick_start(
     issue = ir.async_get(hass).async_get_issue(DOMAIN, f"quick_start_choice_{entry.entry_id}")
     assert issue is not None and issue.is_fixable
 
-    flow = await async_create_fix_flow(hass, issue.issue_id, issue.data)
-    flow.hass = hass
-    form = await flow.async_step_init()
-    assert form["type"] is FlowResultType.FORM
-    done = await flow.async_step_init({CONF_QUICK_START: True})
-    assert done["type"] is FlowResultType.CREATE_ENTRY
+    client = await hass_client()
+    resp = await client.post(
+        "/api/repairs/issues/fix", json={"handler": DOMAIN, "issue_id": issue.issue_id}
+    )
+    assert resp.status == 200
+    form = await resp.json()
+    assert form["type"] == "form"
+    assert form["step_id"] == "confirm"
+
+    resp = await client.post(
+        f"/api/repairs/issues/fix/{form['flow_id']}", json={CONF_QUICK_START: True}
+    )
+    assert resp.status == 200
+    assert (await resp.json())["type"] == "create_entry"
     assert entry.options[CONF_QUICK_START] is True
 
     await hass.async_block_till_done()  # the options change reloads the entry, which clears the issue

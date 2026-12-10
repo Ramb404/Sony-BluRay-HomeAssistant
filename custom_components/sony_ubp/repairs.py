@@ -20,6 +20,13 @@ class QuickStartRepairFlow(RepairsFlow):
         self._entry_id = entry_id
 
     async def async_step_init(
+        self, user_input: dict[str, str | int | float | None] | None = None
+    ) -> data_entry_flow.FlowResult:
+        # Home Assistant calls this step with the issue's data as user_input, so it
+        # cannot hold the form: the form lives in the confirm step.
+        return await self.async_step_confirm()
+
+    async def async_step_confirm(
         self, user_input: dict[str, bool] | None = None
     ) -> data_entry_flow.FlowResult:
         entry = self.hass.config_entries.async_get_entry(self._entry_id)
@@ -32,7 +39,7 @@ class QuickStartRepairFlow(RepairsFlow):
             )
             return self.async_create_entry(data={})
         return self.async_show_form(
-            step_id="init",
+            step_id="confirm",
             data_schema=vol.Schema(
                 {vol.Required(CONF_QUICK_START, default=False): bool}
             ),
