@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Fixed the Quick Start prompt in *Settings > Repairs* failing to open with "500 Internal Server Error". Existing players can now answer it.
+
 - New option **I have enabled Quick Start on the player**. With it on, a player in standby still shows as off, but a player that
   answers nothing at all (unplugged or off the network) now shows as unavailable instead of off. This works because a
   UBP-X700 in standby with Quick Start on refuses connections and still answers the app-launcher port, while an unplugged
