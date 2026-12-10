@@ -85,8 +85,9 @@ Results of the `notify` test on a UBP-X700 (disc playing, paused, stopped):
 Results of the `playback` test on a UBP-X700 with a DVD (home, playing, paused, chapter skip, stopped):
 
 - `getStatus` and `getContentInformation` carry no position, duration, chapter or title. They only give the class, source, disc type and
-  media format. The answer is identical while playing, paused and stopped inside the disc, so those states cannot be told apart.
-  Only leaving the disc for Home changes it (the `viewing` block disappears and DIAL reports `stopped`).
+  media format. The answer is identical while playing and paused, so those states cannot be told apart. Pressing Stop on the
+  remote goes straight to Home (there is no stopped-inside-the-disc state), which is the only change: the `viewing` block
+  disappears and DIAL reports `stopped`.
 - `getHistoryList` returned an empty list for every class tried (video, audio, music, photo, image, app, game and others), all with
   HTTP 200. The class value is accepted loosely, and the list was empty after a DVD played, so disc playback is not recorded.
 - The text entry and information page parts did not run. Opening *Network Settings > Wireless* made the player drop off the network,

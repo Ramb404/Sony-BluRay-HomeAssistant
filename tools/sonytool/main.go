@@ -1063,6 +1063,8 @@ const help = `Commands
                            needs pairing, you press a few buttons on the remote, saves a file to Downloads
   playback                 guided test: full getStatus during playback, history list classes, native text box,
                            read-only info pages; needs pairing, saves a file to Downloads
+  extras                   guided test: read-only information pages, then typing text into on-screen keyboards;
+                           needs pairing, saves a file to Downloads
   tcp <port> [text]        raw TCP poke, e.g. tcp 50004
   paths <port>             gently GET a list of common paths on a port, one at a time
   rawhttp <port>           send ~10 differently shaped HTTP-like requests to a port and print the full replies
@@ -1126,6 +1128,8 @@ func dispatch(cmd string, a []string) bool {
 		cmdNotify(a)
 	case "playback":
 		cmdPlayback(a)
+	case "extras":
+		cmdExtras(a)
 	case "tcp":
 		cmdTCP(a)
 	case "paths":

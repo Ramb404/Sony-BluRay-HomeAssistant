@@ -48,6 +48,10 @@ plays, is paused, skips a chapter and stops, so a position or duration counter w
 class values, tries typing text into a text box that belongs to the player itself (read the on-screen steps first), and checks a list
 of read-only information pages. It saves `sony-bluray-playback-<date>.txt` to Downloads.
 
+`extras` (paired players only) finishes what `playback` could not: a read-only scan of information pages (leave the player on Home), then
+typing the word `sonytest` into any on-screen keyboards you open one after another (do not use Network Settings > Wireless, it takes the
+player off the network). It saves `sony-bluray-extras-<date>.txt` to Downloads.
+
 Build from this folder (Go 1.24 or newer). The first command builds the guided test that testers run. The second builds a
 "manual" exe that opens the interactive prompt when double-clicked:
 
