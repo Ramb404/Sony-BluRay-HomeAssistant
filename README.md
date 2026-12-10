@@ -20,18 +20,18 @@ extra dependencies. Used the protocol notes from [kevinclark/sony-bdp-ip](https:
 
 ## Supported Devices
 
-This integration has been tested on real hardware, and **only these two models are confirmed to work**:
+This integration has been on the following models. **Only these models are confirmed to work**:
 
 | Model | Status |
 | --- | --- |
 | Sony UBP-X700 | Works. Everything tested. |
 | Sony BDP-S3700 | Works. Everything tested. |
 
-Other players may work but are **untested**. A player that is not on this list may fail to set up.
+Other players may work but are **untested**. A player that is not on this list may fail to set up. Players released around the same time are expected to function properly.
 
 ### Currently not working
 
-- **Sony BDP-S470:** setup fails with "could not reach the player". This model is **not currently supported**. We are waiting on a test report from it to find out why.
+- **Sony BDP-S470:** setup fails with "could not reach the player". This model is **not currently supported**. Support is being looked into.
 
 Not sure about your model, or it isn't listed? Run the test tool and open an issue with its report. It takes about 10 minutes and is the fastest way to get a model added: see [testing](docs/testing.md).
 
