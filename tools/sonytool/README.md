@@ -38,6 +38,11 @@ Run `sonytool.exe shell` (or `go run . shell`) for the interactive prompt. Type 
 `info`, `pair`, `status`, `probe`, `cmds`, `apps`, `send`, `ports`, `paths`, `tcp`, `raw`, `lite`, `wake` and more.
 `report` runs the full automatic report.
 
+`notify` (paired players only) is a guided test of the player's "Notification" feature: it subscribes to the player's UPnP event
+feeds, asks you to press Pause, Play and Stop on the remote, tries a few `getStatus` variants that might wait for a change, and
+saves `sony-bluray-notify-<date>.txt` to Downloads. It presses no buttons itself. Allow it through the Windows firewall on private
+networks, because the player has to call the PC back.
+
 Build from this folder (Go 1.24 or newer). The first command builds the guided test that testers run. The second builds a
 "manual" exe that opens the interactive prompt when double-clicked:
 

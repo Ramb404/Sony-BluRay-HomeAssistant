@@ -1059,6 +1059,8 @@ const help = `Commands
   ports                    TCP open/refused/timeout for every known port (power-state check)
   stop <id>                DIAL stop an app (asks first)
   subscribe <port> <path>  UPnP event subscription, prints pushed events (Enter to stop)
+  notify                   guided test of the player's "Notification" feature (events, getStatus variants);
+                           needs pairing, you press a few buttons on the remote, saves a file to Downloads
   tcp <port> [text]        raw TCP poke, e.g. tcp 50004
   paths <port>             gently GET a list of common paths on a port, one at a time
   rawhttp <port>           send ~10 differently shaped HTTP-like requests to a port and print the full replies
@@ -1118,6 +1120,8 @@ func dispatch(cmd string, a []string) bool {
 		cmdStop(a)
 	case "subscribe":
 		cmdSubscribe(a)
+	case "notify":
+		cmdNotify(a)
 	case "tcp":
 		cmdTCP(a)
 	case "paths":

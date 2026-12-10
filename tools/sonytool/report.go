@@ -25,7 +25,7 @@ import (
 	"time"
 )
 
-const toolVersion = "8 (full report)"
+const toolVersion = "9 (full report)"
 
 // hc3 is a quicker client for probing ports that may not speak HTTP at all.
 var hc3 = &http.Client{Timeout: 3 * time.Second}

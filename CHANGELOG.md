@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Test tool (version 9): new `notify` command in the interactive shell. It is a guided test of the player's "Notification" feature (UPnP
+  event subscriptions, `getStatus` variants that might wait for changes, endpoint names) and saves a report to Downloads.
+
 - Fixed the Quick Start prompt in *Settings > Repairs* failing to open with "500 Internal Server Error". Existing players can now answer it.
 
 - New option **I have enabled Quick Start on the player**. With it on, a player in standby still shows as off, but a player that
