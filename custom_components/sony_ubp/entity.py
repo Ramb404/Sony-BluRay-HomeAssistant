@@ -5,7 +5,7 @@ from __future__ import annotations
 from homeassistant.helpers.device_registry import CONNECTION_NETWORK_MAC, DeviceInfo
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
-from .const import CONF_MODEL, DOMAIN
+from .const import CONF_GENERATION, CONF_MODEL, DOMAIN
 from .coordinator import SonyBdpCoordinator
 
 
@@ -22,6 +22,7 @@ class SonyBdpEntity(CoordinatorEntity[SonyBdpCoordinator]):
             identifiers={(DOMAIN, entry.unique_id)},
             manufacturer="Sony",
             model=entry.data.get(CONF_MODEL) or "BDP-CE Blu-ray Player",
+            hw_version=entry.data.get(CONF_GENERATION),
             name=entry.title,
             connections=(
                 {(CONNECTION_NETWORK_MAC, coordinator.mac)} if coordinator.mac else set()

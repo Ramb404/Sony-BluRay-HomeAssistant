@@ -19,6 +19,7 @@ from custom_components.sony_ubp.config_flow import MANUAL_CHOICE
 from custom_components.sony_ubp.const import (
     CONF_AUTO_DISCOVERY,
     CONF_CLIENT_ID,
+    CONF_GENERATION,
     CONF_MAC,
     CONF_MODEL,
     CONF_PIN,
@@ -134,6 +135,7 @@ async def test_flow_with_discovery_off_asks_for_the_address(
     assert data[CONF_PIN] == "1234"
     assert data[CONF_MAC] == MAC
     assert data[CONF_MODEL] == "UBP-X700"
+    assert data[CONF_GENERATION] == "2017"
     assert data[CONF_CLIENT_ID].startswith("homeassistant-")
     assert result["options"] == {CONF_AUTO_DISCOVERY: False}
     assert hass.config_entries.async_entries(DOMAIN)[0].unique_id == MAC
@@ -749,3 +751,19 @@ async def test_flow_some_ports_silent_lists_them(hass: HomeAssistant) -> None:
     result = await _fail_setup(hass, {50001: "open", 50002: "timeout"})
     assert result["errors"] == {"base": "device_unavailable"}
     assert result["description_placeholders"]["diagnostic"] == "Port 50002 timeout"
+
+
+async def test_existing_entry_gets_generation_and_device_version(
+    hass: HomeAssistant, mock_player: MockPlayer
+) -> None:
+    from homeassistant.helpers import device_registry as dr
+
+    entry = make_entry()  # like a player added before the generation was stored
+    entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+
+    assert entry.data[CONF_GENERATION] == "2017"
+    device = dr.async_get(hass).async_get_device(identifiers={(DOMAIN, MAC)})
+    assert device.hw_version == "2017"
+    assert device.model == "UBP-X700"

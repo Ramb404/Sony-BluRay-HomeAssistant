@@ -40,6 +40,7 @@ from .const import (
     CONF_AUTO_DISCOVERY,
     CONF_CLIENT_ID,
     CONF_MAC,
+    CONF_GENERATION,
     CONF_MODEL,
     CONF_PIN,
     CONF_SCAN_INTERVAL,
@@ -78,6 +79,7 @@ class SonyBdpConfigFlow(ConfigFlow, domain=DOMAIN):
         self._host = ""
         self._mac: str | None = None
         self._model: str | None = None
+        self._generation: str | None = None
         self._found_name: str | None = None
         self._auto_discovery = True
         self._placeholders = {"diagnostic": "", "reason": ""}
@@ -156,6 +158,7 @@ class SonyBdpConfigFlow(ConfigFlow, domain=DOMAIN):
         self._host = host
         self._mac = mac
         self._model = await client.get_model()
+        self._generation = info.get("generation")
         return None
 
     def _show_manual(self, errors: dict[str, str] | None = None) -> ConfigFlowResult:
@@ -340,6 +343,7 @@ class SonyBdpConfigFlow(ConfigFlow, domain=DOMAIN):
                 CONF_PIN: pin,
                 CONF_MAC: self._mac,
                 CONF_MODEL: self._model,
+                CONF_GENERATION: self._generation,
             },
             options={CONF_AUTO_DISCOVERY: self._auto_discovery},
         )
