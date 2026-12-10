@@ -92,5 +92,24 @@
       "name": "Eject",
       "description": "Opens or closes the disc tray."
     }
+  },
+  "issues": {
+    "quick_start_choice": {
+      "title": "New option for {name}: is Quick Start enabled?",
+      "fix_flow": {
+        "step": {
+          "init": {
+            "title": "Quick Start on {name}",
+            "description": "A new option lets Home Assistant show a player that answers nothing at all (unplugged or off the network) as **unavailable** instead of **off**. It only works if Quick Start is enabled in the player's settings, because that keeps the player's network alive in standby.\\n\\nTurn this on only if you have enabled Quick Start on the player. If you are not sure, or Quick Start is off, leave it off and nothing changes. You can change this later in the integration's options.",
+            "data": {
+              "quick_start": "I have enabled Quick Start on the player"
+            }
+          }
+        },
+        "abort": {
+          "entry_missing": "That player is no longer set up."
+        }
+      }
+    }
   }
 }

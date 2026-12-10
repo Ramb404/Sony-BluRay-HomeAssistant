@@ -5,7 +5,8 @@
 - New option **I have enabled Quick Start on the player**. With it on, a player in standby still shows as off, but a player that
   answers nothing at all (unplugged or off the network) now shows as unavailable instead of off. This works because a
   UBP-X700 in standby with Quick Start on refuses connections and still answers the app-launcher port, while an unplugged
-  one answers nothing. With the option off, behavior is unchanged.
+  one answers nothing. With the option off, behavior is unchanged. Players set up earlier get a one-time item in
+  *Settings > Repairs* asking whether Quick Start is enabled; answer it (or leave it unticked) and the item goes away.
 
 - New players are now named after the name you gave them on the player itself (for example "Family Room UHD Blu Ray")
   instead of the model number. Players already set up keep their current name; rename them in Home Assistant if you like.

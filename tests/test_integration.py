@@ -138,7 +138,7 @@ async def test_flow_with_discovery_off_asks_for_the_address(
     assert data[CONF_MODEL] == "UBP-X700"
     assert data[CONF_GENERATION] == "2017"
     assert data[CONF_CLIENT_ID].startswith("homeassistant-")
-    assert result["options"] == {CONF_AUTO_DISCOVERY: False}
+    assert result["options"] == {CONF_AUTO_DISCOVERY: False, CONF_QUICK_START: False}
     assert hass.config_entries.async_entries(DOMAIN)[0].unique_id == MAC
     await unload_all(hass)
 
@@ -162,7 +162,7 @@ async def test_flow_with_discovery_on_lists_players(
     assert result["type"] is FlowResultType.FORM and result["step_id"] == "pair"
     result = await finish_pairing(hass, result["flow_id"])
     assert result["type"] is FlowResultType.CREATE_ENTRY
-    assert result["options"] == {CONF_AUTO_DISCOVERY: True}
+    assert result["options"] == {CONF_AUTO_DISCOVERY: True, CONF_QUICK_START: False}
     await unload_all(hass)
 
 
@@ -247,7 +247,7 @@ async def test_ssdp_new_player_is_offered_and_paired(
     result = await finish_pairing(hass, result["flow_id"])
     assert result["type"] is FlowResultType.CREATE_ENTRY
     assert result["title"] == "Family Room UHD Blu Ray"
-    assert result["options"] == {CONF_AUTO_DISCOVERY: True}
+    assert result["options"] == {CONF_AUTO_DISCOVERY: True, CONF_QUICK_START: False}
     await unload_all(hass)
 
 
@@ -834,3 +834,39 @@ async def test_quick_start_comes_back_when_player_answers(hass: HomeAssistant, m
     assert hass.states.get(mp).state == "unavailable"
     await refresh(hass, entry)
     assert hass.states.get(mp).state == "idle"
+
+
+async def test_existing_player_is_asked_about_quick_start(
+    hass: HomeAssistant, mock_player: MockPlayer
+) -> None:
+    from homeassistant.helpers import issue_registry as ir
+
+    from custom_components.sony_ubp.repairs import async_create_fix_flow
+
+    entry = make_entry()  # set up before the option existed: no quick_start key
+    entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+
+    issue = ir.async_get(hass).async_get_issue(DOMAIN, f"quick_start_choice_{entry.entry_id}")
+    assert issue is not None and issue.is_fixable
+
+    flow = await async_create_fix_flow(hass, issue.issue_id, issue.data)
+    flow.hass = hass
+    form = await flow.async_step_init()
+    assert form["type"] is FlowResultType.FORM
+    done = await flow.async_step_init({CONF_QUICK_START: True})
+    assert done["type"] is FlowResultType.CREATE_ENTRY
+    assert entry.options[CONF_QUICK_START] is True
+
+    await hass.async_block_till_done()  # the options change reloads the entry, which clears the issue
+    assert ir.async_get(hass).async_get_issue(DOMAIN, issue.issue_id) is None
+
+
+async def test_player_that_already_chose_is_not_asked(
+    hass: HomeAssistant, mock_player: MockPlayer
+) -> None:
+    from homeassistant.helpers import issue_registry as ir
+
+    entry = await _quick_start_setup(hass, False)
+    assert ir.async_get(hass).async_get_issue(DOMAIN, f"quick_start_choice_{entry.entry_id}") is None

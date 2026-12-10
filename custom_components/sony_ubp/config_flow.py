@@ -347,7 +347,7 @@ class SonyBdpConfigFlow(ConfigFlow, domain=DOMAIN):
                 CONF_MODEL: self._model,
                 CONF_GENERATION: self._generation,
             },
-            options={CONF_AUTO_DISCOVERY: self._auto_discovery},
+            options={CONF_AUTO_DISCOVERY: self._auto_discovery, CONF_QUICK_START: False},
         )
 
     # -------------------------------------------------------------------- reauth
