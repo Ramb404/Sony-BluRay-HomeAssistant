@@ -880,3 +880,116 @@ async def test_player_that_already_chose_is_not_asked(
 
     entry = await _quick_start_setup(hass, False)
     assert ir.async_get(hass).async_get_issue(DOMAIN, f"quick_start_choice_{entry.entry_id}") is None
+
+
+# ------------------------------------------------- Wake-on-LAN address follows the player
+OTHER_MAC = "11:22:33:44:55:66"
+
+
+async def _setup_with_mac(hass: HomeAssistant, stored_mac: str, **kw):
+    entry = make_entry(**kw)
+    entry.add_to_hass(hass)
+    hass.config_entries.async_update_entry(entry, data={**entry.data, CONF_MAC: stored_mac})
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    return entry
+
+
+async def test_wol_mac_follows_the_player_but_identity_stays(
+    hass: HomeAssistant, mock_player: MockPlayer
+) -> None:
+    from homeassistant.helpers import device_registry as dr
+
+    entry = await _setup_with_mac(hass, OTHER_MAC)
+    assert entry.state.name == "LOADED"
+    assert entry.data[CONF_MAC] == MAC  # the player says its address is MAC
+    assert entry.runtime_data.mac == MAC
+    assert entry.unique_id == MAC  # identity untouched
+    device = dr.async_get(hass).async_get_device(identifiers={(DOMAIN, MAC)})
+    assert device is not None
+
+
+async def test_wol_mac_matching_is_left_alone(hass: HomeAssistant, mock_player: MockPlayer) -> None:
+    entry = make_entry()
+    entry.add_to_hass(hass)
+    with patch.object(
+        hass.config_entries, "async_update_entry", wraps=hass.config_entries.async_update_entry
+    ) as upd:
+        assert await hass.config_entries.async_setup(entry.entry_id)
+        await hass.async_block_till_done()
+    # generation is stored the first time, but the address is not touched
+    assert entry.data[CONF_MAC] == MAC
+    for call in upd.call_args_list:
+        assert call.kwargs["data"][CONF_MAC] == MAC
+
+
+async def test_wol_mac_not_touched_while_player_is_off(
+    hass: HomeAssistant, mock_player: MockPlayer
+) -> None:
+    mock_player.on = False
+    entry = await _setup_with_mac(hass, OTHER_MAC)
+    assert entry.state.name == "LOADED"
+    assert entry.data[CONF_MAC] == OTHER_MAC
+
+
+async def test_wol_mac_not_touched_when_player_reports_none(
+    hass: HomeAssistant, mock_player: MockPlayer
+) -> None:
+    from custom_components.sony_ubp.client import SonyBdpClient
+
+    async def no_mac(self):
+        return {"name": "BDPlayer", "generation": "2017", "mac": None}
+
+    entry = make_entry()
+    entry.add_to_hass(hass)
+    hass.config_entries.async_update_entry(entry, data={**entry.data, CONF_MAC: OTHER_MAC})
+    with patch.object(SonyBdpClient, "get_system_info", no_mac):
+        assert await hass.config_entries.async_setup(entry.entry_id)
+        await hass.async_block_till_done()
+    assert entry.data[CONF_MAC] == OTHER_MAC
+
+
+async def test_wol_mac_never_taken_from_another_player(
+    hass: HomeAssistant, mock_player: MockPlayer
+) -> None:
+    other = MockConfigEntry(
+        domain=DOMAIN,
+        title="Other player",
+        unique_id=MAC,  # the address the mock player reports belongs to this entry
+        data={CONF_HOST: "10.9.9.9", CONF_CLIENT_ID: "x", CONF_PIN: "1", CONF_MAC: MAC},
+    )
+    other.add_to_hass(hass)
+    entry = MockConfigEntry(
+        domain=DOMAIN,
+        title="This player",
+        unique_id=OTHER_MAC,
+        data={CONF_HOST: "127.0.0.1", CONF_CLIENT_ID: "y", CONF_PIN: "1234", CONF_MAC: OTHER_MAC},
+    )
+    entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    assert entry.data[CONF_MAC] == OTHER_MAC
+
+
+async def test_wol_mac_check_failure_never_blocks_setup(
+    hass: HomeAssistant, mock_player: MockPlayer
+) -> None:
+    from custom_components.sony_ubp.client import SonyBdpClient, SonyBdpConnectionError
+
+    entry = make_entry()
+    entry.add_to_hass(hass)
+    real = SonyBdpClient.get_system_info
+    calls = 0
+
+    async def flaky(self):
+        nonlocal calls
+        calls += 1
+        if calls > 0:
+            raise SonyBdpConnectionError("timeout")
+        return await real(self)
+
+    with patch.object(SonyBdpClient, "get_system_info", flaky):
+        assert await hass.config_entries.async_setup(entry.entry_id)
+        await hass.async_block_till_done()
+    assert entry.state.name == "LOADED"
+    assert entry.data[CONF_MAC] == MAC

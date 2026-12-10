@@ -200,6 +200,66 @@ func cmdNotify(_ []string) {
 		}
 		time.Sleep(400 * time.Millisecond)
 	}
+	save()
+
+	// ---------------------------------------------------------------- Part 4: history list
+	fmt.Println("\n=== PART 4: getHistoryList (answered HTTP 400 on the UBP-X700 with no parameters; read-only, paired)")
+	for _, p := range []string{"/getHistoryList", "/getHistoryList?type=video", "/getHistoryList?type=app", "/getHistoryList?count=5",
+		"/getHistoryList?start=0&count=5", "/getHistoryList?class=video", "/getHistoryList?source=BD"} {
+		code, body, err := cersGet(p, true)
+		if err != nil {
+			fmt.Printf("  %-40s error: %v\n", p, err)
+		} else {
+			fmt.Printf("  %-40s HTTP %d  %s\n", p, code, clip(body, 300))
+		}
+		time.Sleep(500 * time.Millisecond)
+	}
+	save()
+
+	// ---------------------------------------------------------------- Part 5: sending text
+	fmt.Println("\n=== PART 5: typing text into the player (getText / sendText). Optional.")
+	fmt.Println("This sends the word 'sonytest' to the player. It only does something if a text box is open on the player.")
+	if askYN("Open an on-screen keyboard now (for example the YouTube or Netflix search box), then answer. Run this part?", false) {
+		show := func(label string) {
+			code, body, err := cersGet("/getText", true)
+			if err != nil {
+				fmt.Printf("  getText %-12s error: %v\n", label, err)
+			} else {
+				fmt.Printf("  getText %-12s HTTP %d  %s\n", label, code, clip(body, 300))
+			}
+		}
+		show("(before)")
+		base := fmt.Sprintf("http://%s:%d/sendText", cfg.Host, portCERS)
+		tries := []struct {
+			label, method, url, ctype, body string
+		}{
+			{"GET ?text=", "GET", base + "?text=sonytest", "", ""},
+			{"POST form", "POST", base, "application/x-www-form-urlencoded", "text=sonytest"},
+			{"POST plain", "POST", base, "text/plain", "sonytest"},
+			{"POST xml", "POST", base, "text/xml", "<?xml version=\"1.0\"?><text>sonytest</text>"},
+		}
+		for _, t := range tries {
+			h := cersHeaders()
+			if t.ctype != "" {
+				h["Content-Type"] = t.ctype
+			}
+			var b []byte
+			if t.body != "" {
+				b = []byte(t.body)
+			}
+			code, body, err := req(t.method, t.url, h, b)
+			if err != nil {
+				fmt.Printf("  sendText %-12s error: %v\n", t.label, err)
+			} else {
+				fmt.Printf("  sendText %-12s HTTP %d  %s\n", t.label, code, clip(body, 200))
+			}
+			time.Sleep(time.Second)
+			show("(after)")
+		}
+		fmt.Println("  Look at the TV. What text, if any, appeared in the box? (any answer helps)")
+		fmt.Printf("  You said: %s\n", ask("  > ", "(nothing typed)"))
+	}
+
 	fmt.Println("\n##### end of notify test")
 }
 
@@ -217,6 +277,14 @@ func notifySample() {
 			fmt.Printf("    AVTransport %s HTTP %d: %s\n", act, code, clip(html.UnescapeString(body), 400))
 		} else {
 			fmt.Printf("    AVTransport %s error: %v\n", act, err)
+		}
+	}
+	for _, act := range []string{"GetVolume", "GetMute"} {
+		inner := `<u:` + act + ` xmlns:u="urn:schemas-upnp-org:service:RenderingControl:1"><InstanceID>0</InstanceID><Channel>Master</Channel></u:` + act + `>`
+		if code, body, err := soap(portDMR, "/upnp/control/RenderingControl", "urn:schemas-upnp-org:service:RenderingControl:1", act, inner, false); err == nil {
+			fmt.Printf("    RenderingControl %s HTTP %d: %s\n", act, code, clip(html.UnescapeString(body), 300))
+		} else {
+			fmt.Printf("    RenderingControl %s error: %v\n", act, err)
 		}
 	}
 	fmt.Printf("    DIAL video player: %q\n", dialStateOf(videoApp))

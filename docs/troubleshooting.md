@@ -21,6 +21,13 @@ Setup shows one of these messages:
 
 The same details are written to the Home Assistant log. A [test tool](testing.md) report helps even more.
 
+### Wake-on-LAN stopped working after a network change
+
+Wake-on-LAN needs the player's own network address (MAC). A player on Ethernet and the same player on Wi-Fi report different
+addresses. When Home Assistant starts or the integration reloads with the player **on**, it reads the address the player
+reports now and uses it if it differs from the stored one. So if turning the player on stopped working after you changed how it
+connects, turn it on by hand once, then reload the integration (*Settings > Devices & services > the three dots > Reload*).
+
 ## Known limits
 
 These are properties of the player, not bugs (see the protocol notes):
