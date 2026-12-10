@@ -80,7 +80,7 @@ class SonyBdpConfigFlow(ConfigFlow, domain=DOMAIN):
         self._model: str | None = None
         self._found_name: str | None = None
         self._auto_discovery = True
-        self._placeholders = {"ports": "", "detail": ""}
+        self._placeholders = {"diagnostic": "", "reason": ""}
 
     @staticmethod
     @callback
@@ -112,31 +112,28 @@ class SonyBdpConfigFlow(ConfigFlow, domain=DOMAIN):
     async def _async_classify(self, client: SonyBdpClient, err: SonyBdpError) -> str:
         """Turn a failed probe into an error key and fill in the message placeholders.
 
-        Probes the player's other ports so the message can name the ones that refused.
+        The player's other ports are checked too, so the message can say which ones
+        refused or did not answer.
         """
         ports = await client.probe_ports()
-        refused = [port for port, state in ports.items() if state == "refused"]
-        if isinstance(err, SonyBdpRefusedError) and PORT_CERS not in refused:
-            refused.append(PORT_CERS)
-        detail = str(err).replace(client.host, "player")
+        if isinstance(err, SonyBdpRefusedError) and ports.get(PORT_CERS) == "open":
+            ports[PORT_CERS] = "refused"  # the probe raced a restart; trust the real request
+        failed = {port: state for port, state in ports.items() if state != "open"}
+        reason = str(err).replace(client.host, "device")
         self._placeholders = {
-            "ports": ", ".join(str(p) for p in sorted(refused)),
-            "detail": detail,
+            "diagnostic": ", ".join(f"Port {port} {state}" for port, state in failed.items()),
+            "reason": reason,
         }
         if isinstance(err, SonyBdpUnsupportedError):
             key = "unsupported_model"
-        elif refused:
-            key = "port_refused"
-        elif all(state != "open" for state in ports.values()):
-            key = "cannot_connect"
+        elif failed and all(state == "timeout" for state in failed.values()) and len(failed) == len(ports):
+            key = "cannot_connect"  # nothing answered at all
+        elif failed:
+            key = "device_unavailable"
         else:
             key = "unknown_error"
         _LOGGER.warning(
-            "Setup could not use %s: %s (%s). Port states: %s",
-            client.host,
-            key,
-            detail,
-            ports,
+            "Setup could not use %s: %s (%s). Port states: %s", client.host, key, reason, ports
         )
         return key
 
@@ -145,7 +142,7 @@ class SonyBdpConfigFlow(ConfigFlow, domain=DOMAIN):
     ) -> str | None:
         """Probe a host. Returns an error key, or None after storing what we learned."""
         client = self._new_client(host)
-        self._placeholders = {"ports": "", "detail": ""}
+        self._placeholders = {"diagnostic": "", "reason": ""}
         try:
             info = await self._probe_system_info(client)
         except SonyBdpError as err:
@@ -330,7 +327,7 @@ class SonyBdpConfigFlow(ConfigFlow, domain=DOMAIN):
             step_id="pair",
             data_schema=PIN_SCHEMA,
             errors=errors,
-            description_placeholders={"ports": "", "detail": ""},
+            description_placeholders={"diagnostic": "", "reason": ""},
         )
 
     def _create_entry(self, pin: str | None) -> ConfigFlowResult:
@@ -400,7 +397,7 @@ class SonyBdpConfigFlow(ConfigFlow, domain=DOMAIN):
             step_id="reauth_confirm",
             data_schema=PIN_SCHEMA,
             errors=errors,
-            description_placeholders={"ports": "", "detail": ""},
+            description_placeholders={"diagnostic": "", "reason": ""},
         )
 
     # --------------------------------------------------------------- reconfigure

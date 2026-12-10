@@ -651,7 +651,7 @@ async def test_flow_unsupported_device_gets_its_own_error(
     )
     assert result["type"] is FlowResultType.FORM
     assert result["errors"] == {"base": "unsupported_model"}
-    assert "returned HTTP 404" in result["description_placeholders"]["detail"]
+    assert "returned HTTP 404" in result["description_placeholders"]["reason"]
 
 
 async def test_flow_refused_connection_gets_its_own_error(
@@ -674,7 +674,7 @@ async def test_flow_refused_connection_gets_its_own_error(
         result["flow_id"], {CONF_HOST: "127.0.0.1"}
     )
     assert result["type"] is FlowResultType.FORM
-    assert result["errors"] == {"base": "port_refused"}
+    assert result["errors"] == {"base": "device_unavailable"}
 
 
 async def test_flow_retries_before_reporting_unreachable(
@@ -731,12 +731,21 @@ async def test_flow_names_the_refused_ports(hass: HomeAssistant) -> None:
     result = await _fail_setup(
         hass, {50001: "refused", 50002: "refused", 50201: "open", 50202: "timeout"}
     )
-    assert result["errors"] == {"base": "port_refused"}
-    assert result["description_placeholders"]["ports"] == "50001, 50002"
+    assert result["errors"] == {"base": "device_unavailable"}
+    assert (
+        result["description_placeholders"]["diagnostic"]
+        == "Port 50001 refused, Port 50002 refused, Port 50202 timeout"
+    )
 
 
 async def test_flow_unknown_failure_shows_the_error(hass: HomeAssistant) -> None:
-    result = await _fail_setup(hass, {50001: "open", 50002: "timeout"})
+    result = await _fail_setup(hass, {50001: "open", 50002: "open"})
     assert result["errors"] == {"base": "unknown_error"}
-    detail = result["description_placeholders"]["detail"]
+    detail = result["description_placeholders"]["reason"]
     assert "timeout" in detail and "127.0.0.1" not in detail
+
+
+async def test_flow_some_ports_silent_lists_them(hass: HomeAssistant) -> None:
+    result = await _fail_setup(hass, {50001: "open", 50002: "timeout"})
+    assert result["errors"] == {"base": "device_unavailable"}
+    assert result["description_placeholders"]["diagnostic"] == "Port 50002 timeout"

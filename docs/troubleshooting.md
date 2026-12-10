@@ -13,12 +13,11 @@ If you have this model, please run the [test tool](testing.md) and open an issue
 
 Setup shows one of these messages:
 
-- **The player could not be reached. Check the IP address and make sure the player is on.** Nothing answered on any of the
-  player's ports.
-- **The player refused the connection on port(s): ...** The player is reachable but is not accepting connections on those
-  ports. If you just turned it on, wait a minute and try again.
-- **That device answered but is not currently supported.** It responded, but not like a known Sony player.
-- **Setup failed for an unknown reason: ...** Please open an issue and paste the whole message.
+- **Error: Device is unavailable. Diagnostic: Port 50001 refused, Port 50002 timeout.** The device is reachable but some of
+  its ports refuse connections (`refused`) or do not answer (`timeout`). If you just turned it on, wait a minute and try again.
+- **Error: Device is unavailable. Check the IP address and make sure the device is on.** Nothing answered on any port.
+- **Error: Device is not currently supported. Reason: ...** Something answered, but not like a known Sony player.
+- **Setup failed. Reason: ...** Any other failure. Please open an issue with the whole message and the model of your player.
 
 The same details are written to the Home Assistant log. A [test tool](testing.md) report helps even more.
 

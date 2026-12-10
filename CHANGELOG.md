@@ -4,10 +4,15 @@
 
 - Setup now retries a failed probe (3 attempts, 3 s apart) before reporting an error, since players are slow to answer
   right after boot or a burst of discovery traffic. This also applies to the discovery list and to reconfigure.
-- Setup errors are now more specific. If the player refuses the connection, the message names the refused ports (for
-  example "refused the connection on port(s): 50002"). If nothing answers it says the player could not be reached and to
-  check the IP address and that the player is on. If it fails for any other reason it says "Setup failed for an unknown
-  reason" followed by the error, so it can be pasted into an issue. The ports are checked automatically; the details are also logged.
+- Setup errors are now more specific:
+  - `Error: Device is unavailable. Diagnostic: Port 50001 refused, Port 50002 timeout.` when some of the player's ports
+    refuse or do not answer (ports that answered are left out);
+  - `Error: Device is unavailable. Check the IP address and make sure the device is on.` when nothing answers at all;
+  - `Setup failed. Reason: <the error>. Please open an issue with this message and the model of your player.` for any other failure;
+  - `Error: Device is not currently supported. Reason: <the error>. ...` when something answers but is not a known player.
+
+  The ports are checked automatically and the details are also written to the Home Assistant log. Setup also retries
+  a failed probe 3 times before reporting an error.
 
 ## v0.1.3
 
