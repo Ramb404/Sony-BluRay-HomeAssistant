@@ -82,6 +82,16 @@ Results of the `notify` test on a UBP-X700 (disc playing, paused, stopped):
 - `getHistoryList` only answers (200) with `?class=video`, which returned an empty list after a DVD played. The other forms return 400.
 - `getText` and `sendText` returned 503 while an app's own keyboard (Prime Video) was open. This probably means no player-owned
   text box was open, so text entry is not ruled out. POST forms of `sendText` returned 404, so a GET with `?text=` is the likely shape.
+Results of the `playback` test on a UBP-X700 with a DVD (home, playing, paused, chapter skip, stopped):
+
+- `getStatus` and `getContentInformation` carry no position, duration, chapter or title. They only give the class, source, disc type and
+  media format. The answer is identical while playing, paused and stopped inside the disc, so those states cannot be told apart.
+  Only leaving the disc for Home changes it (the `viewing` block disappears and DIAL reports `stopped`).
+- `getHistoryList` returned an empty list for every class tried (video, audio, music, photo, image, app, game and others), all with
+  HTTP 200. The class value is accepted loosely, and the list was empty after a DVD played, so disc playback is not recorded.
+- The text entry and information page parts did not run. Opening *Network Settings > Wireless* made the player drop off the network,
+  so every request timed out. Both are still untested.
+
 - Conclusion: polling stays the way to read the player. Position and duration, the history list and text entry are still open.
 
 Things worth trying, in the test tool, when someone is ready to investigate: extra options on `register`, a waiting or
