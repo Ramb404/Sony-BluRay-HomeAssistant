@@ -35,6 +35,8 @@ Other players may work but are **untested**. A player that is not on this list m
 
 Not sure about your model, or it isn't listed? Run the test tool and open an issue with its report. It takes about 10 minutes and is the fastest way to get a model added: see [testing](docs/testing.md).
 
+**Using it? Please tell me.** There is no way to see how many people use this integration or on which players, so a short report helps a lot. Whether it works or not, [open an issue](https://github.com/Ramb404/Sony-BluRay-HomeAssistant/issues/new/choose) with your player model and what happened. Working reports are how models get added to the table above.
+
 ## Quick install
 
 [![Open your Home Assistant instance and open a repository inside the Home Assistant Community Store.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=Ramb404&repository=Sony-BluRay-HomeAssistant&category=integration)
