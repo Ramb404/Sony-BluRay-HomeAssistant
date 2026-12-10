@@ -16,7 +16,7 @@ protocol write-up this work started from is
 | Wake-on-LAN | UDP 9 and 7 | Power on, needs **Remote Start** enabled |
 
 Other ports seen open on both players: **50201** (the DIAL device description, `/dial.xml`) and **54400**. Port 54400 is an
-HTTP server that answers every request we tried (GET, HEAD, OPTIONS, POST, UPnP SUBSCRIBE, and a ten-path probe) with
+HTTP server that answers every request I tried (GET, HEAD, OPTIONS, POST, UPnP SUBSCRIBE, and a ten-path probe) with
 `400 Bad Request` and no body. The only identifying headers are `X-AV-Client-Info.sony.com` and
 `X-AV-Physical-Unit-Info.sony.com`, which carry the model name. It is not used by this integration. Its purpose is
 unconfirmed; the Sony AV headers suggest a DLNA content-streaming endpoint that needs a valid media URL.
@@ -59,7 +59,7 @@ All of this comes from manual testing on one player. Other models may differ.
 
 ### Push updates ("Notification")
 
-`getSystemInformation` lists `<function name="Notification"/>` under `supportFunction` on both the UBP-X700 and BDP-S3700. We
+`getSystemInformation` lists `<function name="Notification"/>` under `supportFunction` on both the UBP-X700 and BDP-S3700. I
 do not know what it does. It may mean the player can push changes (disc inserted, playback started) to a paired app, which
 would let the integration stop polling and react at once. That would also be gentler on the player's fragile network stack.
 
