@@ -1,0 +1,115 @@
+{
+  "config": {
+    "flow_title": "{name}",
+    "step": {
+      "user": {
+        "title": "Sony 蓝光播放机",
+        "description": "Home Assistant 可以在您的网络中搜索播放机。关闭此选项可手动输入其地址。开启时，如果播放机的地址发生变化，已保存的地址也会随之更新。请先打开播放机。",
+        "data": {
+          "auto_discovery": "自动查找播放机"
+        }
+      },
+      "discover": {
+        "title": "选择您的播放机",
+        "data": {
+          "host": "播放机"
+        }
+      },
+      "manual": {
+        "title": "输入播放机的地址",
+        "description": "请先打开播放机，然后输入其 IP 地址（建议设置 DHCP 地址保留）。只有在需要通过 Home Assistant 开机时，才需要在播放机上启用“Remote Start”。",
+        "data": {
+          "host": "IP 地址",
+          "mac": "MAC 地址（仅在未能自动检测到时填写）"
+        }
+      },
+      "confirm": {
+        "title": "要设置 {name} 吗？",
+        "description": "在 {host} 发现了一台 Sony 蓝光播放机。请确认它已开机；接下来您需要使用电视上显示的 PIN 码进行配对。"
+      },
+      "pair": {
+        "title": "与播放机配对",
+        "description": "播放机此时应在电视上显示一个 PIN 码。请在此处输入。",
+        "data": {
+          "pin": "PIN 码"
+        }
+      },
+      "reauth_confirm": {
+        "title": "重新配对",
+        "description": "播放机已无法识别 Home Assistant。请确认它已开机，然后输入电视上显示的 PIN 码。",
+        "data": {
+          "pin": "PIN 码"
+        }
+      },
+      "reconfigure": {
+        "title": "更改播放机的地址",
+        "data": {
+          "host": "IP 地址"
+        }
+      }
+    },
+    "error": {
+      "busy": "播放机正忙或仍在启动。请等待一分钟后重试。",
+      "cannot_connect": "错误：设备不可用。请检查 IP 地址，并确认设备已开机。",
+      "invalid_auth": "PIN 码未被接受。电视上现在显示了新的 PIN 码。",
+      "mac_required": "播放机没有报告其 MAC 地址。请手动输入，以便通过网络将其唤醒。",
+      "none_found": "未找到任何播放机。请确认播放机已开机，或在此处输入其地址。",
+      "device_unavailable": "错误：设备不可用。诊断信息：{diagnostic}。",
+      "unsupported_model": "错误：设备目前不受支持。原因：{reason}。请附上此消息和您的播放机型号，提交一个问题（issue）。",
+      "unknown_error": "设置失败。原因：{reason}。请附上此消息和您的播放机型号，提交一个问题（issue）。",
+      "wrong_device": "该地址属于另一台播放机。"
+    },
+    "abort": {
+      "already_configured": "此播放机已经设置过了。",
+      "busy": "播放机正忙或仍在启动。请让它停留在主屏幕，等待一分钟后重试。",
+      "cannot_connect": "无法连接到播放机。请确认它已开机。",
+      "not_supported": "该设备不是受支持的 Sony 蓝光播放机。",
+      "reauth_successful": "重新配对成功。",
+      "reconfigure_successful": "播放机的地址已更新。"
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Sony 蓝光播放机选项",
+        "data": {
+          "scan_interval_on": "播放机开机时的轮询间隔（秒）",
+          "scan_interval_off": "播放机关机时的轮询间隔（秒）",
+          "auto_discovery": "自动保持地址为最新",
+          "quick_start": "我已在播放机上启用了 Quick Start"
+        },
+        "data_description": {
+          "scan_interval_on": "建议设置为 5 或更大。播放机的网络功能比较脆弱，查询过于频繁可能导致其无响应。允许设置更低的值，但风险自负。",
+          "scan_interval_off": "建议设置为 15 或更大。播放机关机时，每次轮询都要等待超时，因此间隔较长也没有问题。允许设置更低的值，但风险自负。",
+          "auto_discovery": "开启后，当播放机通告了新的 IP 地址时，Home Assistant 会更新已保存的 IP 地址。",
+          "quick_start": "仅当播放机设置中已启用 Quick Start 时才开启此项。开启后，处于待机状态的播放机显示为关闭，而完全没有响应的播放机（已拔掉电源或已离开网络）显示为不可用。如果 Quick Start 未启用，请保持关闭：此时 Home Assistant 无法区分这两种情况，两者都会显示为关闭。"
+        }
+      }
+    }
+  },
+  "services": {
+    "eject": {
+      "name": "弹出",
+      "description": "打开或关闭光盘托盘。"
+    }
+  },
+  "issues": {
+    "quick_start_choice": {
+      "title": "{name} 的新选项：是否已启用 Quick Start？",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "{name} 上的 Quick Start",
+            "description": "新增的选项可以让 Home Assistant 将完全没有响应的播放机（已拔掉电源或已离开网络）显示为**不可用**，而不是**关闭**。只有在播放机设置中启用了 Quick Start 时才有效，因为这样播放机在待机时仍会保持网络连接。\n\n仅当您已在播放机上启用 Quick Start 时才开启此项。如果不确定，或者 Quick Start 处于关闭状态，请保持关闭，不会有任何变化。您以后可以在此集成的选项中更改。",
+            "data": {
+              "quick_start": "我已在播放机上启用了 Quick Start"
+            }
+          }
+        },
+        "abort": {
+          "entry_missing": "此播放机已不再处于设置状态。"
+        }
+      }
+    }
+  }
+}
