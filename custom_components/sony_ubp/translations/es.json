@@ -1,0 +1,115 @@
+{
+  "config": {
+    "flow_title": "{name}",
+    "step": {
+      "user": {
+        "title": "Reproductor Blu-ray de Sony",
+        "description": "Home Assistant puede buscar el reproductor en tu red. Desactiva esta opción para escribir la dirección tú mismo. Mientras esté activada, la dirección guardada también sigue al reproductor si cambia. Enciende primero el reproductor.",
+        "data": {
+          "auto_discovery": "Buscar el reproductor automáticamente"
+        }
+      },
+      "discover": {
+        "title": "Elige tu reproductor",
+        "data": {
+          "host": "Reproductor"
+        }
+      },
+      "manual": {
+        "title": "Introduce la dirección del reproductor",
+        "description": "Enciende el reproductor y luego introduce su dirección IP (se recomienda una reserva DHCP). «Remote Start» en el reproductor solo es necesario para encenderlo desde Home Assistant.",
+        "data": {
+          "host": "Dirección IP",
+          "mac": "Dirección MAC (solo si no se detecta)"
+        }
+      },
+      "confirm": {
+        "title": "¿Configurar {name}?",
+        "description": "Se encontró un reproductor Blu-ray de Sony en {host}. Asegúrate de que esté encendido; a continuación lo vincularás con un PIN que se muestra en el televisor."
+      },
+      "pair": {
+        "title": "Vincular con el reproductor",
+        "description": "El reproductor debería mostrar ahora un PIN en el televisor. Introdúcelo aquí.",
+        "data": {
+          "pin": "PIN"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Vincular de nuevo",
+        "description": "El reproductor ya no reconoce a Home Assistant. Asegúrate de que esté encendido y luego introduce el PIN que muestra en el televisor.",
+        "data": {
+          "pin": "PIN"
+        }
+      },
+      "reconfigure": {
+        "title": "Cambiar la dirección del reproductor",
+        "data": {
+          "host": "Dirección IP"
+        }
+      }
+    },
+    "error": {
+      "busy": "El reproductor está ocupado o todavía se está iniciando. Espera un minuto e inténtalo de nuevo.",
+      "cannot_connect": "Error: el dispositivo no está disponible. Comprueba la dirección IP y asegúrate de que el dispositivo esté encendido.",
+      "invalid_auth": "No se aceptó ese PIN. Ahora se muestra un PIN nuevo en el televisor.",
+      "mac_required": "El reproductor no informó de su dirección MAC. Introdúcela para poder encenderlo a través de la red.",
+      "none_found": "No se encontró ningún reproductor. Asegúrate de que esté encendido o introduce su dirección aquí.",
+      "device_unavailable": "Error: el dispositivo no está disponible. Diagnóstico: {diagnostic}.",
+      "unsupported_model": "Error: el dispositivo no es compatible por ahora. Motivo: {reason}. Abre una incidencia (issue) con este mensaje y el modelo de tu reproductor.",
+      "unknown_error": "La configuración ha fallado. Motivo: {reason}. Abre una incidencia (issue) con este mensaje y el modelo de tu reproductor.",
+      "wrong_device": "Esa dirección pertenece a otro reproductor."
+    },
+    "abort": {
+      "already_configured": "Este reproductor ya está configurado.",
+      "busy": "El reproductor está ocupado o todavía se está iniciando. Espera un minuto con él en la pantalla de inicio y vuelve a intentarlo.",
+      "cannot_connect": "No se pudo conectar con el reproductor. Asegúrate de que esté encendido.",
+      "not_supported": "Ese dispositivo no es un reproductor Blu-ray de Sony compatible.",
+      "reauth_successful": "Vinculado de nuevo correctamente.",
+      "reconfigure_successful": "Se actualizó la dirección del reproductor."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Opciones del reproductor Blu-ray de Sony",
+        "data": {
+          "scan_interval_on": "Intervalo de sondeo con el reproductor encendido (segundos)",
+          "scan_interval_off": "Intervalo de sondeo con el reproductor apagado (segundos)",
+          "auto_discovery": "Mantener la dirección actualizada automáticamente",
+          "quick_start": "He activado Quick Start en el reproductor"
+        },
+        "data_description": {
+          "scan_interval_on": "Recomendado: 5 o más. La pila de red del reproductor es frágil y puede dejar de responder si se consulta con demasiada frecuencia. Se permiten valores más bajos bajo tu propia responsabilidad.",
+          "scan_interval_off": "Recomendado: 15 o más. Con el reproductor apagado, cada consulta espera a que se agote el tiempo, así que un intervalo más largo está bien. Se permiten valores más bajos bajo tu propia responsabilidad.",
+          "auto_discovery": "Si está activada, Home Assistant actualiza la dirección IP guardada cuando el reproductor anuncia una nueva.",
+          "quick_start": "Activa esta opción solo si Quick Start está habilitado en los ajustes del reproductor. Entonces un reproductor en espera se mostrará como apagado, y uno que no responde en absoluto (desenchufado o fuera de la red) se mostrará como no disponible. Déjala desactivada si Quick Start está deshabilitado: Home Assistant no puede distinguir entonces esos dos casos y ambos se muestran como apagado."
+        }
+      }
+    }
+  },
+  "services": {
+    "eject": {
+      "name": "Expulsar",
+      "description": "Abre o cierra la bandeja del disco."
+    }
+  },
+  "issues": {
+    "quick_start_choice": {
+      "title": "Nueva opción para {name}: ¿está activado Quick Start?",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "Quick Start en {name}",
+            "description": "Una nueva opción permite que Home Assistant muestre como **no disponible** en lugar de **apagado** a un reproductor que no responde en absoluto (desenchufado o fuera de la red). Solo funciona si Quick Start está habilitado en los ajustes del reproductor, porque así la red del reproductor sigue activa en espera.\n\nActiva esta opción solo si has habilitado Quick Start en el reproductor. Si no estás seguro, o Quick Start está desactivado, déjala desactivada y no cambia nada. Puedes modificarlo más adelante en las opciones de la integración.",
+            "data": {
+              "quick_start": "He activado Quick Start en el reproductor"
+            }
+          }
+        },
+        "abort": {
+          "entry_missing": "Este reproductor ya no está configurado."
+        }
+      }
+    }
+  }
+}

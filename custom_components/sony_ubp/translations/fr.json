@@ -1,0 +1,115 @@
+{
+  "config": {
+    "flow_title": "{name}",
+    "step": {
+      "user": {
+        "title": "Lecteur Blu-ray Sony",
+        "description": "Home Assistant peut rechercher le lecteur sur votre réseau. Désactivez cette option pour saisir son adresse vous-même. Tant qu'elle est activée, l'adresse enregistrée suit aussi le lecteur si elle change. Allumez d'abord le lecteur.",
+        "data": {
+          "auto_discovery": "Trouver le lecteur automatiquement"
+        }
+      },
+      "discover": {
+        "title": "Choisissez votre lecteur",
+        "data": {
+          "host": "Lecteur"
+        }
+      },
+      "manual": {
+        "title": "Saisissez l'adresse du lecteur",
+        "description": "Allumez le lecteur, puis saisissez son adresse IP (une réservation DHCP est recommandée). « Remote Start » sur le lecteur n'est nécessaire que pour l'allumer depuis Home Assistant.",
+        "data": {
+          "host": "Adresse IP",
+          "mac": "Adresse MAC (uniquement si elle n'est pas détectée)"
+        }
+      },
+      "confirm": {
+        "title": "Configurer {name} ?",
+        "description": "Un lecteur Blu-ray Sony a été trouvé à l'adresse {host}. Vérifiez qu'il est allumé ; vous l'associerez ensuite avec un code PIN affiché sur le téléviseur."
+      },
+      "pair": {
+        "title": "Associer le lecteur",
+        "description": "Le lecteur devrait maintenant afficher un code PIN sur le téléviseur. Saisissez-le ici.",
+        "data": {
+          "pin": "Code PIN"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Associer à nouveau",
+        "description": "Le lecteur ne reconnaît plus Home Assistant. Vérifiez qu'il est allumé, puis saisissez le code PIN qu'il affiche sur le téléviseur.",
+        "data": {
+          "pin": "Code PIN"
+        }
+      },
+      "reconfigure": {
+        "title": "Modifier l'adresse du lecteur",
+        "data": {
+          "host": "Adresse IP"
+        }
+      }
+    },
+    "error": {
+      "busy": "Le lecteur est occupé ou démarre encore. Attendez une minute et réessayez.",
+      "cannot_connect": "Erreur : appareil indisponible. Vérifiez l'adresse IP et assurez-vous que l'appareil est allumé.",
+      "invalid_auth": "Ce code PIN n'a pas été accepté. Un nouveau code PIN s'affiche maintenant sur le téléviseur.",
+      "mac_required": "Le lecteur n'a pas communiqué son adresse MAC. Saisissez-la afin de pouvoir l'allumer via le réseau.",
+      "none_found": "Aucun lecteur n'a été trouvé. Vérifiez que le lecteur est allumé, ou saisissez son adresse ici.",
+      "device_unavailable": "Erreur : appareil indisponible. Diagnostic : {diagnostic}.",
+      "unsupported_model": "Erreur : appareil actuellement non pris en charge. Raison : {reason}. Veuillez ouvrir un ticket (issue) avec ce message et le modèle de votre lecteur.",
+      "unknown_error": "Échec de la configuration. Raison : {reason}. Veuillez ouvrir un ticket (issue) avec ce message et le modèle de votre lecteur.",
+      "wrong_device": "Cette adresse appartient à un autre lecteur."
+    },
+    "abort": {
+      "already_configured": "Ce lecteur est déjà configuré.",
+      "busy": "Le lecteur est occupé ou démarre encore. Attendez une minute en le laissant sur son écran d'accueil, puis réessayez.",
+      "cannot_connect": "Impossible de joindre le lecteur. Vérifiez qu'il est allumé.",
+      "not_supported": "Cet appareil n'est pas un lecteur Blu-ray Sony pris en charge.",
+      "reauth_successful": "Association renouvelée avec succès.",
+      "reconfigure_successful": "L'adresse du lecteur a été mise à jour."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Options du lecteur Blu-ray Sony",
+        "data": {
+          "scan_interval_on": "Intervalle d'interrogation lorsque le lecteur est allumé (secondes)",
+          "scan_interval_off": "Intervalle d'interrogation lorsque le lecteur est éteint (secondes)",
+          "auto_discovery": "Maintenir l'adresse à jour automatiquement",
+          "quick_start": "J'ai activé Quick Start sur le lecteur"
+        },
+        "data_description": {
+          "scan_interval_on": "Recommandé : 5 ou plus. La pile réseau du lecteur est fragile et peut cesser de répondre si elle est interrogée trop souvent. Des valeurs plus basses sont possibles à vos risques et périls.",
+          "scan_interval_off": "Recommandé : 15 ou plus. Lorsque le lecteur est éteint, chaque interrogation attend un délai d'expiration, donc un intervalle plus long convient. Des valeurs plus basses sont possibles à vos risques et périls.",
+          "auto_discovery": "Lorsque cette option est activée, Home Assistant met à jour l'adresse IP enregistrée si le lecteur en annonce une nouvelle.",
+          "quick_start": "Activez cette option uniquement si Quick Start est activé dans les réglages du lecteur. Un lecteur en veille s'affiche alors comme éteint, et un lecteur qui ne répond pas du tout (débranché ou hors du réseau) s'affiche comme indisponible. Laissez-la désactivée si Quick Start est désactivé : Home Assistant ne peut alors pas distinguer ces deux cas, et les deux s'affichent comme éteint."
+        }
+      }
+    }
+  },
+  "services": {
+    "eject": {
+      "name": "Éjecter",
+      "description": "Ouvre ou ferme le tiroir du disque."
+    }
+  },
+  "issues": {
+    "quick_start_choice": {
+      "title": "Nouvelle option pour {name} : Quick Start est-il activé ?",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "Quick Start sur {name}",
+            "description": "Une nouvelle option permet à Home Assistant d'afficher un lecteur qui ne répond pas du tout (débranché ou hors du réseau) comme **indisponible** plutôt que **éteint**. Elle ne fonctionne que si Quick Start est activé dans les réglages du lecteur, car cela maintient le réseau du lecteur actif en veille.\n\nActivez cette option uniquement si vous avez activé Quick Start sur le lecteur. Si vous n'êtes pas sûr, ou si Quick Start est désactivé, laissez-la désactivée et rien ne change. Vous pourrez modifier ce choix plus tard dans les options de l'intégration.",
+            "data": {
+              "quick_start": "J'ai activé Quick Start sur le lecteur"
+            }
+          }
+        },
+        "abort": {
+          "entry_missing": "Ce lecteur n'est plus configuré."
+        }
+      }
+    }
+  }
+}

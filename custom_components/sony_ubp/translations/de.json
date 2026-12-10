@@ -1,0 +1,115 @@
+{
+  "config": {
+    "flow_title": "{name}",
+    "step": {
+      "user": {
+        "title": "Sony Blu-ray-Player",
+        "description": "Home Assistant kann Ihr Netzwerk nach dem Player durchsuchen. Schalten Sie dies aus, um die Adresse selbst einzugeben. Solange es eingeschaltet ist, folgt die gespeicherte Adresse dem Player, wenn sie sich ändert. Schalten Sie zuerst den Player ein.",
+        "data": {
+          "auto_discovery": "Player automatisch suchen"
+        }
+      },
+      "discover": {
+        "title": "Player auswählen",
+        "data": {
+          "host": "Player"
+        }
+      },
+      "manual": {
+        "title": "Adresse des Players eingeben",
+        "description": "Schalten Sie den Player ein und geben Sie dann seine IP-Adresse ein (eine DHCP-Reservierung wird empfohlen). „Remote Start“ am Player wird nur benötigt, um ihn von Home Assistant aus einzuschalten.",
+        "data": {
+          "host": "IP-Adresse",
+          "mac": "MAC-Adresse (nur wenn sie nicht erkannt wird)"
+        }
+      },
+      "confirm": {
+        "title": "{name} einrichten?",
+        "description": "Unter {host} wurde ein Sony Blu-ray-Player gefunden. Stellen Sie sicher, dass er eingeschaltet ist. Als Nächstes koppeln Sie ihn mit einer PIN, die auf dem Fernseher angezeigt wird."
+      },
+      "pair": {
+        "title": "Mit dem Player koppeln",
+        "description": "Der Player sollte jetzt eine PIN auf dem Fernseher anzeigen. Geben Sie sie hier ein.",
+        "data": {
+          "pin": "PIN"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Erneut koppeln",
+        "description": "Der Player erkennt Home Assistant nicht mehr. Stellen Sie sicher, dass er eingeschaltet ist, und geben Sie dann die PIN ein, die er auf dem Fernseher anzeigt.",
+        "data": {
+          "pin": "PIN"
+        }
+      },
+      "reconfigure": {
+        "title": "Adresse des Players ändern",
+        "data": {
+          "host": "IP-Adresse"
+        }
+      }
+    },
+    "error": {
+      "busy": "Der Player ist beschäftigt oder startet noch. Warten Sie eine Minute und versuchen Sie es erneut.",
+      "cannot_connect": "Fehler: Gerät nicht verfügbar. Prüfen Sie die IP-Adresse und stellen Sie sicher, dass das Gerät eingeschaltet ist.",
+      "invalid_auth": "Die PIN wurde nicht akzeptiert. Auf dem Fernseher wird jetzt eine neue PIN angezeigt.",
+      "mac_required": "Der Player hat seine MAC-Adresse nicht gemeldet. Geben Sie sie ein, damit er über das Netzwerk aufgeweckt werden kann.",
+      "none_found": "Es wurden keine Player gefunden. Stellen Sie sicher, dass der Player eingeschaltet ist, oder geben Sie seine Adresse hier ein.",
+      "device_unavailable": "Fehler: Gerät nicht verfügbar. Diagnose: {diagnostic}.",
+      "unsupported_model": "Fehler: Gerät wird derzeit nicht unterstützt. Grund: {reason}. Bitte eröffnen Sie ein Issue mit dieser Meldung und dem Modell Ihres Players.",
+      "unknown_error": "Einrichtung fehlgeschlagen. Grund: {reason}. Bitte eröffnen Sie ein Issue mit dieser Meldung und dem Modell Ihres Players.",
+      "wrong_device": "Diese Adresse gehört zu einem anderen Player."
+    },
+    "abort": {
+      "already_configured": "Dieser Player ist bereits eingerichtet.",
+      "busy": "Der Player ist beschäftigt oder startet noch. Warten Sie eine Minute, während er auf dem Startbildschirm steht, und versuchen Sie es dann erneut.",
+      "cannot_connect": "Der Player konnte nicht erreicht werden. Stellen Sie sicher, dass er eingeschaltet ist.",
+      "not_supported": "Dieses Gerät ist kein unterstützter Sony Blu-ray-Player.",
+      "reauth_successful": "Erneut erfolgreich gekoppelt.",
+      "reconfigure_successful": "Die Adresse des Players wurde aktualisiert."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Optionen für den Sony Blu-ray-Player",
+        "data": {
+          "scan_interval_on": "Abfrageintervall bei eingeschaltetem Player (Sekunden)",
+          "scan_interval_off": "Abfrageintervall bei ausgeschaltetem Player (Sekunden)",
+          "auto_discovery": "Adresse automatisch aktuell halten",
+          "quick_start": "Ich habe Quick Start am Player aktiviert"
+        },
+        "data_description": {
+          "scan_interval_on": "Empfohlen: 5 oder mehr. Der Netzwerkstack des Players ist empfindlich und kann nicht mehr reagieren, wenn er zu oft abgefragt wird. Niedrigere Werte sind auf eigenes Risiko erlaubt.",
+          "scan_interval_off": "Empfohlen: 15 oder mehr. Bei ausgeschaltetem Player wartet jede Abfrage auf ein Zeitlimit, daher ist ein längeres Intervall in Ordnung. Niedrigere Werte sind auf eigenes Risiko erlaubt.",
+          "auto_discovery": "Wenn aktiviert, aktualisiert Home Assistant die gespeicherte IP-Adresse, sobald der Player eine neue meldet.",
+          "quick_start": "Aktivieren Sie dies nur, wenn Quick Start in den Einstellungen des Players eingeschaltet ist. Ein Player im Standby wird dann als aus angezeigt, und ein Player, der überhaupt nicht antwortet (ausgesteckt oder nicht im Netzwerk), als nicht verfügbar. Lassen Sie es aus, wenn Quick Start deaktiviert ist: Home Assistant kann diese beiden Zustände dann nicht unterscheiden, und beide werden als aus angezeigt."
+        }
+      }
+    }
+  },
+  "services": {
+    "eject": {
+      "name": "Auswerfen",
+      "description": "Öffnet oder schließt die Disc-Lade."
+    }
+  },
+  "issues": {
+    "quick_start_choice": {
+      "title": "Neue Option für {name}: Ist Quick Start aktiviert?",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "Quick Start an {name}",
+            "description": "Mit einer neuen Option kann Home Assistant einen Player, der überhaupt nicht antwortet (ausgesteckt oder nicht im Netzwerk), als **nicht verfügbar** statt als **aus** anzeigen. Das funktioniert nur, wenn Quick Start in den Einstellungen des Players aktiviert ist, weil der Player dadurch im Standby im Netzwerk erreichbar bleibt.\n\nAktivieren Sie dies nur, wenn Sie Quick Start am Player eingeschaltet haben. Wenn Sie unsicher sind oder Quick Start aus ist, lassen Sie es aus, dann ändert sich nichts. Sie können dies später in den Optionen der Integration ändern.",
+            "data": {
+              "quick_start": "Ich habe Quick Start am Player aktiviert"
+            }
+          }
+        },
+        "abort": {
+          "entry_missing": "Dieser Player ist nicht mehr eingerichtet."
+        }
+      }
+    }
+  }
+}

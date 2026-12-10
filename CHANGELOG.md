@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- German, French and Spanish translations of the setup screens, options, error messages, the Quick Start prompt and the eject service.
+  Entity names (such as "Power" and "Disc format") are still in English. These are first drafts, so corrections from native speakers are welcome.
+
 - Test tool (version 10): new `notify` command in the interactive shell. It is a guided test of the player's "Notification" feature (UPnP
   event subscriptions, `getStatus` variants that might wait for changes, endpoint names), plus read-only checks of playback position,
   volume and the history list, and an optional test of typing text into the player. It saves a report to Downloads.
