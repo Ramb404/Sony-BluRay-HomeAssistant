@@ -35,7 +35,7 @@ Other players may work but are **untested**. A player that is not on this list m
 
 Not sure about your model, or it isn't listed? Run the test tool and open an issue with its report. It takes about 10 minutes and is the fastest way to get a model added: see [testing](docs/testing.md).
 
-**Using it? Please tell me.** There is no way to see how many people use this integration or on which players, so a short report helps a lot. Whether it works or not, [open an issue](https://github.com/Ramb404/Sony-BluRay-HomeAssistant/issues/new/choose) with your player model and what happened. Working reports are how models get added to the table above.
+Using this with a player that is not in this list? Please [open an issue](https://github.com/Ramb404/Sony-BluRay-HomeAssistant/issues/new/choose) with the model number and whether it works.
 
 ## Quick install
 
