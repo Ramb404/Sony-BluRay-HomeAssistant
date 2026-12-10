@@ -25,17 +25,17 @@
       },
       "confirm": {
         "title": "¿Configurar {name}?",
-        "description": "Se encontró un reproductor Blu-ray de Sony en {host}. Asegúrate de que esté encendido; a continuación lo vincularás con un PIN que se muestra en el televisor."
+        "description": "Se encontró un reproductor Blu-ray de Sony en {host}. Asegúrate de que esté encendido; a continuación lo emparejarás con un PIN que se muestra en el televisor."
       },
       "pair": {
-        "title": "Vincular con el reproductor",
+        "title": "Emparejar con el reproductor",
         "description": "El reproductor debería mostrar ahora un PIN en el televisor. Introdúcelo aquí.",
         "data": {
           "pin": "PIN"
         }
       },
       "reauth_confirm": {
-        "title": "Vincular de nuevo",
+        "title": "Emparejar de nuevo",
         "description": "El reproductor ya no reconoce a Home Assistant. Asegúrate de que esté encendido y luego introduce el PIN que muestra en el televisor.",
         "data": {
           "pin": "PIN"
@@ -55,8 +55,8 @@
       "mac_required": "El reproductor no informó de su dirección MAC. Introdúcela para poder encenderlo a través de la red.",
       "none_found": "No se encontró ningún reproductor. Asegúrate de que esté encendido o introduce su dirección aquí.",
       "device_unavailable": "Error: el dispositivo no está disponible. Diagnóstico: {diagnostic}.",
-      "unsupported_model": "Error: el dispositivo no es compatible por ahora. Motivo: {reason}. Abre una incidencia (issue) con este mensaje y el modelo de tu reproductor.",
-      "unknown_error": "La configuración ha fallado. Motivo: {reason}. Abre una incidencia (issue) con este mensaje y el modelo de tu reproductor.",
+      "unsupported_model": "Error: el dispositivo no es compatible por ahora. Motivo: {reason}. Abre un problema en GitHub con este mensaje y el modelo de tu reproductor.",
+      "unknown_error": "La configuración ha fallado. Motivo: {reason}. Abre un problema en GitHub con este mensaje y el modelo de tu reproductor.",
       "wrong_device": "Esa dirección pertenece a otro reproductor."
     },
     "abort": {
@@ -64,7 +64,7 @@
       "busy": "El reproductor está ocupado o todavía se está iniciando. Espera un minuto con él en la pantalla de inicio y vuelve a intentarlo.",
       "cannot_connect": "No se pudo conectar con el reproductor. Asegúrate de que esté encendido.",
       "not_supported": "Ese dispositivo no es un reproductor Blu-ray de Sony compatible.",
-      "reauth_successful": "Vinculado de nuevo correctamente.",
+      "reauth_successful": "Reemparejado correctamente.",
       "reconfigure_successful": "Se actualizó la dirección del reproductor."
     }
   },
@@ -73,8 +73,8 @@
       "init": {
         "title": "Opciones del reproductor Blu-ray de Sony",
         "data": {
-          "scan_interval_on": "Intervalo de sondeo con el reproductor encendido (segundos)",
-          "scan_interval_off": "Intervalo de sondeo con el reproductor apagado (segundos)",
+          "scan_interval_on": "Intervalo de actualización con el reproductor encendido (segundos)",
+          "scan_interval_off": "Intervalo de actualización con el reproductor apagado (segundos)",
           "auto_discovery": "Mantener la dirección actualizada automáticamente",
           "quick_start": "He activado Quick Start en el reproductor"
         },

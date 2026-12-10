@@ -55,8 +55,8 @@
       "mac_required": "Le lecteur n'a pas communiqué son adresse MAC. Saisissez-la afin de pouvoir l'allumer via le réseau.",
       "none_found": "Aucun lecteur n'a été trouvé. Vérifiez que le lecteur est allumé, ou saisissez son adresse ici.",
       "device_unavailable": "Erreur : appareil indisponible. Diagnostic : {diagnostic}.",
-      "unsupported_model": "Erreur : appareil actuellement non pris en charge. Raison : {reason}. Veuillez ouvrir un ticket (issue) avec ce message et le modèle de votre lecteur.",
-      "unknown_error": "Échec de la configuration. Raison : {reason}. Veuillez ouvrir un ticket (issue) avec ce message et le modèle de votre lecteur.",
+      "unsupported_model": "Erreur : appareil actuellement non pris en charge. Raison : {reason}. Veuillez ouvrir une issue sur GitHub avec ce message et le modèle de votre lecteur.",
+      "unknown_error": "Échec de la configuration. Raison : {reason}. Veuillez ouvrir une issue sur GitHub avec ce message et le modèle de votre lecteur.",
       "wrong_device": "Cette adresse appartient à un autre lecteur."
     },
     "abort": {
@@ -73,8 +73,8 @@
       "init": {
         "title": "Options du lecteur Blu-ray Sony",
         "data": {
-          "scan_interval_on": "Intervalle d'interrogation lorsque le lecteur est allumé (secondes)",
-          "scan_interval_off": "Intervalle d'interrogation lorsque le lecteur est éteint (secondes)",
+          "scan_interval_on": "Intervalle d'actualisation lorsque le lecteur est allumé (secondes)",
+          "scan_interval_off": "Intervalle d'actualisation lorsque le lecteur est éteint (secondes)",
           "auto_discovery": "Maintenir l'adresse à jour automatiquement",
           "quick_start": "J'ai activé Quick Start sur le lecteur"
         },

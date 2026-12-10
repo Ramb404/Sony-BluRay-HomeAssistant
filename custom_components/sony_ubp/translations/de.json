@@ -4,20 +4,20 @@
     "step": {
       "user": {
         "title": "Sony Blu-ray-Player",
-        "description": "Home Assistant kann Ihr Netzwerk nach dem Player durchsuchen. Schalten Sie dies aus, um die Adresse selbst einzugeben. Solange es eingeschaltet ist, folgt die gespeicherte Adresse dem Player, wenn sie sich ändert. Schalten Sie zuerst den Player ein.",
+        "description": "Home Assistant kann dein Netzwerk nach dem Player durchsuchen. Schalte dies aus, um die Adresse selbst einzugeben. Solange es eingeschaltet ist, folgt die gespeicherte Adresse dem Player, wenn sie sich ändert. Schalte zuerst den Player ein.",
         "data": {
           "auto_discovery": "Player automatisch suchen"
         }
       },
       "discover": {
-        "title": "Player auswählen",
+        "title": "Wähle deinen Player",
         "data": {
           "host": "Player"
         }
       },
       "manual": {
         "title": "Adresse des Players eingeben",
-        "description": "Schalten Sie den Player ein und geben Sie dann seine IP-Adresse ein (eine DHCP-Reservierung wird empfohlen). „Remote Start“ am Player wird nur benötigt, um ihn von Home Assistant aus einzuschalten.",
+        "description": "Schalte den Player ein und gib dann seine IP-Adresse ein (eine DHCP-Reservierung wird empfohlen). „Remote Start“ am Player wird nur benötigt, um ihn von Home Assistant aus einzuschalten.",
         "data": {
           "host": "IP-Adresse",
           "mac": "MAC-Adresse (nur wenn sie nicht erkannt wird)"
@@ -25,18 +25,18 @@
       },
       "confirm": {
         "title": "{name} einrichten?",
-        "description": "Unter {host} wurde ein Sony Blu-ray-Player gefunden. Stellen Sie sicher, dass er eingeschaltet ist. Als Nächstes koppeln Sie ihn mit einer PIN, die auf dem Fernseher angezeigt wird."
+        "description": "Unter {host} wurde ein Sony Blu-ray-Player gefunden. Stelle sicher, dass er eingeschaltet ist. Als Nächstes koppelst du ihn mit einer PIN, die auf dem Fernseher angezeigt wird."
       },
       "pair": {
         "title": "Mit dem Player koppeln",
-        "description": "Der Player sollte jetzt eine PIN auf dem Fernseher anzeigen. Geben Sie sie hier ein.",
+        "description": "Der Player sollte jetzt eine PIN auf dem Fernseher anzeigen. Gib sie hier ein.",
         "data": {
           "pin": "PIN"
         }
       },
       "reauth_confirm": {
         "title": "Erneut koppeln",
-        "description": "Der Player erkennt Home Assistant nicht mehr. Stellen Sie sicher, dass er eingeschaltet ist, und geben Sie dann die PIN ein, die er auf dem Fernseher anzeigt.",
+        "description": "Der Player erkennt Home Assistant nicht mehr. Stelle sicher, dass er eingeschaltet ist, und gib dann die PIN ein, die er auf dem Fernseher anzeigt.",
         "data": {
           "pin": "PIN"
         }
@@ -49,20 +49,20 @@
       }
     },
     "error": {
-      "busy": "Der Player ist beschäftigt oder startet noch. Warten Sie eine Minute und versuchen Sie es erneut.",
-      "cannot_connect": "Fehler: Gerät nicht verfügbar. Prüfen Sie die IP-Adresse und stellen Sie sicher, dass das Gerät eingeschaltet ist.",
+      "busy": "Der Player ist beschäftigt oder startet noch. Warte eine Minute und versuche es erneut.",
+      "cannot_connect": "Fehler: Gerät nicht verfügbar. Prüfe die IP-Adresse und stelle sicher, dass das Gerät eingeschaltet ist.",
       "invalid_auth": "Die PIN wurde nicht akzeptiert. Auf dem Fernseher wird jetzt eine neue PIN angezeigt.",
-      "mac_required": "Der Player hat seine MAC-Adresse nicht gemeldet. Geben Sie sie ein, damit er über das Netzwerk aufgeweckt werden kann.",
-      "none_found": "Es wurden keine Player gefunden. Stellen Sie sicher, dass der Player eingeschaltet ist, oder geben Sie seine Adresse hier ein.",
+      "mac_required": "Der Player hat seine MAC-Adresse nicht gemeldet. Gib sie ein, damit er über das Netzwerk aufgeweckt werden kann.",
+      "none_found": "Es wurden keine Player gefunden. Stelle sicher, dass der Player eingeschaltet ist, oder gib seine Adresse hier ein.",
       "device_unavailable": "Fehler: Gerät nicht verfügbar. Diagnose: {diagnostic}.",
-      "unsupported_model": "Fehler: Gerät wird derzeit nicht unterstützt. Grund: {reason}. Bitte eröffnen Sie ein Issue mit dieser Meldung und dem Modell Ihres Players.",
-      "unknown_error": "Einrichtung fehlgeschlagen. Grund: {reason}. Bitte eröffnen Sie ein Issue mit dieser Meldung und dem Modell Ihres Players.",
+      "unsupported_model": "Fehler: Gerät wird derzeit nicht unterstützt. Grund: {reason}. Bitte eröffne ein Issue mit dieser Meldung und dem Modell deines Players.",
+      "unknown_error": "Einrichtung fehlgeschlagen. Grund: {reason}. Bitte eröffne ein Issue mit dieser Meldung und dem Modell deines Players.",
       "wrong_device": "Diese Adresse gehört zu einem anderen Player."
     },
     "abort": {
       "already_configured": "Dieser Player ist bereits eingerichtet.",
-      "busy": "Der Player ist beschäftigt oder startet noch. Warten Sie eine Minute, während er auf dem Startbildschirm steht, und versuchen Sie es dann erneut.",
-      "cannot_connect": "Der Player konnte nicht erreicht werden. Stellen Sie sicher, dass er eingeschaltet ist.",
+      "busy": "Der Player ist beschäftigt oder startet noch. Warte eine Minute, während er auf dem Startbildschirm steht, und versuche es dann erneut.",
+      "cannot_connect": "Der Player konnte nicht erreicht werden. Stelle sicher, dass er eingeschaltet ist.",
       "not_supported": "Dieses Gerät ist kein unterstützter Sony Blu-ray-Player.",
       "reauth_successful": "Erneut erfolgreich gekoppelt.",
       "reconfigure_successful": "Die Adresse des Players wurde aktualisiert."
@@ -73,8 +73,8 @@
       "init": {
         "title": "Optionen für den Sony Blu-ray-Player",
         "data": {
-          "scan_interval_on": "Abfrageintervall bei eingeschaltetem Player (Sekunden)",
-          "scan_interval_off": "Abfrageintervall bei ausgeschaltetem Player (Sekunden)",
+          "scan_interval_on": "Aktualisierungsintervall bei eingeschaltetem Player (Sekunden)",
+          "scan_interval_off": "Aktualisierungsintervall bei ausgeschaltetem Player (Sekunden)",
           "auto_discovery": "Adresse automatisch aktuell halten",
           "quick_start": "Ich habe Quick Start am Player aktiviert"
         },
@@ -82,7 +82,7 @@
           "scan_interval_on": "Empfohlen: 5 oder mehr. Der Netzwerkstack des Players ist empfindlich und kann nicht mehr reagieren, wenn er zu oft abgefragt wird. Niedrigere Werte sind auf eigenes Risiko erlaubt.",
           "scan_interval_off": "Empfohlen: 15 oder mehr. Bei ausgeschaltetem Player wartet jede Abfrage auf ein Zeitlimit, daher ist ein längeres Intervall in Ordnung. Niedrigere Werte sind auf eigenes Risiko erlaubt.",
           "auto_discovery": "Wenn aktiviert, aktualisiert Home Assistant die gespeicherte IP-Adresse, sobald der Player eine neue meldet.",
-          "quick_start": "Aktivieren Sie dies nur, wenn Quick Start in den Einstellungen des Players eingeschaltet ist. Ein Player im Standby wird dann als aus angezeigt, und ein Player, der überhaupt nicht antwortet (ausgesteckt oder nicht im Netzwerk), als nicht verfügbar. Lassen Sie es aus, wenn Quick Start deaktiviert ist: Home Assistant kann diese beiden Zustände dann nicht unterscheiden, und beide werden als aus angezeigt."
+          "quick_start": "Aktiviere dies nur, wenn Quick Start in den Einstellungen des Players eingeschaltet ist. Ein Player im Standby wird dann als aus angezeigt, und ein Player, der überhaupt nicht antwortet (ausgesteckt oder nicht im Netzwerk), als nicht verfügbar. Lass es aus, wenn Quick Start deaktiviert ist: Home Assistant kann diese beiden Zustände dann nicht unterscheiden, und beide werden als aus angezeigt."
         }
       }
     }
@@ -100,7 +100,7 @@
         "step": {
           "confirm": {
             "title": "Quick Start an {name}",
-            "description": "Mit einer neuen Option kann Home Assistant einen Player, der überhaupt nicht antwortet (ausgesteckt oder nicht im Netzwerk), als **nicht verfügbar** statt als **aus** anzeigen. Das funktioniert nur, wenn Quick Start in den Einstellungen des Players aktiviert ist, weil der Player dadurch im Standby im Netzwerk erreichbar bleibt.\n\nAktivieren Sie dies nur, wenn Sie Quick Start am Player eingeschaltet haben. Wenn Sie unsicher sind oder Quick Start aus ist, lassen Sie es aus, dann ändert sich nichts. Sie können dies später in den Optionen der Integration ändern.",
+            "description": "Mit einer neuen Option kann Home Assistant einen Player, der überhaupt nicht antwortet (ausgesteckt oder nicht im Netzwerk), als **nicht verfügbar** statt als **aus** anzeigen. Das funktioniert nur, wenn Quick Start in den Einstellungen des Players aktiviert ist, weil der Player dadurch im Standby im Netzwerk erreichbar bleibt.\n\nAktiviere dies nur, wenn du Quick Start am Player eingeschaltet hast. Wenn du unsicher bist oder Quick Start aus ist, lass es aus, dann ändert sich nichts. Du kannst dies später in den Optionen der Integration ändern.",
             "data": {
               "quick_start": "Ich habe Quick Start am Player aktiviert"
             }
