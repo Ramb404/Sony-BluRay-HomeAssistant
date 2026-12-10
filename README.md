@@ -43,7 +43,7 @@ Not sure about your model, or it isn't listed? Run the test tool and open an iss
 2. Turn the player **on**, then *Settings > Devices & services > Add integration > Sony UBP / BDP-CE*.
 3. Pick the player (or enter its IP address) and enter the **PIN shown on the TV**.
 
-Setting a static IP address is recommended.
+Setting a static IP address is recommended. Requires Home Assistant **2025.3.0** or newer.
 
 ## Limitations
 

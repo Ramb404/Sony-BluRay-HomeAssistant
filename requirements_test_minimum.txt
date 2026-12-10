@@ -1,0 +1,6 @@
+# Used by CI to test the oldest Home Assistant version the integration supports (see hacs.json).
+# pytest-homeassistant-custom-component 0.13.221 is the release built for Home Assistant 2025.3.0.
+-r requirements_test.txt
+pytest-homeassistant-custom-component==0.13.221
+# Newer josepy releases break the acme package that this Home Assistant version depends on.
+josepy<2

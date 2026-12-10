@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- The minimum Home Assistant version is now **2025.3.0** (it was listed as 2024.11.0, but the integration does not load before 2025.3). The
+  tests now run against both the latest Home Assistant and 2025.3.0 on every push, so the stated minimum is checked.
+
 - *Download diagnostics* now includes the Quick Start setting and the last connection result: when the last successful poll was, and what the
   last failed one looked like (refused or no answer, with the error text; the IP address is replaced with "player").
 

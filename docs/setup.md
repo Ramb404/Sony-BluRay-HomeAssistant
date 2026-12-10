@@ -32,6 +32,10 @@ A player can also appear on its own under *Devices & services > Discovered*; use
 You can change the switch later in the integration's options. Discovery uses SSDP, so Home Assistant needs to be on the
 same network segment and the player needs to be on. If nothing is found you are offered manual entry.
 
+## Requirements
+
+Home Assistant **2025.3.0** or newer. The tests run against that version and the latest one on every change.
+
 ## Icon
 
 The integration ships Home Assistant's Sony brand images in `custom_components/sony_ubp/brand/`. Home Assistant
