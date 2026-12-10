@@ -49,6 +49,7 @@ async def test_system_info_and_model(session, mock_player: MockPlayer) -> None:
     assert info["mac"] == "aa:bb:cc:dd:ee:ff"
     assert info["name"] == "BDPlayer"
     assert await client.get_model() == "UBP-X700"
+    assert (await client.get_descriptor())["name"] == "Family Room UHD Blu Ray"
 
 
 async def test_pairing(session, mock_player: MockPlayer) -> None:

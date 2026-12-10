@@ -129,7 +129,7 @@ async def test_flow_with_discovery_off_asks_for_the_address(
 
     result = await finish_pairing(hass, result["flow_id"])
     assert result["type"] is FlowResultType.CREATE_ENTRY
-    assert result["title"] == "UBP-X700"
+    assert result["title"] == "Family Room UHD Blu Ray"  # the name the owner gave the player
     data = result["data"]
     assert data[CONF_HOST] == "127.0.0.1"
     assert data[CONF_PIN] == "1234"
@@ -245,7 +245,7 @@ async def test_ssdp_new_player_is_offered_and_paired(
     assert result["type"] is FlowResultType.FORM and result["step_id"] == "pair"
     result = await finish_pairing(hass, result["flow_id"])
     assert result["type"] is FlowResultType.CREATE_ENTRY
-    assert result["title"] == "UBP-X700"
+    assert result["title"] == "Family Room UHD Blu Ray"
     assert result["options"] == {CONF_AUTO_DISCOVERY: True}
     await unload_all(hass)
 

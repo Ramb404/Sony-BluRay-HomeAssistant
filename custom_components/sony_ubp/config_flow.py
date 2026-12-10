@@ -79,6 +79,7 @@ class SonyBdpConfigFlow(ConfigFlow, domain=DOMAIN):
         self._host = ""
         self._mac: str | None = None
         self._model: str | None = None
+        self._player_name: str | None = None
         self._generation: str | None = None
         self._found_name: str | None = None
         self._auto_discovery = True
@@ -157,7 +158,9 @@ class SonyBdpConfigFlow(ConfigFlow, domain=DOMAIN):
         self._client = client
         self._host = host
         self._mac = mac
-        self._model = await client.get_model()
+        descriptor = await client.get_descriptor()
+        self._model = descriptor["model"]
+        self._player_name = descriptor["name"]
         self._generation = info.get("generation")
         return None
 
@@ -274,12 +277,10 @@ class SonyBdpConfigFlow(ConfigFlow, domain=DOMAIN):
         self._client = client
         self._host = host
         self._mac = mac
-        self._model = await client.get_model()
-        self._found_name = (
-            discovery_info.upnp.get(ATTR_UPNP_FRIENDLY_NAME)
-            or self._model
-            or DEFAULT_NAME
-        )
+        descriptor = await client.get_descriptor()
+        self._model = descriptor["model"]
+        self._player_name = discovery_info.upnp.get(ATTR_UPNP_FRIENDLY_NAME) or descriptor["name"]
+        self._found_name = self._player_name or self._model or DEFAULT_NAME
         self.context["title_placeholders"] = {"name": self._found_name}
         return await self.async_step_confirm()
 
@@ -336,7 +337,7 @@ class SonyBdpConfigFlow(ConfigFlow, domain=DOMAIN):
     def _create_entry(self, pin: str | None) -> ConfigFlowResult:
         assert self._client is not None
         return self.async_create_entry(
-            title=self._model or DEFAULT_NAME,
+            title=self._player_name or self._model or DEFAULT_NAME,
             data={
                 CONF_HOST: self._host,
                 CONF_CLIENT_ID: self._client.client_id,

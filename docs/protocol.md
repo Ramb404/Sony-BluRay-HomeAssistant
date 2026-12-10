@@ -49,3 +49,27 @@ pairing. The integration stores a generated client ID and the PIN.
 - Poll interval depends on whether the player is on or off, and speeds up to 5 s for about a minute after a power command.
 
 All of this comes from manual testing on one player. Other models may differ.
+
+## Ideas not yet investigated
+
+### Push updates ("Notification")
+
+`getSystemInformation` lists `<function name="Notification"/>` under `supportFunction` on both the UBP-X700 and BDP-S3700. We
+do not know what it does. It may mean the player can push changes (disc inserted, playback started) to a paired app, which
+would let the integration stop polling and react at once. That would also be gentler on the player's fragile network stack.
+
+What is known:
+
+- The player's `actionList` (`register`, `getText`, `sendText`, `getContentInformation`, `getSystemInformation`,
+  `getRemoteCommandList`, `getStatus`, `getHistoryList`) has no subscribe or notify action.
+- The protocol notes this project started from do not mention it either.
+- The player has crashed its network stack under unusual requests before, so any experiment needs care.
+
+Things worth trying, in the test tool, when someone is ready to investigate: extra options on `register`, a waiting or
+long-poll option on `getStatus`, and what the `UNR` entries in `Ircc.xml` (`X_UNR_Version` 1.3) imply.
+
+### Software version
+
+No software version is reported over the network. It is not in `getSystemInformation`, the DIAL, IRCC or DLNA descriptions,
+or the port 54400 headers (checked on a UBP-X700). It is only on the player's own screen
+(*Settings > System > System Information*).

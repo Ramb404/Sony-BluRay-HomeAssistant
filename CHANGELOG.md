@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- New players are now named after the name you gave them on the player itself (for example "Family Room UHD Blu Ray")
+  instead of the model number. Players already set up keep their current name; rename them in Home Assistant if you like.
+
 - The device page now shows the player's generation (as reported by the player, for example 2017) as its hardware version, next to the model name. Players added earlier pick it up the next time Home Assistant starts with the player on.
 
 - Setup now retries a failed probe (3 attempts, 3 s apart) before reporting an error, since players are slow to answer

@@ -200,22 +200,31 @@ class SonyBdpClient:
             raise SonyBdpUnsupportedError("Not a Sony BDP-CE style player")
         return {"name": name, "generation": root.findtext("generation"), "mac": mac}
 
-    async def get_model(self) -> str | None:
-        """Model name from the DLNA descriptor, e.g. 'UBP-X700' (best effort)."""
+    async def get_descriptor(self) -> dict[str, str | None]:
+        """Model name and the name the owner gave the player, from the DLNA descriptor (best effort)."""
+        result: dict[str, str | None] = {"model": None, "name": None}
         try:
             status, body = await self._request("GET", PORT_DMR, "/dmr.xml")
         except SonyBdpConnectionError:
-            return None
+            return result
         if status != 200:
-            return None
+            return result
         try:
             root = ET.fromstring(body)
         except ET.ParseError:
-            return None
+            return result
         for el in root.iter():
-            if _local(el.tag) == "modelName" and el.text:
-                return el.text.strip()
-        return None
+            tag = _local(el.tag)
+            if el.text and el.text.strip():
+                if tag == "modelName" and result["model"] is None:
+                    result["model"] = el.text.strip()
+                elif tag == "friendlyName" and result["name"] is None:
+                    result["name"] = el.text.strip()
+        return result
+
+    async def get_model(self) -> str | None:
+        """Model name from the DLNA descriptor, e.g. 'UBP-X700' (best effort)."""
+        return (await self.get_descriptor())["model"]
 
     async def probe_ports(self, timeout: float = 3.0) -> dict[int, str]:
         """Plain TCP connect to the ports a Sony player is known to use.

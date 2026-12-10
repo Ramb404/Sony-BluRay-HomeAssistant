@@ -18,6 +18,7 @@ SYSTEM_INFO = """<?xml version="1.0" encoding="UTF-8"?>
 
 DMR = """<?xml version="1.0"?>
 <root xmlns="urn:schemas-upnp-org:device-1-0"><device>
+<friendlyName>Family Room UHD Blu Ray</friendlyName>
 <modelName>UBP-X700</modelName></device></root>"""
 
 APPS = """<?xml version="1.0" encoding="UTF-8"?>
