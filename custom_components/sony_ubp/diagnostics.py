@@ -23,6 +23,11 @@ async def async_get_config_entry_diagnostics(
         "entry": async_redact_data(dict(entry.data), TO_REDACT),
         "options": dict(entry.options),
         "update_interval": str(coordinator.update_interval),
+        "quick_start": coordinator.quick_start,
+        "connection": {
+            "last_success": coordinator.last_success,
+            "last_failure": coordinator.last_failure,
+        },
         "apps": sorted(coordinator.apps),
         "data": {
             "ready": data.ready,

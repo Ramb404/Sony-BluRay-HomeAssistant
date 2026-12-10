@@ -16,6 +16,7 @@ from homeassistant.exceptions import (
     ServiceValidationError,
 )
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator
+from homeassistant.util import dt as dt_util
 
 from .client import (
     SonyBdpAuthError,
@@ -111,6 +112,9 @@ class SonyBdpCoordinator(DataUpdateCoordinator[SonyBdpData]):
         )
         self.client = client
         self.quick_start: bool = bool(options.get(CONF_QUICK_START, False))
+        # Kept only for the diagnostics download: what the last failed poll looked like.
+        self.last_failure: dict[str, str] | None = None
+        self.last_success: str | None = None
         self.mac: str | None = entry.data.get(CONF_MAC)
         self.apps: dict[str, str] = {}
         self._boost_until = 0.0
@@ -144,10 +148,16 @@ class SonyBdpCoordinator(DataUpdateCoordinator[SonyBdpData]):
             raise ConfigEntryAuthFailed("Pairing with the player was lost") from err
         except SonyBdpConnectionError as err:
             # Off, asleep or still booting: a normal state, not an error.
+            self.last_failure = {
+                "time": dt_util.utcnow().isoformat(timespec="seconds"),
+                "kind": "refused" if isinstance(err, SonyBdpRefusedError) else "no_answer_or_other",
+                "error": f"{type(err).__name__}: {str(err).replace(self.client.host, 'player')}",
+            }
             if self.quick_start and not await self._standby_answers(err):
                 return SonyBdpData(ready=False, reachable=False)
             return SonyBdpData(ready=False)
 
+        self.last_success = dt_util.utcnow().isoformat(timespec="seconds")
         dial = await self.client.dial_state()
         if not self.apps:
             try:

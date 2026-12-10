@@ -993,3 +993,24 @@ async def test_wol_mac_check_failure_never_blocks_setup(
         await hass.async_block_till_done()
     assert entry.state.name == "LOADED"
     assert entry.data[CONF_MAC] == MAC
+
+
+async def test_diagnostics_show_the_last_connection_failure(
+    hass: HomeAssistant, mock_player: MockPlayer, setup
+) -> None:
+    from custom_components.sony_ubp.client import SonyBdpClient, SonyBdpRefusedError
+
+    diag = await async_get_config_entry_diagnostics(hass, setup)
+    assert diag["connection"]["last_success"] is not None
+    assert diag["connection"]["last_failure"] is None
+
+    with patch.object(
+        SonyBdpClient, "get_status", AsyncMock(side_effect=SonyBdpRefusedError("GET http://127.0.0.1:50002/x refused"))
+    ):
+        await refresh(hass, setup)
+    diag = await async_get_config_entry_diagnostics(hass, setup)
+    failure = diag["connection"]["last_failure"]
+    assert failure["kind"] == "refused"
+    assert "SonyBdpRefusedError" in failure["error"]
+    assert "127.0.0.1" not in failure["error"]
+    assert diag["quick_start"] is False
