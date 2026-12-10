@@ -23,6 +23,7 @@ from custom_components.sony_ubp.const import (
     CONF_MAC,
     CONF_MODEL,
     CONF_PIN,
+    CONF_QUICK_START,
     CONF_SCAN_INTERVAL,
     CONF_SCAN_INTERVAL_OFF,
     CONF_SCAN_INTERVAL_ON,
@@ -317,6 +318,7 @@ async def test_options_flow_toggles_discovery(
         CONF_SCAN_INTERVAL_ON: 20,
         CONF_SCAN_INTERVAL_OFF: 60,
         CONF_AUTO_DISCOVERY: False,
+        CONF_QUICK_START: False,
     }
 
 
@@ -767,3 +769,68 @@ async def test_existing_entry_gets_generation_and_device_version(
     device = dr.async_get(hass).async_get_device(identifiers={(DOMAIN, MAC)})
     assert device.hw_version == "2017"
     assert device.model == "UBP-X700"
+
+
+async def _quick_start_setup(hass: HomeAssistant, enabled: bool):
+    entry = make_entry(options={CONF_QUICK_START: enabled})
+    entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    return entry
+
+
+async def _states_when_silent(hass, entry, err, dial):
+    from custom_components.sony_ubp.client import SonyBdpClient
+
+    mp = entity_id(hass, "media_player", "media_player")
+    power = entity_id(hass, "binary_sensor", "power")
+    with patch.object(SonyBdpClient, "get_status", AsyncMock(side_effect=err)), patch.object(
+        SonyBdpClient, "dial_state", AsyncMock(return_value=dial)
+    ):
+        await refresh(hass, entry)
+    return hass.states.get(mp).state, hass.states.get(power).state
+
+
+async def test_quick_start_standby_refused_reads_off(hass: HomeAssistant, mock_player: MockPlayer) -> None:
+    from custom_components.sony_ubp.client import SonyBdpRefusedError
+
+    entry = await _quick_start_setup(hass, True)
+    assert await _states_when_silent(hass, entry, SonyBdpRefusedError("refused"), None) == ("off", "off")
+
+
+async def test_quick_start_standby_dial_answers_reads_off(hass: HomeAssistant, mock_player: MockPlayer) -> None:
+    from custom_components.sony_ubp.client import SonyBdpConnectionError
+
+    entry = await _quick_start_setup(hass, True)
+    assert await _states_when_silent(
+        hass, entry, SonyBdpConnectionError("timeout"), "stopped"
+    ) == ("off", "off")
+
+
+async def test_quick_start_nothing_answers_reads_unavailable(hass: HomeAssistant, mock_player: MockPlayer) -> None:
+    from custom_components.sony_ubp.client import SonyBdpConnectionError
+
+    entry = await _quick_start_setup(hass, True)
+    assert await _states_when_silent(
+        hass, entry, SonyBdpConnectionError("timeout"), None
+    ) == ("unavailable", "unavailable")
+
+
+async def test_without_quick_start_silence_still_reads_off(hass: HomeAssistant, mock_player: MockPlayer) -> None:
+    from custom_components.sony_ubp.client import SonyBdpConnectionError
+
+    entry = await _quick_start_setup(hass, False)
+    assert await _states_when_silent(
+        hass, entry, SonyBdpConnectionError("timeout"), None
+    ) == ("off", "off")
+
+
+async def test_quick_start_comes_back_when_player_answers(hass: HomeAssistant, mock_player: MockPlayer) -> None:
+    from custom_components.sony_ubp.client import SonyBdpConnectionError
+
+    entry = await _quick_start_setup(hass, True)
+    mp = entity_id(hass, "media_player", "media_player")
+    await _states_when_silent(hass, entry, SonyBdpConnectionError("timeout"), None)
+    assert hass.states.get(mp).state == "unavailable"
+    await refresh(hass, entry)
+    assert hass.states.get(mp).state == "idle"

@@ -13,6 +13,7 @@ CONF_SCAN_INTERVAL = "scan_interval"  # legacy single option, read as the "on" i
 CONF_SCAN_INTERVAL_ON = "scan_interval_on"
 CONF_SCAN_INTERVAL_OFF = "scan_interval_off"
 CONF_AUTO_DISCOVERY = "auto_discovery"
+CONF_QUICK_START = "quick_start"  # the user has Quick Start enabled on the player
 
 # Seconds between polls while the player is on / off. The minimums are only
 # recommendations (a warning is logged below them), never enforced.

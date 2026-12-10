@@ -43,6 +43,7 @@ from .const import (
     CONF_GENERATION,
     CONF_MODEL,
     CONF_PIN,
+    CONF_QUICK_START,
     CONF_SCAN_INTERVAL,
     DEFAULT_NAME,
     CONF_SCAN_INTERVAL_OFF,
@@ -472,6 +473,10 @@ class SonyBdpOptionsFlow(OptionsFlow):
                     vol.Required(
                         CONF_AUTO_DISCOVERY,
                         default=options.get(CONF_AUTO_DISCOVERY, True),
+                    ): bool,
+                    vol.Required(
+                        CONF_QUICK_START,
+                        default=options.get(CONF_QUICK_START, False),
                     ): bool,
                 }
             ),

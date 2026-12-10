@@ -28,3 +28,8 @@ class SonyBdpEntity(CoordinatorEntity[SonyBdpCoordinator]):
                 {(CONNECTION_NETWORK_MAC, coordinator.mac)} if coordinator.mac else set()
             ),
         )
+
+    @property
+    def available(self) -> bool:
+        # Unavailable (not "off") when Quick Start is on and the player answers nothing at all.
+        return super().available and self.coordinator.data.reachable

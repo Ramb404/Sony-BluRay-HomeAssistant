@@ -37,6 +37,12 @@ Quick Start mode (fast boot) may make the player's behavior less predictable: In
 DIAL still reported the player running. The integration treats a
 disc as active if **either** signal says so, so it works either way. If you see odd behavior, try turning Quick Start off. Quick Start is required for power on commands.
 
+**Telling "off" from "unplugged".** With Quick Start **off**, a player in standby and an unplugged player look identical
+(nothing answers), so both show as off. With Quick Start **on**, a player in standby still answers on the network, so
+Home Assistant can tell the difference. In the integration's options, turn on **I have enabled Quick Start on the player**.
+Then standby shows as **off**, and a player that answers nothing at all (unplugged or off the network) shows as
+**unavailable**. Leave the option off if Quick Start is disabled on the player.
+
 ## Common problems
 
 - *Entity shows off but the player is on:* check the IP address (*Reconfigure*) and that nothing else is hammering the player.

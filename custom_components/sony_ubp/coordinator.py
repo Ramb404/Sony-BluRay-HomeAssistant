@@ -22,6 +22,7 @@ from .client import (
     SonyBdpClient,
     SonyBdpConnectionError,
     SonyBdpError,
+    SonyBdpRefusedError,
     UnknownCommandError,
     async_send_magic_packet,
     format_disc,
@@ -31,6 +32,7 @@ from .const import (
     BOOST_INTERVAL,
     BOOST_SECONDS,
     CONF_MAC,
+    CONF_QUICK_START,
     CONF_SCAN_INTERVAL,
     CONF_SCAN_INTERVAL_OFF,
     CONF_SCAN_INTERVAL_ON,
@@ -52,6 +54,9 @@ class SonyBdpData:
     viewing: bool = False
     disc: dict[str, str] | None = None
     dial_running: bool = False
+    # False only with Quick Start enabled: the player does not answer at all, so it is
+    # unplugged or off the network rather than in standby.
+    reachable: bool = True
 
     @property
     def content_active(self) -> bool:
@@ -105,6 +110,7 @@ class SonyBdpCoordinator(DataUpdateCoordinator[SonyBdpData]):
             update_interval=self._interval_on,
         )
         self.client = client
+        self.quick_start: bool = bool(options.get(CONF_QUICK_START, False))
         self.mac: str | None = entry.data.get(CONF_MAC)
         self.apps: dict[str, str] = {}
         self._boost_until = 0.0
@@ -136,8 +142,10 @@ class SonyBdpCoordinator(DataUpdateCoordinator[SonyBdpData]):
             status = await self.client.get_status()
         except SonyBdpAuthError as err:
             raise ConfigEntryAuthFailed("Pairing with the player was lost") from err
-        except SonyBdpConnectionError:
+        except SonyBdpConnectionError as err:
             # Off, asleep or still booting: a normal state, not an error.
+            if self.quick_start and not await self._standby_answers(err):
+                return SonyBdpData(ready=False, reachable=False)
             return SonyBdpData(ready=False)
 
         dial = await self.client.dial_state()
@@ -152,6 +160,17 @@ class SonyBdpCoordinator(DataUpdateCoordinator[SonyBdpData]):
             disc=status["disc"],
             dial_running=dial == "running",
         )
+
+    async def _standby_answers(self, err: SonyBdpConnectionError) -> bool:
+        """With Quick Start on, a player in standby still answers on the network.
+
+        Seen on a UBP-X700: in standby the control ports refuse the connection straight away
+        and the app launcher (DIAL) still replies. An unplugged player answers nothing, so every
+        request times out.
+        """
+        if isinstance(err, SonyBdpRefusedError):
+            return True
+        return await self.client.dial_state() is not None
 
     # ----------------------------------------------------------------- commands
 

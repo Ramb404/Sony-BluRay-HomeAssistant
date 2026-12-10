@@ -26,6 +26,7 @@ async def async_get_config_entry_diagnostics(
         "apps": sorted(coordinator.apps),
         "data": {
             "ready": data.ready,
+            "reachable": data.reachable,
             "viewing": data.viewing,
             "dial_running": data.dial_running,
             "disc": data.disc,

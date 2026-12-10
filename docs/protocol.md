@@ -39,6 +39,11 @@ pairing. The integration stores a generated client ID and the PIN.
 - **Not useful:** AVTransport state and events and RenderingControl did not follow playback. IRCC `X_GetStatus` only echoes
   the last command.
 - **Quick Start:** with it on, `viewing` sometimes went missing and the player was less reliable.
+- **Standby with Quick Start on vs off (UBP-X700):** with Quick Start **on**, a player in standby keeps its network up. The
+  control ports (50001, 50002, 52323) **refuse** the connection straight away, and the DIAL port (50202) still answers
+  (`state` `stopped`, and it includes the player's MAC as `wolMac`). With Quick Start **off**, a player in standby answers
+  nothing and every request times out, which is exactly what an unplugged player looks like. An unplugged player with Quick
+  Start on was not tested, but it should time out on everything, since nothing is powered.
 - **Fragility:** heavy polling, or overlapping wake/power commands, made the player's network stack unresponsive until it
   was rebooted. This is why all requests are serialised, polling is slow by default and power commands are guarded.
 
