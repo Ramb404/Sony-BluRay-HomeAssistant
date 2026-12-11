@@ -8,8 +8,8 @@ import pytest
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 from homeassistant.config_entries import SOURCE_SSDP, SOURCE_USER, ConfigEntryState
-from homeassistant.const import CONF_HOST
-from homeassistant.core import HomeAssistant
+from homeassistant.const import CONF_HOST, EVENT_STATE_CHANGED
+from homeassistant.core import HomeAssistant, callback
 from homeassistant.data_entry_flow import FlowResultType
 from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
 from homeassistant.helpers import entity_registry as er
@@ -389,6 +389,58 @@ async def test_old_single_interval_is_used_as_the_on_interval(
     await coordinator.async_refresh()
     assert coordinator.update_interval.total_seconds() == 30  # default for off
     await unload_all(hass)
+
+
+# --------------------------------------------------------------------- events
+
+
+async def test_events_fire_on_changes(
+    hass: HomeAssistant, mock_player: MockPlayer, setup
+) -> None:
+    ev = entity_id(hass, "event", "events")
+    seen: list[tuple[str, str]] = []
+
+    @callback
+    def record(event) -> None:
+        new = event.data["new_state"]
+        if new is not None and new.attributes.get("event_type"):
+            seen.append((new.attributes["event_type"], new.attributes.get("disc_format", "")))
+
+    hass.bus.async_listen(EVENT_STATE_CHANGED, record)
+
+    # Nothing is reported for the state the player was already in.
+    assert seen == []
+
+    mock_player.disc = UHD
+    await refresh(hass, setup)
+    assert seen == [("disc_inserted", "UHD BD-ROM")]
+
+    mock_player.viewing = True
+    mock_player.dial = "running"
+    await refresh(hass, setup)
+    assert seen[-1][0] == "content_started"
+
+    mock_player.viewing = False
+    mock_player.dial = "stopped"
+    await refresh(hass, setup)
+    assert seen[-1][0] == "content_stopped"
+
+    # Swapping discs reports the old one leaving and the new one arriving, in order.
+    seen.clear()
+    mock_player.disc = DVD
+    await refresh(hass, setup)
+    assert seen == [("disc_removed", "UHD BD-ROM"), ("disc_inserted", "DVD VIDEO")]
+
+    # Powering off reports only the power change, not the disc going away.
+    seen.clear()
+    mock_player.on = False
+    await refresh(hass, setup)
+    assert seen == [("power_off", "")]
+
+    mock_player.on = True
+    await refresh(hass, setup)
+    assert seen == [("power_off", ""), ("power_on", "")]
+    assert hass.states.get(ev) is not None
 
 
 # --------------------------------------------------------------------- state

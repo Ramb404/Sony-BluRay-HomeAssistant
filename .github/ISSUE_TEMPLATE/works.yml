@@ -1,0 +1,37 @@
+name: My player works
+description: Tell me your player works (or mostly works) so its model can be added to the supported list.
+title: "[Works] <your player's model number>"
+labels: ["confirmed working"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks! A short report is enough. It is how models get added to the supported list in the README.
+  - type: input
+    id: model
+    attributes:
+      label: Player model
+      placeholder: e.g. UBP-X800, BDP-S6700
+    validations:
+      required: true
+  - type: input
+    id: versions
+    attributes:
+      label: Home Assistant and integration versions
+      placeholder: e.g. Home Assistant 2026.11.2, integration 0.1.4.1
+  - type: checkboxes
+    id: worked
+    attributes:
+      label: What worked
+      options:
+        - label: Setup and pairing
+        - label: Power on and off
+        - label: Play, pause, stop and the remote buttons
+        - label: Disc format and disc present
+        - label: Launching apps (Netflix, YouTube and others)
+        - label: Eject
+  - type: textarea
+    id: notes
+    attributes:
+      label: Anything that did not work, or anything odd
+      description: Optional.

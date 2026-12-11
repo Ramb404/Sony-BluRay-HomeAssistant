@@ -17,6 +17,7 @@ extra dependencies. Used the protocol notes from [kevinclark/sony-bdp-ip](https:
 | `binary_sensor` | **Power**, **Content active**, **Disc present**, plus diagnostics for the raw CERS `viewing` and DIAL signals. |
 | `sensor` | **Disc format** (e.g. `UHD BD-ROM`, `DVD VIDEO`, `No disc`) and **Activity** (`off` / `home` / `content`). |
 | `button` | Eject, Home, Top menu. |
+| `event` | **Events**: fires for power on or off, disc inserted or removed and content started or stopped, for use as an automation trigger. See [automations](docs/automations.md). |
 
 ## Supported Devices
 
