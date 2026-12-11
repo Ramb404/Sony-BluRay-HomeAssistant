@@ -111,5 +111,15 @@
         }
       }
     }
+  },
+  "device_automation": {
+    "trigger_type": {
+      "power_on": "Player eingeschaltet",
+      "power_off": "Player ausgeschaltet",
+      "disc_inserted": "Disc eingelegt",
+      "disc_removed": "Disc entnommen",
+      "content_started": "Disc oder App gestartet",
+      "content_stopped": "Zum Startbildschirm zurückgekehrt"
+    }
   }
 }

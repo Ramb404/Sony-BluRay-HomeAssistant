@@ -14,8 +14,8 @@
 - Test tool (version 10): new `notify` command in the interactive shell. It is a guided test of the player's "Notification" feature (UPnP
   event subscriptions, `getStatus` variants that might wait for changes, endpoint names), plus read-only checks of playback position,
   volume and the history list, and an optional test of typing text into the player. It saves a report to Downloads.
-- New **Events** entity. It fires `power_on`, `power_off`, `disc_inserted`, `disc_removed` (both with the disc format), `content_started` and
-  `content_stopped`, so automations can trigger on them directly. See [automations](docs/automations.md).
+- New device triggers for automations, with no extra entities: power on or off, disc inserted or removed (with the disc format), and
+  content started or stopped. They also fire a `sony_ubp_event` event on the Home Assistant bus. See [automations](docs/automations.md).
 - Test tool (version 12): new `extras` command, a read-only scan of information pages and a retry of the text entry test on several keyboards.
 - Test tool (version 11): new `playback` command. It saves the full `getStatus` during playback (to look for a position or duration),
   tries more history-list classes, tests typing text into a text box that belongs to the player, and scans for read-only information pages.

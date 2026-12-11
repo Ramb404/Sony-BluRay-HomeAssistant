@@ -111,5 +111,15 @@
         }
       }
     }
+  },
+  "device_automation": {
+    "trigger_type": {
+      "power_on": "Player turned on",
+      "power_off": "Player turned off",
+      "disc_inserted": "Disc inserted",
+      "disc_removed": "Disc removed",
+      "content_started": "Disc or app started",
+      "content_stopped": "Returned to the Home screen"
+    }
   }
 }

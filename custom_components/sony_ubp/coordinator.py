@@ -9,12 +9,14 @@ from dataclasses import dataclass
 from datetime import timedelta
 
 from homeassistant.config_entries import ConfigEntry
+from homeassistant.const import CONF_DEVICE_ID, CONF_TYPE
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import (
     ConfigEntryAuthFailed,
     HomeAssistantError,
     ServiceValidationError,
 )
+from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator
 from homeassistant.util import dt as dt_util
 
@@ -40,10 +42,12 @@ from .const import (
     DEFAULT_SCAN_INTERVAL_OFF,
     DEFAULT_SCAN_INTERVAL_ON,
     DOMAIN,
+    EVENT_PLAYER,
     RECOMMENDED_MIN_INTERVAL_OFF,
     RECOMMENDED_MIN_INTERVAL_ON,
     WAKE_COOLDOWN,
 )
+from .player_events import transitions
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -139,7 +143,24 @@ class SonyBdpCoordinator(DataUpdateCoordinator[SonyBdpData]):
     async def _async_update_data(self) -> SonyBdpData:
         data = await self._poll()
         self._tune(data.ready)
+        if self.data is not None:
+            self._fire_events(self.data, data)
         return data
+
+    def _fire_events(self, old: SonyBdpData, new: SonyBdpData) -> None:
+        """Fire bus events for what changed since the last poll (used by device triggers)."""
+        changes = transitions(old, new)
+        if not changes:
+            return
+        device = dr.async_get(self.hass).async_get_device(
+            identifiers={(DOMAIN, self.config_entry.unique_id)}
+        )
+        if device is None:
+            return
+        for event_type, extra in changes:
+            self.hass.bus.async_fire(
+                EVENT_PLAYER, {CONF_DEVICE_ID: device.id, CONF_TYPE: event_type, **extra}
+            )
 
     async def _poll(self) -> SonyBdpData:
         try:

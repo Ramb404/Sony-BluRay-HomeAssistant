@@ -8,7 +8,7 @@ Documentation for the Sony UBP / BDP-CE Blu-ray Player integration (see the
 | Page | What is in it |
 | --- | --- |
 | [Setup](setup.md) | Installing, pairing, power on/off, auto discovery |
-| [Automations](automations.md) | The Events entity and example automations |
+| [Automations](automations.md) | Device triggers (disc inserted, content started, ...) and examples |
 | [Remote commands](remote-commands.md) | Every button you can send with `remote.send_command` |
 | [Polling](polling.md) | The on and off polling intervals and their recommended minimums |
 | [Troubleshooting](troubleshooting.md) | Known limits, the Quick Start setting, common problems, diagnostics |

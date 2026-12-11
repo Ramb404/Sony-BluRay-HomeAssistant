@@ -5,14 +5,20 @@ from __future__ import annotations
 from unittest.mock import AsyncMock, patch
 
 import pytest
-from pytest_homeassistant_custom_component.common import MockConfigEntry
+from pytest_homeassistant_custom_component.common import MockConfigEntry, async_mock_service
 
 from homeassistant.config_entries import SOURCE_SSDP, SOURCE_USER, ConfigEntryState
-from homeassistant.const import CONF_HOST, EVENT_STATE_CHANGED
+from homeassistant.components.device_automation import (
+    DeviceAutomationType,
+    async_get_device_automations,
+)
+from homeassistant.const import CONF_HOST, CONF_TYPE
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.data_entry_flow import FlowResultType
 from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
+from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
+from homeassistant.setup import async_setup_component
 from homeassistant.helpers.service_info.ssdp import SsdpServiceInfo
 
 from custom_components.sony_ubp.config_flow import MANUAL_CHOICE
@@ -28,6 +34,7 @@ from custom_components.sony_ubp.const import (
     CONF_SCAN_INTERVAL_OFF,
     CONF_SCAN_INTERVAL_ON,
     DOMAIN,
+    EVENT_PLAYER,
     IRCC_CODES,
     IRCC_SSDP_ST,
 )
@@ -394,21 +401,19 @@ async def test_old_single_interval_is_used_as_the_on_interval(
 # --------------------------------------------------------------------- events
 
 
-async def test_events_fire_on_changes(
+async def test_player_events_fire_on_changes(
     hass: HomeAssistant, mock_player: MockPlayer, setup
 ) -> None:
-    ev = entity_id(hass, "event", "events")
     seen: list[tuple[str, str]] = []
 
     @callback
     def record(event) -> None:
-        new = event.data["new_state"]
-        if new is not None and new.attributes.get("event_type"):
-            seen.append((new.attributes["event_type"], new.attributes.get("disc_format", "")))
+        seen.append((event.data["type"], event.data.get("disc_format", "")))
 
-    hass.bus.async_listen(EVENT_STATE_CHANGED, record)
+    hass.bus.async_listen(EVENT_PLAYER, record)
 
     # Nothing is reported for the state the player was already in.
+    await refresh(hass, setup)
     assert seen == []
 
     mock_player.disc = UHD
@@ -440,7 +445,46 @@ async def test_events_fire_on_changes(
     mock_player.on = True
     await refresh(hass, setup)
     assert seen == [("power_off", ""), ("power_on", "")]
-    assert hass.states.get(ev) is not None
+
+
+async def test_device_triggers_are_listed_and_work(
+    hass: HomeAssistant, mock_player: MockPlayer, setup
+) -> None:
+    device = dr.async_get(hass).async_get_device(identifiers={(DOMAIN, MAC)})
+    assert device is not None
+
+    triggers = await async_get_device_automations(
+        hass, DeviceAutomationType.TRIGGER, [device.id]
+    )
+    assert {t[CONF_TYPE] for t in triggers[device.id]} >= {
+        "power_on",
+        "power_off",
+        "disc_inserted",
+        "disc_removed",
+        "content_started",
+        "content_stopped",
+    }
+
+    calls = async_mock_service(hass, "test", "automation")
+    assert await async_setup_component(
+        hass,
+        "automation",
+        {
+            "automation": {
+                "trigger": {
+                    "platform": "device",
+                    "domain": DOMAIN,
+                    "device_id": device.id,
+                    "type": "disc_inserted",
+                },
+                "action": {"service": "test.automation"},
+            }
+        },
+    )
+    mock_player.disc = UHD
+    await refresh(hass, setup)
+    await hass.async_block_till_done()
+    assert len(calls) == 1
 
 
 # --------------------------------------------------------------------- state

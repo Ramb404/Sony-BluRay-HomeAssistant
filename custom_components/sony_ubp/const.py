@@ -87,3 +87,20 @@ IRCC_CODES: dict[str, str] = {
     "Netflix": "AAAAAwAAHFoAAABLAw==",
     "Mode3D": "AAAAAwAAHFoAAABNAw==",
 }
+
+# Player events (for device triggers): fired on the Home Assistant bus as EVENT_PLAYER.
+EVENT_PLAYER = f"{DOMAIN}_event"
+EVENT_POWER_ON = "power_on"
+EVENT_POWER_OFF = "power_off"
+EVENT_DISC_INSERTED = "disc_inserted"
+EVENT_DISC_REMOVED = "disc_removed"
+EVENT_CONTENT_STARTED = "content_started"
+EVENT_CONTENT_STOPPED = "content_stopped"
+EVENT_TYPES = [
+    EVENT_POWER_ON,
+    EVENT_POWER_OFF,
+    EVENT_DISC_INSERTED,
+    EVENT_DISC_REMOVED,
+    EVENT_CONTENT_STARTED,
+    EVENT_CONTENT_STOPPED,
+]

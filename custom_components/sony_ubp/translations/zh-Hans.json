@@ -111,5 +111,15 @@
         }
       }
     }
+  },
+  "device_automation": {
+    "trigger_type": {
+      "power_on": "播放机已开机",
+      "power_off": "播放机已关机",
+      "disc_inserted": "已放入光盘",
+      "disc_removed": "已取出光盘",
+      "content_started": "光盘或应用已启动",
+      "content_stopped": "已返回主屏幕"
+    }
   }
 }

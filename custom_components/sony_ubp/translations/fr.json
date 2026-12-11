@@ -111,5 +111,15 @@
         }
       }
     }
+  },
+  "device_automation": {
+    "trigger_type": {
+      "power_on": "Lecteur allumé",
+      "power_off": "Lecteur éteint",
+      "disc_inserted": "Disque inséré",
+      "disc_removed": "Disque retiré",
+      "content_started": "Disque ou application lancé",
+      "content_stopped": "Retour à l'écran d'accueil"
+    }
   }
 }
