@@ -118,8 +118,36 @@
       "power_off": "Lecteur éteint",
       "disc_inserted": "Disque inséré",
       "disc_removed": "Disque retiré",
-      "content_started": "Disque ou application lancé",
+      "content_started": "Disque ou application démarré",
       "content_stopped": "Retour à l'écran d'accueil"
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "power": {
+        "name": "Alimentation"
+      },
+      "disc_present": {
+        "name": "Disque présent"
+      }
+    },
+    "sensor": {
+      "disc_format": {
+        "name": "Format de disque"
+      },
+      "activity": {
+        "name": "Activité"
+      }
+    },
+    "button": {
+      "eject": {
+        "name": "Éjecter"
+      }
+    },
+    "remote": {
+      "remote": {
+        "name": "Télécommande"
+      }
     }
   }
 }

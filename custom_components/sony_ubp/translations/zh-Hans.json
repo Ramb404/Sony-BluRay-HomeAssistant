@@ -114,12 +114,40 @@
   },
   "device_automation": {
     "trigger_type": {
-      "power_on": "播放机已开机",
-      "power_off": "播放机已关机",
+      "power_on": "播放器已开启",
+      "power_off": "播放器已关闭",
       "disc_inserted": "已放入光盘",
       "disc_removed": "已取出光盘",
       "content_started": "光盘或应用已启动",
       "content_stopped": "已返回主屏幕"
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "power": {
+        "name": "电源"
+      },
+      "disc_present": {
+        "name": "已放入光盘"
+      }
+    },
+    "sensor": {
+      "disc_format": {
+        "name": "光盘格式"
+      },
+      "activity": {
+        "name": "活动状态"
+      }
+    },
+    "button": {
+      "eject": {
+        "name": "弹出"
+      }
+    },
+    "remote": {
+      "remote": {
+        "name": "遥控器"
+      }
     }
   }
 }

@@ -23,13 +23,13 @@ class SonyBdpSensorDescription(SensorEntityDescription):
 SENSORS: tuple[SonyBdpSensorDescription, ...] = (
     SonyBdpSensorDescription(
         key="disc_format",
-        name="Disc format",
+        translation_key="disc_format",
         icon="mdi:disc",
         value_fn=lambda d: d.disc_format or "No disc",
     ),
     SonyBdpSensorDescription(
         key="state",
-        name="Activity",
+        translation_key="activity",
         icon="mdi:state-machine",
         value_fn=lambda d: (
             "off"

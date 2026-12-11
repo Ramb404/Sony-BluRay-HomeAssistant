@@ -119,7 +119,35 @@
       "disc_inserted": "Disc eingelegt",
       "disc_removed": "Disc entnommen",
       "content_started": "Disc oder App gestartet",
-      "content_stopped": "Zum Startbildschirm zurückgekehrt"
+      "content_stopped": "Zum Home-Bildschirm zurückgekehrt"
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "power": {
+        "name": "Stromversorgung"
+      },
+      "disc_present": {
+        "name": "Disc eingelegt"
+      }
+    },
+    "sensor": {
+      "disc_format": {
+        "name": "Disc-Format"
+      },
+      "activity": {
+        "name": "Aktivität"
+      }
+    },
+    "button": {
+      "eject": {
+        "name": "Auswerfen"
+      }
+    },
+    "remote": {
+      "remote": {
+        "name": "Fernbedienung"
+      }
     }
   }
 }

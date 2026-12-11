@@ -30,7 +30,7 @@ class SonyBdpBinarySensorDescription(BinarySensorEntityDescription):
 BINARY_SENSORS: tuple[SonyBdpBinarySensorDescription, ...] = (
     SonyBdpBinarySensorDescription(
         key="power",
-        name="Power",
+        translation_key="power",
         device_class=BinarySensorDeviceClass.POWER,
         value_fn=lambda d: d.ready,
         needs_ready=False,
@@ -44,7 +44,7 @@ BINARY_SENSORS: tuple[SonyBdpBinarySensorDescription, ...] = (
     ),
     SonyBdpBinarySensorDescription(
         key="disc_present",
-        name="Disc present",
+        translation_key="disc_present",
         icon="mdi:disc",
         value_fn=lambda d: d.disc is not None,
     ),

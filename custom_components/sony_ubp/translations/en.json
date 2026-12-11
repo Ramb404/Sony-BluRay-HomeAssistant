@@ -121,5 +121,33 @@
       "content_started": "Disc or app started",
       "content_stopped": "Returned to the Home screen"
     }
+  },
+  "entity": {
+    "binary_sensor": {
+      "power": {
+        "name": "Power"
+      },
+      "disc_present": {
+        "name": "Disc present"
+      }
+    },
+    "sensor": {
+      "disc_format": {
+        "name": "Disc format"
+      },
+      "activity": {
+        "name": "Activity"
+      }
+    },
+    "button": {
+      "eject": {
+        "name": "Eject"
+      }
+    },
+    "remote": {
+      "remote": {
+        "name": "Remote"
+      }
+    }
   }
 }

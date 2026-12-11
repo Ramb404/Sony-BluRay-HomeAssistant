@@ -398,6 +398,35 @@ async def test_old_single_interval_is_used_as_the_on_interval(
     await unload_all(hass)
 
 
+# ---------------------------------------------------------------- entity names
+
+
+async def test_entity_names_in_english(hass: HomeAssistant, mock_player: MockPlayer, setup) -> None:
+    for platform, key, name in (
+        ("binary_sensor", "power", "Power"),
+        ("binary_sensor", "disc_present", "Disc present"),
+        ("sensor", "disc_format", "Disc format"),
+        ("sensor", "state", "Activity"),
+        ("button", "eject", "Eject"),
+        ("remote", "remote", "Remote"),
+    ):
+        state = hass.states.get(entity_id(hass, platform, key))
+        assert state.attributes["friendly_name"] == f"UBP-X700 {name}"
+
+
+async def test_entity_names_follow_the_language(
+    hass: HomeAssistant, mock_player: MockPlayer
+) -> None:
+    hass.config.language = "de"
+    entry = make_entry()
+    entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    state = hass.states.get(entity_id(hass, "sensor", "disc_format"))
+    assert state.attributes["friendly_name"] == "UBP-X700 Disc-Format"
+    await hass.config_entries.async_unload(entry.entry_id)
+
+
 # --------------------------------------------------------------------- events
 
 

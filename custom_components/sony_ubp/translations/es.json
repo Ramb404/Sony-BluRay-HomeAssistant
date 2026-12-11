@@ -118,8 +118,36 @@
       "power_off": "Reproductor apagado",
       "disc_inserted": "Disco insertado",
       "disc_removed": "Disco extraído",
-      "content_started": "Disco o aplicación iniciado",
+      "content_started": "Disco o aplicación iniciada",
       "content_stopped": "Vuelta a la pantalla de inicio"
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "power": {
+        "name": "Encendido"
+      },
+      "disc_present": {
+        "name": "Disco insertado"
+      }
+    },
+    "sensor": {
+      "disc_format": {
+        "name": "Formato de disco"
+      },
+      "activity": {
+        "name": "Actividad"
+      }
+    },
+    "button": {
+      "eject": {
+        "name": "Expulsar"
+      }
+    },
+    "remote": {
+      "remote": {
+        "name": "Mando a distancia"
+      }
     }
   }
 }

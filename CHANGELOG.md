@@ -9,7 +9,7 @@
   last failed one looked like (refused or no answer, with the error text; the IP address is replaced with "player").
 
 - German, French, Spanish and Simplified Chinese translations of the setup screens, options, error messages, the Quick Start prompt and the eject service.
-  Entity names (such as "Power" and "Disc format") are still in English. These are first drafts, so corrections from native speakers are welcome.
+  Six entity names (Power, Disc present, Disc format, Activity, Eject, Remote) and the automation trigger titles are translated too. Content active, Home, Top menu and the two diagnostic sensors stay in English, and sensor states such as "No disc" are never translated. New installs in these languages get entity IDs in that language. These are first drafts, so corrections from native speakers are welcome.
 
 - Test tool (version 10): new `notify` command in the interactive shell. It is a guided test of the player's "Notification" feature (UPnP
   event subscriptions, `getStatus` variants that might wait for changes, endpoint names), plus read-only checks of playback position,
