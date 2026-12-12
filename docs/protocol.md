@@ -93,6 +93,17 @@ Results of the `playback` test on a UBP-X700 with a DVD (home, playing, paused, 
 - The text entry and information page parts did not run. Opening *Network Settings > Wireless* made the player drop off the network,
   so every request timed out. Both are still untested.
 
+Results of the `deeplink` test on a UBP-X700 (DIAL app launch with a payload in the POST body):
+
+- **YouTube** (`com.sony.iptv.type.ytleanback`) accepts a payload. `v=<video id>` opened that specific video, both as `text/plain` and as
+  `application/x-www-form-urlencoded` (`v=<id>&t=0`). Sending a full `https://www.youtube.com/watch?v=...` URL, or nothing, only opened the
+  app's home screen, so a URL has to be turned into the bare video id first. The launch answers HTTP 201 with a `Location` header either way,
+  so the response does not say whether the payload was used.
+- **Netflix** (`com.sony.iptv.type.NRDP`) showed its sign-in / get-started screen for both payloads tried, because the player was not signed in.
+  That says nothing about whether a payload is accepted. A signed-in player is needed to test it.
+- The player lists ten apps, including Amazon Prime Video (`com.sony.iptv.6010`), Spotify, Music Player and Digital Concert Hall. Three
+  entries are named "This Service will be terminated on 12/31/2026". All report `allowStop="true"`.
+
 - Conclusion: polling stays the way to read the player. Position and duration, the history list and text entry are still open.
 
 Things worth trying, in the test tool, when someone is ready to investigate: extra options on `register`, a waiting or
