@@ -14,6 +14,30 @@ data:
   delay_secs: 0.4
 ```
 
+## Repeat and delay
+
+Two optional settings control how the presses are sent:
+
+| Setting | What it does | Default |
+| --- | --- | --- |
+| `num_repeats` | Sends each command this many times, one command at a time. `[Down, Confirm]` with `num_repeats: 2` sends Down, Down, Confirm, Confirm. | 1 |
+| `delay_secs` | The pause between presses, in seconds. There is no pause after the last press. | 0.4 |
+
+```yaml
+action: remote.send_command
+target:
+  entity_id: remote.ubp_x700_remote
+data:
+  command: [Down]
+  num_repeats: 5
+  delay_secs: 0.5
+```
+
+That moves down five items, half a second apart. Both settings were tested on a real UBP-X700. A very small delay (or `0`) can drop presses
+when a menu is slow to respond, so raise it if presses go missing.
+
+## Commands
+
 | Group | Commands |
 | --- | --- |
 | Navigation | `Up`, `Down`, `Left`, `Right`, `Confirm`, `Return`, `Home`, `Options`, `TopMenu`, `PopUpMenu`, `Display` |
