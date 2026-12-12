@@ -52,6 +52,10 @@ of read-only information pages. It saves `sony-bluray-playback-<date>.txt` to Do
 typing the word `sonytest` into any on-screen keyboards you open one after another (do not use Network Settings > Wireless, it takes the
 player off the network). It saves `sony-bluray-extras-<date>.txt` to Downloads.
 
+`deeplink` (no pairing needed) tests whether the app launcher accepts extra data that opens one specific YouTube video or Netflix title instead
+of only the app's home screen. It starts each app a few times with different payloads and asks what appeared on the TV. Leave the player on
+its Home screen first. It saves `sony-bluray-deeplink-<date>.txt` to Downloads.
+
 Build from this folder (Go 1.24 or newer). The first command builds the guided test that testers run. The second builds a
 "manual" exe that opens the interactive prompt when double-clicked:
 

@@ -1,0 +1,179 @@
+package main
+
+// deeplink: a guided test of whether the player's DIAL app launcher accepts a payload that opens a specific
+// video (a YouTube video id, a Netflix title) instead of only the app's home screen. DIAL is the protocol the
+// integration already uses to start apps, and by the standard the POST body is passed to the app. Whether this
+// player forwards it is what this test finds out. It needs no pairing. Saves a file to Downloads.
+// Run from the shell:  deeplink
+
+import (
+	"fmt"
+	"io"
+	"net/http"
+	"os"
+	"path/filepath"
+	"regexp"
+	"strings"
+	"time"
+)
+
+type deepTry struct {
+	label, ctype, body string
+}
+
+func cmdDeeplink(_ []string) {
+	if !needHost() {
+		return
+	}
+	path := filepath.Join(downloadsDir(), "sony-bluray-deeplink-"+time.Now().Format("20060102-150405")+".txt")
+	orig := os.Stdout
+	rp, wp, err := os.Pipe()
+	if err != nil {
+		fmt.Println("cannot capture output:", err)
+		return
+	}
+	var cap capture
+	os.Stdout = wp
+	done := make(chan struct{})
+	go func() { _, _ = io.Copy(io.MultiWriter(orig, &cap), rp); close(done) }()
+	save := func() {
+		time.Sleep(50 * time.Millisecond)
+		cap.mu.Lock()
+		txt := cap.buf.String()
+		cap.mu.Unlock()
+		_ = os.WriteFile(path, []byte(strings.ReplaceAll(mask(strings.ReplaceAll(txt, "\r\n", "\n")), "\n", "\r\n")), 0o644)
+	}
+	defer func() {
+		save()
+		_ = wp.Close()
+		<-done
+		os.Stdout = orig
+		fmt.Println("\nSaved to:", path)
+		fmt.Println("Please send that file back.")
+	}()
+
+	fmt.Println("##### Deep-link test   tool version", toolVersion, "  ", time.Now().Format(time.RFC3339))
+	fmt.Println("host:", cfg.Host)
+	fmt.Println("This starts apps on the player WITH extra data, to see whether a specific video opens.")
+	fmt.Println("Before you start: turn the player on, leave it on the HOME screen, no disc playing, and have the TV on.")
+	fmt.Println("Each try restarts the app. Nothing is bought, changed or saved.")
+	if !askYN("Ready?", true) {
+		return
+	}
+
+	client := &http.Client{Timeout: 10 * time.Second}
+	base := fmt.Sprintf("http://%s:%d", cfg.Host, portDIAL)
+	getApp := func(id string) string {
+		r, err := client.Get(base + "/apps/" + id)
+		if err != nil {
+			return "error: " + err.Error()
+		}
+		b, _ := io.ReadAll(io.LimitReader(r.Body, 1<<16))
+		r.Body.Close()
+		return fmt.Sprintf("HTTP %d  %s", r.StatusCode, strings.Join(strings.Fields(string(b)), " "))
+	}
+
+	// ---------------------------------------------------------------- Part 1: what the player lists
+	fmt.Println("\n=== PART 1: apps the player lists, and what each says about itself")
+	r, err := client.Get(base + "/appslist")
+	if err != nil {
+		fmt.Println("  The player did not answer the app list:", err)
+		return
+	}
+	lb, _ := io.ReadAll(io.LimitReader(r.Body, 1<<18))
+	r.Body.Close()
+	type app struct{ id, name string }
+	var apps []app
+	for _, blk := range regexp.MustCompile(`(?s)<app\b.*?</app>`).FindAllString(string(lb), -1) {
+		a := app{tagVal(blk, "id"), tagVal(blk, "name")}
+		apps = append(apps, a)
+		fmt.Printf("  %-44s %s\n", a.id, a.name)
+		fmt.Printf("      %s\n", clip(getApp(a.id), 700))
+	}
+	save()
+
+	find := func(words ...string) *app {
+		for i := range apps {
+			l := strings.ToLower(apps[i].id + " " + apps[i].name)
+			for _, w := range words {
+				if strings.Contains(l, w) {
+					return &apps[i]
+				}
+			}
+		}
+		return nil
+	}
+
+	runTries := func(a *app, tries []deepTry) {
+		for i, t := range tries {
+			fmt.Printf("\n--- %s  try %d of %d: %s\n", a.name, i+1, len(tries), t.label)
+			fmt.Println("    On the remote, press HOME so the app closes, wait for the Home screen, then press Enter.")
+			pause("Ready?")
+			req, _ := http.NewRequest("POST", base+"/apps/"+a.id, strings.NewReader(t.body))
+			if t.ctype != "" {
+				req.Header.Set("Content-Type", t.ctype)
+			}
+			fmt.Printf("    POST /apps/%s  Content-Type=%q  body=%q\n", a.id, t.ctype, t.body)
+			resp, err := client.Do(req)
+			if err != nil {
+				fmt.Println("    error:", err)
+				continue
+			}
+			b, _ := io.ReadAll(io.LimitReader(resp.Body, 1<<14))
+			resp.Body.Close()
+			fmt.Printf("    HTTP %d  Location=%q  body=%q\n", resp.StatusCode, resp.Header.Get("Location"), clip(strings.Join(strings.Fields(string(b)), " "), 300))
+			time.Sleep(8 * time.Second)
+			fmt.Printf("    app state after 8 s: %s\n", clip(getApp(a.id), 400))
+			fmt.Println("    Look at the TV. What appeared: the app's home screen, a loading screen, or the specific video/title?")
+			fmt.Printf("    You said: %s\n", ask("    > ", "(no answer)"))
+			save()
+		}
+	}
+
+	// ---------------------------------------------------------------- Part 2: YouTube
+	if yt := find("youtube", "ytleanback"); yt != nil {
+		fmt.Println("\n=== PART 2: YouTube. The video used is the 19-second 'Me at the zoo' (id jNQXAC9IVRw).")
+		runTries(yt, []deepTry{
+			{"nothing in the body (what the integration sends today)", "text/plain", ""},
+			{"v=<video id>", "text/plain", "v=jNQXAC9IVRw"},
+			{"v=<video id>&t=0, form encoded", "application/x-www-form-urlencoded", "v=jNQXAC9IVRw&t=0"},
+			{"a full watch URL", "text/plain", "https://www.youtube.com/watch?v=jNQXAC9IVRw"},
+		})
+	} else {
+		fmt.Println("\n=== PART 2: YouTube is not in the list, skipped.")
+	}
+
+	// ---------------------------------------------------------------- Part 3: Netflix
+	if nf := find("netflix", "nrdp"); nf != nil {
+		fmt.Println("\n=== PART 3: Netflix. The title id used is only an example and may not exist in your region.")
+		fmt.Println("    A 'title not found' message on the TV still counts as the deep link WORKING, so say so in your answer.")
+		runTries(nf, []deepTry{
+			{"title id in a Netflix-style catalog link", "application/x-www-form-urlencoded", "source_type=4&m=http://api-global.netflix.com/catalog/titles/movies/70143836"},
+			{"just a watch URL", "text/plain", "https://www.netflix.com/watch/70143836"},
+		})
+	} else {
+		fmt.Println("\n=== PART 3: Netflix is not in the list, skipped.")
+	}
+
+	// ---------------------------------------------------------------- Part 4: your own tries
+	fmt.Println("\n=== PART 4: your own tries. Optional. Any other app or payload you want to test.")
+	for {
+		fmt.Println("  Apps:")
+		for i, a := range apps {
+			fmt.Printf("    %d  %s\n", i+1, a.name)
+		}
+		pick := ask("  Number of the app to try (Enter alone to finish): ", "")
+		if pick == "" {
+			break
+		}
+		n := 0
+		fmt.Sscanf(pick, "%d", &n)
+		if n < 1 || n > len(apps) {
+			fmt.Println("  not a number from the list")
+			continue
+		}
+		payload := ask("  Payload to send in the body: ", "")
+		runTries(&apps[n-1], []deepTry{{"your payload", "text/plain", payload}})
+	}
+	fmt.Println("\n##### end of deep-link test")
+}
