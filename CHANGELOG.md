@@ -5,26 +5,32 @@
 - The minimum Home Assistant version is now **2025.3.0** (it was listed as 2024.11.0, but the integration does not load before 2025.3). The
   tests now run against both the latest Home Assistant and 2025.3.0 on every push, so the stated minimum is checked.
 
-- *Download diagnostics* now includes the Quick Start setting and the last connection result: when the last successful poll was, and what the
-  last failed one looked like (refused or no answer, with the error text; the IP address is replaced with "player").
+- New device triggers for automations, with no extra entities: power on or off, disc inserted or removed (with the disc format), and
+  content started or stopped. They also fire a `sony_ubp_event` event on the Home Assistant bus. See [automations](docs/automations.md).
 
 - German, French, Spanish and Simplified Chinese translations of the setup screens, options, error messages, the Quick Start prompt and the eject service.
   Six entity names (Power, Disc present, Disc format, Activity, Eject, Remote) and the automation trigger titles are translated too. Content active, Home, Top menu and the two diagnostic sensors stay in English, and sensor states such as "No disc" are never translated. New installs in these languages get entity IDs in that language. These are first drafts, so corrections from native speakers are welcome.
 
-- Test tool (version 10): new `notify` command in the interactive shell. It is a guided test of the player's "Notification" feature (UPnP
-  event subscriptions, `getStatus` variants that might wait for changes, endpoint names), plus read-only checks of playback position,
-  volume and the history list, and an optional test of typing text into the player. It saves a report to Downloads.
-- New device triggers for automations, with no extra entities: power on or off, disc inserted or removed (with the disc format), and
-  content started or stopped. They also fire a `sony_ubp_event` event on the Home Assistant bus. See [automations](docs/automations.md).
-- Test tool (version 12): new `extras` command, a read-only scan of information pages and a retry of the text entry test on several keyboards.
-- Test tool (version 11): new `playback` command. It saves the full `getStatus` during playback (to look for a position or duration),
-  tries more history-list classes, tests typing text into a text box that belongs to the player, and scans for read-only information pages.
+- *Download diagnostics* now includes the Quick Start setting and the last connection result: when the last successful poll was, and what the
+  last failed one looked like (refused or no answer, with the error text; the IP address is replaced with "player").
+
 - The Wake-on-LAN address now follows the player. When Home Assistant starts (or the integration reloads) with the player on, and the
   player reports a different Wake-on-LAN address than the one stored (for example after moving from Ethernet to Wi-Fi, or a mistyped
   address at setup), the reported one is used. Only the Wake-on-LAN address changes, never the player's identity, and an address that
   belongs to another configured player is never taken over.
 
+- Test tool (version 10): new `notify` command in the interactive shell. It is a guided test of the player's "Notification" feature (UPnP
+  event subscriptions, `getStatus` variants that might wait for changes, endpoint names), plus read-only checks of playback position,
+  volume and the history list, and an optional test of typing text into the player. It saves a report to Downloads.
+- Test tool (version 11): new `playback` command. It saves the full `getStatus` during playback (to look for a position or duration),
+  tries more history-list classes, tests typing text into a text box that belongs to the player, and scans for read-only information pages.
+- Test tool (version 12): new `extras` command, a read-only scan of information pages and a retry of the text entry test on several keyboards.
+
+## v0.1.4.1
+
 - Fixed the Quick Start prompt in *Settings > Repairs* failing to open with "500 Internal Server Error". Existing players can now answer it.
+
+## v0.1.4
 
 - New option **I have enabled Quick Start on the player**. With it on, a player in standby still shows as off, but a player that
   answers nothing at all (unplugged or off the network) now shows as unavailable instead of off. This works because a
