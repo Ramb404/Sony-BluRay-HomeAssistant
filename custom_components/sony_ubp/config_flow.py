@@ -74,6 +74,7 @@ class SonyBdpConfigFlow(ConfigFlow, domain=DOMAIN):
     """Set up a player. The player must be ON during setup."""
 
     VERSION = 1
+    MINOR_VERSION = 2
 
     def __init__(self) -> None:
         self._client: SonyBdpClient | None = None

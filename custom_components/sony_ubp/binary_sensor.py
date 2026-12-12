@@ -52,12 +52,14 @@ BINARY_SENSORS: tuple[SonyBdpBinarySensorDescription, ...] = (
         key="cers_viewing",
         name="CERS viewing",
         entity_category=EntityCategory.DIAGNOSTIC,
+        entity_registry_enabled_default=False,
         value_fn=lambda d: d.viewing,
     ),
     SonyBdpBinarySensorDescription(
         key="dial_running",
         name="DIAL video player running",
         entity_category=EntityCategory.DIAGNOSTIC,
+        entity_registry_enabled_default=False,
         value_fn=lambda d: d.dial_running,
     ),
 )

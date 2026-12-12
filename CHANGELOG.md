@@ -5,6 +5,10 @@
 - The minimum Home Assistant version is now **2025.3.0** (it was listed as 2024.11.0, but the integration does not load before 2025.3). The
   tests now run against both the latest Home Assistant and 2025.3.0 on every push, so the stated minimum is checked.
 
+- The two raw diagnostic sensors (*CERS viewing* and *DIAL video player running*) are now switched off by default, including for players that
+  were already set up: the update switches them off once, and you can turn them back on from the entity's settings. Download diagnostics
+  still includes the same information.
+
 - New remote command `PlayYouTube:<video id>` for `remote.send_command`: opens a specific YouTube video on the player (a full YouTube link also works). See [remote commands](docs/remote-commands.md).
 
 - New device triggers for automations, with no extra entities: power on or off, disc inserted or removed (with the disc format), and

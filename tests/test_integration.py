@@ -53,6 +53,7 @@ def make_entry(
         domain=DOMAIN,
         title="UBP-X700",
         unique_id=MAC,
+        minor_version=2,
         options=options or {},
         data={
             CONF_HOST: host,
@@ -147,6 +148,9 @@ async def test_flow_with_discovery_off_asks_for_the_address(
     assert data[CONF_GENERATION] == "2017"
     assert data[CONF_CLIENT_ID].startswith("homeassistant-")
     assert result["options"] == {CONF_AUTO_DISCOVERY: False, CONF_QUICK_START: False}
+    # New players start on the version that already has the diagnostic sensors switched off.
+    created = hass.config_entries.async_get_known_entry(result["result"].entry_id)
+    assert (created.version, created.minor_version) == (1, 2)
     assert hass.config_entries.async_entries(DOMAIN)[0].unique_id == MAC
     await unload_all(hass)
 
@@ -776,6 +780,57 @@ def test_youtube_video_id_forms() -> None:
         assert youtube_video_id(text) == vid, text
     assert parse_youtube_command("Play") is None
     assert parse_youtube_command("PlayYouTube:" + vid) == vid
+
+
+async def test_diagnostic_sensors_are_off_for_new_players(
+    hass: HomeAssistant, mock_player: MockPlayer, setup
+) -> None:
+    registry = er.async_get(hass)
+    for key in ("cers_viewing", "dial_running"):
+        reg = registry.async_get(entity_id(hass, "binary_sensor", key))
+        assert reg.disabled_by is er.RegistryEntryDisabler.INTEGRATION
+        assert hass.states.get(reg.entity_id) is None
+    # The useful sensors are on.
+    assert hass.states.get(entity_id(hass, "binary_sensor", "power")) is not None
+
+
+async def test_existing_players_get_diagnostic_sensors_switched_off_once(
+    hass: HomeAssistant, mock_player: MockPlayer
+) -> None:
+    entry = make_entry()
+    entry = MockConfigEntry(
+        domain=DOMAIN,
+        title=entry.title,
+        unique_id=MAC,
+        version=1,
+        minor_version=1,
+        data=dict(entry.data),
+        options={},
+    )
+    entry.add_to_hass(hass)
+    registry = er.async_get(hass)
+    for key in ("cers_viewing", "dial_running", "power"):
+        registry.async_get_or_create(
+            "binary_sensor", DOMAIN, f"{MAC}_{key}", config_entry=entry, suggested_object_id=key
+        )
+
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    assert entry.minor_version == 2
+    for key in ("cers_viewing", "dial_running"):
+        assert registry.async_get(entity_id(hass, "binary_sensor", key)).disabled_by is (
+            er.RegistryEntryDisabler.INTEGRATION
+        )
+    assert registry.async_get(entity_id(hass, "binary_sensor", "power")).disabled_by is None
+
+    # Switching one back on sticks: the change is not made again on the next start.
+    cers = entity_id(hass, "binary_sensor", "cers_viewing")
+    registry.async_update_entity(cers, disabled_by=None)
+    await hass.config_entries.async_reload(entry.entry_id)
+    await hass.async_block_till_done()
+    assert registry.async_get(cers).disabled_by is None
+    assert hass.states.get(cers) is not None
+    await hass.config_entries.async_unload(entry.entry_id)
 
 
 async def test_eject_service_and_button(hass: HomeAssistant, mock_player: MockPlayer, setup) -> None:

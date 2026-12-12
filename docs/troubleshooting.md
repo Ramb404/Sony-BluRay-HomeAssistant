@@ -56,4 +56,8 @@ item under *Settings > Repairs* that asks the question; answering it saves the o
 - *Entity shows off but the player is on:* check the IP address (*Reconfigure*) and that nothing else is hammering the player.
 - *Re-authentication request:* the player forgot Home Assistant. Turn it on and enter the PIN it shows.
 - *Turn on does nothing:* enable **Remote Start**, and make sure Home Assistant is on the same LAN segment as the player.
+- **Two sensors are switched off by default:** *CERS viewing* and *DIAL video player running*. They show the raw signals the integration
+  combines into *Content active*, and are only useful when something looks wrong. To switch them on, open the player's device page, choose
+  *+ N entities not shown* (or *Settings > Devices & services > Entities* and search for the player), open the sensor, and choose *Enable*.
+  Players set up before this change had them switched off once, when the integration updated. If you switch one on, it stays on.
 - Download diagnostics from the device page when reporting a problem; the PIN, IP and MAC are redacted.
