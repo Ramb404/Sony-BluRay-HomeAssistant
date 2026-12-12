@@ -13,7 +13,7 @@ extra dependencies. Used the protocol notes from [kevinclark/sony-bdp-ip](https:
 | Entity | What it does |
 | --- | --- |
 | `media_player` | Power on/off, play, pause, stop, next, previous, **app launcher** (source list), `sony_ubp.eject` service. State is `off`, `idle` (home screen) or `playing` (a disc/app is up). |
-| `remote` | Every button on the player's remote via `remote.send_command` (`Play`, `TopMenu`, `Num5`, `Netflix`, ...). Case-insensitive; raw IRCC codes also work. Supports `num_repeats` and `delay_secs`. |
+| `remote` | Every button on the player's remote via `remote.send_command` (`Play`, `TopMenu`, `Num5`, `Netflix`, ...). Case-insensitive; raw IRCC codes also work. Supports `num_repeats` and `delay_secs`, and `PlayYouTube:<video id>` to open a specific YouTube video. |
 | `binary_sensor` | **Power**, **Content active**, **Disc present**, plus diagnostics for the raw CERS `viewing` and DIAL signals. |
 | `sensor` | **Disc format** (e.g. `UHD BD-ROM`, `DVD VIDEO`, `No disc`) and **Activity** (`off` / `home` / `content`). |
 | `button` | Eject, Home, Top menu. |

@@ -22,6 +22,7 @@ from homeassistant.setup import async_setup_component
 from homeassistant.helpers.service_info.ssdp import SsdpServiceInfo
 
 from custom_components.sony_ubp.config_flow import MANUAL_CHOICE
+from custom_components.sony_ubp.client import parse_youtube_command, youtube_video_id
 from custom_components.sony_ubp.const import (
     CONF_AUTO_DISCOVERY,
     CONF_CLIENT_ID,
@@ -713,6 +714,68 @@ async def test_select_source_launches_app(hass: HomeAssistant, mock_player: Mock
         await hass.services.async_call(
             "media_player", "select_source", {"entity_id": mp, "source": "Nope"}, blocking=True
         )
+
+
+async def test_play_youtube_video_command(hass: HomeAssistant, mock_player: MockPlayer, setup) -> None:
+    remote = entity_id(hass, "remote", "remote")
+    await hass.services.async_call(
+        "remote",
+        "send_command",
+        {"entity_id": remote, "command": ["PlayYouTube:jNQXAC9IVRw"], "delay_secs": 0},
+        blocking=True,
+    )
+    assert mock_player.launched == ["com.sony.iptv.type.ytleanback"]
+    assert mock_player.launch_bodies == ["v=jNQXAC9IVRw"]
+
+    # Mixed with buttons, in order; links and spaces are accepted, and the app starts last here.
+    mock_player.launched.clear()
+    mock_player.launch_bodies.clear()
+    await hass.services.async_call(
+        "remote",
+        "send_command",
+        {
+            "entity_id": remote,
+            "command": ["Home", "playyoutube https://youtu.be/jNQXAC9IVRw?t=3"],
+            "delay_secs": 0,
+        },
+        blocking=True,
+    )
+    assert mock_player.ircc == [IRCC_CODES["Home"]]
+    assert mock_player.launch_bodies == ["v=jNQXAC9IVRw"]
+
+
+async def test_play_youtube_video_rejects_bad_input(
+    hass: HomeAssistant, mock_player: MockPlayer, setup
+) -> None:
+    remote = entity_id(hass, "remote", "remote")
+    for bad in ("PlayYouTube", "PlayYouTube:", "PlayYouTube:not a video", "PlayYouTube:https://example.com/watch?v=jNQXAC9IVRw"):
+        with pytest.raises(ServiceValidationError, match="YouTube"):
+            await hass.services.async_call(
+                "remote", "send_command", {"entity_id": remote, "command": ["Home", bad]}, blocking=True
+            )
+    # Nothing was sent, not even the valid button before the bad one.
+    assert mock_player.ircc == []
+    assert mock_player.launched == []
+
+
+def test_youtube_video_id_forms() -> None:
+    vid = "jNQXAC9IVRw"
+    for text in (
+        vid,
+        f"https://www.youtube.com/watch?v={vid}",
+        f"https://www.youtube.com/watch?v={vid}&t=10s&list=PLx",
+        f"youtube.com/watch?v={vid}",
+        f"https://m.youtube.com/watch?v={vid}",
+        f"https://music.youtube.com/watch?v={vid}",
+        f"https://youtu.be/{vid}",
+        f"https://youtu.be/{vid}?si=abc",
+        f"https://www.youtube.com/shorts/{vid}",
+        f"https://www.youtube.com/embed/{vid}",
+        f"https://www.youtube.com/live/{vid}",
+    ):
+        assert youtube_video_id(text) == vid, text
+    assert parse_youtube_command("Play") is None
+    assert parse_youtube_command("PlayYouTube:" + vid) == vid
 
 
 async def test_eject_service_and_button(hass: HomeAssistant, mock_player: MockPlayer, setup) -> None:

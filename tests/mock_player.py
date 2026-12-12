@@ -50,6 +50,7 @@ class MockPlayer:
         self.dial = "stopped"
         self.ircc: list[str] = []
         self.launched: list[str] = []
+        self.launch_bodies: list[str] = []
         self.requests: list[tuple[str, str]] = []
         self.soap_actions: list[str] = []
 
@@ -123,6 +124,7 @@ class MockPlayer:
 
     async def _launch(self, request: web.Request) -> web.Response:
         self.launched.append(request.match_info["app_id"])
+        self.launch_bodies.append(await request.text())
         if request.headers.get("Content-Length") is None:
             return web.Response(status=411)
         return web.Response(status=201)

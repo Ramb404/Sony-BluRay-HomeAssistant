@@ -11,8 +11,10 @@ import base64
 import binascii
 import ipaddress
 import logging
+import re
 import socket
 from typing import Any
+from urllib.parse import parse_qs, urlparse
 from xml.etree import ElementTree as ET
 
 import aiohttp
@@ -80,6 +82,47 @@ def normalize_mac(value: str | None) -> str | None:
     except ValueError:
         return None
     return cleaned
+
+
+class InvalidVideoError(SonyBdpError):
+    """The text given to PlayYouTube is not a YouTube video id or link."""
+
+
+_YOUTUBE_COMMAND = re.compile(r"^playyoutube(?:[:\s]\s*(.*))?$", re.IGNORECASE | re.DOTALL)
+_YOUTUBE_ID = re.compile(r"^[A-Za-z0-9_-]{11}$")
+
+
+def youtube_video_id(value: str) -> str:
+    """The 11-character video id from a bare id or a YouTube link (watch, youtu.be, shorts, embed, live)."""
+    text = value.strip()
+    if _YOUTUBE_ID.match(text):
+        return text
+    url = urlparse(text if "//" in text else f"//{text}")
+    host = (url.hostname or "").lower()
+    for prefix in ("www.", "m.", "music."):
+        host = host.removeprefix(prefix)
+    candidate = ""
+    if host == "youtu.be":
+        candidate = url.path.strip("/").split("/")[0]
+    elif host == "youtube.com":
+        query = parse_qs(url.query)
+        if query.get("v"):
+            candidate = query["v"][0]
+        else:
+            parts = [p for p in url.path.split("/") if p]
+            if len(parts) >= 2 and parts[0] in ("shorts", "embed", "live", "v"):
+                candidate = parts[1]
+    if _YOUTUBE_ID.match(candidate):
+        return candidate
+    raise InvalidVideoError(value)
+
+
+def parse_youtube_command(command: str) -> str | None:
+    """The video id if the command is "PlayYouTube:<id or link>", None if it is any other command."""
+    match = _YOUTUBE_COMMAND.match(command.strip())
+    if match is None:
+        return None
+    return youtube_video_id(match.group(1) or "")
 
 
 def resolve_ircc(command: str) -> str:
@@ -353,10 +396,13 @@ class SonyBdpClient:
                 apps[name] = app_id
         return apps
 
-    async def launch_app(self, app_id: str) -> None:
-        """DIAL launch. Note: restarts the app if it is already running."""
+    async def launch_app(self, app_id: str, payload: str = "") -> None:
+        """DIAL launch. Note: restarts the app if it is already running.
+
+        The payload goes in the POST body. YouTube opens a specific video for "v=<video id>".
+        """
         status, _ = await self._request(
-            "POST", PORT_DIAL, f"/apps/{app_id}", data=b"",
+            "POST", PORT_DIAL, f"/apps/{app_id}", data=payload.encode(),
             headers={"Content-Type": "text/plain"},
         )
         if status not in (200, 201, 202):

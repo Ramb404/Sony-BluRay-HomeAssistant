@@ -104,3 +104,7 @@ EVENT_TYPES = [
     EVENT_CONTENT_STARTED,
     EVENT_CONTENT_STOPPED,
 ]
+
+# The player's YouTube app (DIAL). A launch with "v=<video id>" in the body opens that video.
+YOUTUBE_APP_ID = "com.sony.iptv.type.ytleanback"
+YOUTUBE_APP_NAME = "YouTube"

@@ -5,6 +5,8 @@
 - The minimum Home Assistant version is now **2025.3.0** (it was listed as 2024.11.0, but the integration does not load before 2025.3). The
   tests now run against both the latest Home Assistant and 2025.3.0 on every push, so the stated minimum is checked.
 
+- New remote command `PlayYouTube:<video id>` for `remote.send_command`: opens a specific YouTube video on the player (a full YouTube link also works). See [remote commands](docs/remote-commands.md).
+
 - New device triggers for automations, with no extra entities: power on or off, disc inserted or removed (with the disc format), and
   content started or stopped. They also fire a `sony_ubp_event` event on the Home Assistant bus. See [automations](docs/automations.md).
 

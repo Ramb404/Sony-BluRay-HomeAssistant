@@ -21,6 +21,7 @@ from homeassistant.helpers.update_coordinator import DataUpdateCoordinator
 from homeassistant.util import dt as dt_util
 
 from .client import (
+    InvalidVideoError,
     SonyBdpAuthError,
     SonyBdpClient,
     SonyBdpConnectionError,
@@ -29,6 +30,7 @@ from .client import (
     UnknownCommandError,
     async_send_magic_packet,
     format_disc,
+    parse_youtube_command,
     resolve_ircc,
 )
 from .const import (
@@ -46,6 +48,8 @@ from .const import (
     RECOMMENDED_MIN_INTERVAL_OFF,
     RECOMMENDED_MIN_INTERVAL_ON,
     WAKE_COOLDOWN,
+    YOUTUBE_APP_ID,
+    YOUTUBE_APP_NAME,
 )
 from .player_events import transitions
 
@@ -212,16 +216,30 @@ class SonyBdpCoordinator(DataUpdateCoordinator[SonyBdpData]):
             )
 
     async def async_send(self, *commands: str, delay: float = 0.4) -> None:
-        """Press one or more remote buttons, validated up front."""
+        """Press remote buttons and run "PlayYouTube:<id>" commands in order, validated up front."""
+        steps: list[tuple[str, str | None]] = []
         try:
             for command in commands:
-                resolve_ircc(command)
+                video = parse_youtube_command(command)
+                if video is None:
+                    resolve_ircc(command)
+                steps.append((command, video))
         except UnknownCommandError as err:
             raise ServiceValidationError(f"Unknown remote command: {err}") from err
+        except InvalidVideoError as err:
+            raise ServiceValidationError(
+                f"Not a YouTube video id or link: {err}. Use PlayYouTube:<video id>, "
+                "for example PlayYouTube:jNQXAC9IVRw"
+            ) from err
         self.require_ready()
-        for index, command in enumerate(commands):
+        for index, (command, video) in enumerate(steps):
             try:
-                await self.client.send_ircc(command)
+                if video is None:
+                    await self.client.send_ircc(command)
+                else:
+                    await self.client.launch_app(
+                        self.apps.get(YOUTUBE_APP_NAME, YOUTUBE_APP_ID), f"v={video}"
+                    )
             except SonyBdpAuthError as err:
                 self.config_entry.async_start_reauth(self.hass)
                 raise HomeAssistantError(
@@ -229,7 +247,7 @@ class SonyBdpCoordinator(DataUpdateCoordinator[SonyBdpData]):
                 ) from err
             except SonyBdpError as err:
                 raise HomeAssistantError(f"Could not send {command}: {err}") from err
-            if index < len(commands) - 1:
+            if index < len(steps) - 1:
                 await asyncio.sleep(delay)
         await self.async_request_refresh()
 

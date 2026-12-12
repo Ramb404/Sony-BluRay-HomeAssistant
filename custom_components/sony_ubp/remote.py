@@ -29,7 +29,7 @@ async def async_setup_entry(
 
 
 class SonyBdpRemote(SonyBdpEntity, RemoteEntity):
-    """Use remote.send_command with button names such as Play, TopMenu, Num5, Netflix."""
+    """Use remote.send_command with button names such as Play, TopMenu, Num5, Netflix, or PlayYouTube:<video id>."""
 
     _attr_translation_key = "remote"
 
