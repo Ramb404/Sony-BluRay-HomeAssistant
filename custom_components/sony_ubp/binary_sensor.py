@@ -12,8 +12,10 @@ from homeassistant.components.binary_sensor import (
 )
 from homeassistant.const import EntityCategory
 from homeassistant.core import HomeAssistant
+from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
+from .const import CONF_SHOW_DIAGNOSTICS
 from .coordinator import SonyBdpConfigEntry, SonyBdpCoordinator, SonyBdpData
 from .entity import SonyBdpEntity
 
@@ -52,14 +54,12 @@ BINARY_SENSORS: tuple[SonyBdpBinarySensorDescription, ...] = (
         key="cers_viewing",
         name="CERS viewing",
         entity_category=EntityCategory.DIAGNOSTIC,
-        entity_registry_enabled_default=False,
         value_fn=lambda d: d.viewing,
     ),
     SonyBdpBinarySensorDescription(
         key="dial_running",
         name="DIAL video player running",
         entity_category=EntityCategory.DIAGNOSTIC,
-        entity_registry_enabled_default=False,
         value_fn=lambda d: d.dial_running,
     ),
 )
@@ -71,8 +71,29 @@ async def async_setup_entry(
     async_add_entities: AddConfigEntryEntitiesCallback,
 ) -> None:
     coordinator = entry.runtime_data
+    show_diagnostics = entry.options.get(CONF_SHOW_DIAGNOSTICS, False)
+
+    # The raw CERS and DIAL sensors exist only while the option is on. With it off they are removed
+    # from the entity registry, so the device page has no Diagnostic section at all.
+    registry = er.async_get(hass)
+    diagnostic_suffixes = tuple(
+        f"_{d.key}" for d in BINARY_SENSORS if d.entity_category is EntityCategory.DIAGNOSTIC
+    )
+    for entity in er.async_entries_for_config_entry(registry, entry.entry_id):
+        if entity.domain != "binary_sensor" or not entity.unique_id.endswith(diagnostic_suffixes):
+            continue
+        if not show_diagnostics:
+            if entity.disabled_by is not None:
+                # A removed entity is remembered with its disabled state and would come back disabled.
+                registry.async_update_entity(entity.entity_id, disabled_by=None)
+            registry.async_remove(entity.entity_id)
+        elif entity.disabled_by is er.RegistryEntryDisabler.INTEGRATION:
+            registry.async_update_entity(entity.entity_id, disabled_by=None)
+
     async_add_entities(
-        SonyBdpBinarySensor(coordinator, description) for description in BINARY_SENSORS
+        SonyBdpBinarySensor(coordinator, description)
+        for description in BINARY_SENSORS
+        if show_diagnostics or description.entity_category is not EntityCategory.DIAGNOSTIC
     )
 
 

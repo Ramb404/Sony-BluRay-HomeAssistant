@@ -76,13 +76,15 @@
           "scan_interval_on": "Intervalo de actualización con el reproductor encendido (segundos)",
           "scan_interval_off": "Intervalo de actualización con el reproductor apagado (segundos)",
           "auto_discovery": "Mantener la dirección actualizada automáticamente",
-          "quick_start": "He activado Quick Start en el reproductor"
+          "quick_start": "He activado Quick Start en el reproductor",
+          "show_diagnostic_sensors": "Mostrar sensores de diagnóstico"
         },
         "data_description": {
           "scan_interval_on": "Recomendado: 5 o más. La pila de red del reproductor es frágil y puede dejar de responder si se consulta con demasiada frecuencia. Se permiten valores más bajos bajo tu propia responsabilidad.",
           "scan_interval_off": "Recomendado: 15 o más. Con el reproductor apagado, cada consulta espera a que se agote el tiempo, así que un intervalo más largo está bien. Se permiten valores más bajos bajo tu propia responsabilidad.",
           "auto_discovery": "Si está activada, Home Assistant actualiza la dirección IP guardada cuando el reproductor anuncia una nueva.",
-          "quick_start": "Activa esta opción solo si Quick Start está habilitado en los ajustes del reproductor. Entonces un reproductor en espera se mostrará como apagado, y uno que no responde en absoluto (desenchufado o fuera de la red) se mostrará como no disponible. Déjala desactivada si Quick Start está deshabilitado: Home Assistant no puede distinguir entonces esos dos casos y ambos se muestran como apagado."
+          "quick_start": "Activa esta opción solo si Quick Start está habilitado en los ajustes del reproductor. Entonces un reproductor en espera se mostrará como apagado, y uno que no responde en absoluto (desenchufado o fuera de la red) se mostrará como no disponible. Déjala desactivada si Quick Start está deshabilitado: Home Assistant no puede distinguir entonces esos dos casos y ambos se muestran como apagado.",
+          "show_diagnostic_sensors": "Añade dos sensores, «CERS viewing» y «DIAL video player running», que muestran las señales sin procesar detrás de «Content active». Solo se necesita para solucionar problemas."
         }
       }
     }

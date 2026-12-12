@@ -34,6 +34,7 @@ from custom_components.sony_ubp.const import (
     CONF_SCAN_INTERVAL,
     CONF_SCAN_INTERVAL_OFF,
     CONF_SCAN_INTERVAL_ON,
+    CONF_SHOW_DIAGNOSTICS,
     DOMAIN,
     EVENT_PLAYER,
     IRCC_CODES,
@@ -331,6 +332,7 @@ async def test_options_flow_toggles_discovery(
         CONF_SCAN_INTERVAL_OFF: 60,
         CONF_AUTO_DISCOVERY: False,
         CONF_QUICK_START: False,
+        CONF_SHOW_DIAGNOSTICS: False,
     }
 
 
@@ -782,54 +784,79 @@ def test_youtube_video_id_forms() -> None:
     assert parse_youtube_command("PlayYouTube:" + vid) == vid
 
 
-async def test_diagnostic_sensors_are_off_for_new_players(
+def diagnostic_unique_ids() -> list[str]:
+    return [f"{MAC}_cers_viewing", f"{MAC}_dial_running"]
+
+
+async def test_diagnostic_sensors_do_not_exist_by_default(
     hass: HomeAssistant, mock_player: MockPlayer, setup
 ) -> None:
     registry = er.async_get(hass)
-    for key in ("cers_viewing", "dial_running"):
-        reg = registry.async_get(entity_id(hass, "binary_sensor", key))
-        assert reg.disabled_by is er.RegistryEntryDisabler.INTEGRATION
-        assert hass.states.get(reg.entity_id) is None
-    # The useful sensors are on.
+    for unique_id in diagnostic_unique_ids():
+        assert registry.async_get_entity_id("binary_sensor", DOMAIN, unique_id) is None
+    # The useful sensors are there.
     assert hass.states.get(entity_id(hass, "binary_sensor", "power")) is not None
 
 
-async def test_existing_players_get_diagnostic_sensors_switched_off_once(
+async def test_diagnostic_sensors_follow_the_option(
+    hass: HomeAssistant, mock_player: MockPlayer, setup
+) -> None:
+    registry = er.async_get(hass)
+
+    hass.config_entries.async_update_entry(setup, options={**setup.options, "show_diagnostic_sensors": True})
+    await hass.async_block_till_done()
+    for key in ("cers_viewing", "dial_running"):
+        eid = entity_id(hass, "binary_sensor", key)
+        assert registry.async_get(eid).disabled_by is None
+        assert hass.states.get(eid) is not None
+
+    hass.config_entries.async_update_entry(setup, options={**setup.options, "show_diagnostic_sensors": False})
+    await hass.async_block_till_done()
+    for unique_id in diagnostic_unique_ids():
+        assert registry.async_get_entity_id("binary_sensor", DOMAIN, unique_id) is None
+
+
+async def test_existing_players_lose_the_diagnostic_sensors_until_the_option_is_on(
     hass: HomeAssistant, mock_player: MockPlayer
 ) -> None:
-    entry = make_entry()
+    base = make_entry()
     entry = MockConfigEntry(
         domain=DOMAIN,
-        title=entry.title,
+        title=base.title,
         unique_id=MAC,
         version=1,
         minor_version=1,
-        data=dict(entry.data),
+        data=dict(base.data),
         options={},
     )
     entry.add_to_hass(hass)
     registry = er.async_get(hass)
-    for key in ("cers_viewing", "dial_running", "power"):
-        registry.async_get_or_create(
-            "binary_sensor", DOMAIN, f"{MAC}_{key}", config_entry=entry, suggested_object_id=key
-        )
+    # One left on (how earlier versions created it), one switched off by an interim version.
+    registry.async_get_or_create(
+        "binary_sensor", DOMAIN, f"{MAC}_cers_viewing", config_entry=entry, suggested_object_id="cers"
+    )
+    off = registry.async_get_or_create(
+        "binary_sensor",
+        DOMAIN,
+        f"{MAC}_dial_running",
+        config_entry=entry,
+        suggested_object_id="dial",
+        disabled_by=er.RegistryEntryDisabler.INTEGRATION,
+    )
+    assert off.disabled_by is er.RegistryEntryDisabler.INTEGRATION
 
     assert await hass.config_entries.async_setup(entry.entry_id)
     await hass.async_block_till_done()
     assert entry.minor_version == 2
-    for key in ("cers_viewing", "dial_running"):
-        assert registry.async_get(entity_id(hass, "binary_sensor", key)).disabled_by is (
-            er.RegistryEntryDisabler.INTEGRATION
-        )
-    assert registry.async_get(entity_id(hass, "binary_sensor", "power")).disabled_by is None
+    for unique_id in diagnostic_unique_ids():
+        assert registry.async_get_entity_id("binary_sensor", DOMAIN, unique_id) is None
 
-    # Switching one back on sticks: the change is not made again on the next start.
-    cers = entity_id(hass, "binary_sensor", "cers_viewing")
-    registry.async_update_entity(cers, disabled_by=None)
-    await hass.config_entries.async_reload(entry.entry_id)
+    # Turning the option on brings them back, enabled.
+    hass.config_entries.async_update_entry(entry, options={"show_diagnostic_sensors": True})
     await hass.async_block_till_done()
-    assert registry.async_get(cers).disabled_by is None
-    assert hass.states.get(cers) is not None
+    for key in ("cers_viewing", "dial_running"):
+        eid = entity_id(hass, "binary_sensor", key)
+        assert registry.async_get(eid).disabled_by is None
     await hass.config_entries.async_unload(entry.entry_id)
 
 

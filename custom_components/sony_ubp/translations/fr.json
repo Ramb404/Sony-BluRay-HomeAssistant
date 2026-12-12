@@ -76,13 +76,15 @@
           "scan_interval_on": "Intervalle d'actualisation lorsque le lecteur est allumé (secondes)",
           "scan_interval_off": "Intervalle d'actualisation lorsque le lecteur est éteint (secondes)",
           "auto_discovery": "Maintenir l'adresse à jour automatiquement",
-          "quick_start": "J'ai activé Quick Start sur le lecteur"
+          "quick_start": "J'ai activé Quick Start sur le lecteur",
+          "show_diagnostic_sensors": "Afficher les capteurs de diagnostic"
         },
         "data_description": {
           "scan_interval_on": "Recommandé : 5 ou plus. La pile réseau du lecteur est fragile et peut cesser de répondre si elle est interrogée trop souvent. Des valeurs plus basses sont possibles à vos risques et périls.",
           "scan_interval_off": "Recommandé : 15 ou plus. Lorsque le lecteur est éteint, chaque interrogation attend un délai d'expiration, donc un intervalle plus long convient. Des valeurs plus basses sont possibles à vos risques et périls.",
           "auto_discovery": "Lorsque cette option est activée, Home Assistant met à jour l'adresse IP enregistrée si le lecteur en annonce une nouvelle.",
-          "quick_start": "Activez cette option uniquement si Quick Start est activé dans les réglages du lecteur. Un lecteur en veille s'affiche alors comme éteint, et un lecteur qui ne répond pas du tout (débranché ou hors du réseau) s'affiche comme indisponible. Laissez-la désactivée si Quick Start est désactivé : Home Assistant ne peut alors pas distinguer ces deux cas, et les deux s'affichent comme éteint."
+          "quick_start": "Activez cette option uniquement si Quick Start est activé dans les réglages du lecteur. Un lecteur en veille s'affiche alors comme éteint, et un lecteur qui ne répond pas du tout (débranché ou hors du réseau) s'affiche comme indisponible. Laissez-la désactivée si Quick Start est désactivé : Home Assistant ne peut alors pas distinguer ces deux cas, et les deux s'affichent comme éteint.",
+          "show_diagnostic_sensors": "Ajoute deux capteurs, « CERS viewing » et « DIAL video player running », qui montrent les signaux bruts derrière « Content active ». Utile uniquement pour le dépannage."
         }
       }
     }

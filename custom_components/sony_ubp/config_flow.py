@@ -48,6 +48,7 @@ from .const import (
     DEFAULT_NAME,
     CONF_SCAN_INTERVAL_OFF,
     CONF_SCAN_INTERVAL_ON,
+    CONF_SHOW_DIAGNOSTICS,
     DEFAULT_SCAN_INTERVAL_OFF,
     DEFAULT_SCAN_INTERVAL_ON,
     DOMAIN,
@@ -478,6 +479,10 @@ class SonyBdpOptionsFlow(OptionsFlow):
                     vol.Required(
                         CONF_QUICK_START,
                         default=options.get(CONF_QUICK_START, False),
+                    ): bool,
+                    vol.Required(
+                        CONF_SHOW_DIAGNOSTICS,
+                        default=options.get(CONF_SHOW_DIAGNOSTICS, False),
                     ): bool,
                 }
             ),

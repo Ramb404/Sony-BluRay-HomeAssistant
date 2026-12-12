@@ -6,7 +6,6 @@ import logging
 
 from homeassistant.const import CONF_HOST, Platform
 from homeassistant.core import HomeAssistant
-from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers import issue_registry as ir
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 
@@ -32,27 +31,9 @@ PLATFORMS: list[Platform] = [
 ]
 
 
-# Entities that are off by default from config entry version 1.2 on (raw protocol signals, for troubleshooting).
-DIAGNOSTIC_ENTITY_KEYS = ("cers_viewing", "dial_running")
-
-
 async def async_migrate_entry(hass: HomeAssistant, entry: SonyBdpConfigEntry) -> bool:
-    """1.1 -> 1.2: switch the raw CERS and DIAL diagnostic sensors off for players set up earlier.
-
-    New players get them off by default. This runs once; a person who switches one back on afterwards keeps it.
-    """
+    """1.1 -> 1.2: the show_diagnostic_sensors option exists. It is off when missing, so nothing to convert."""
     if entry.version == 1 and entry.minor_version < 2:
-        registry = er.async_get(hass)
-        suffixes = tuple(f"_{key}" for key in DIAGNOSTIC_ENTITY_KEYS)
-        for entity in er.async_entries_for_config_entry(registry, entry.entry_id):
-            if (
-                entity.domain == "binary_sensor"
-                and entity.unique_id.endswith(suffixes)
-                and entity.disabled_by is None
-            ):
-                registry.async_update_entity(
-                    entity.entity_id, disabled_by=er.RegistryEntryDisabler.INTEGRATION
-                )
         hass.config_entries.async_update_entry(entry, minor_version=2)
     return True
 
