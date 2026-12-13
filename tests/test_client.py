@@ -99,7 +99,7 @@ async def test_dial_apps_and_launch(session, mock_player: MockPlayer) -> None:
     assert await client.dial_state() == "running"
     apps = await client.list_apps()
     assert apps["Netflix"] == "com.sony.iptv.type.NRDP"
-    assert len(apps) == 3
+    assert len(apps) == 5  # three real apps and two same-named placeholders, kept apart
     await client.launch_app(apps["YouTube"])  # empty POST must carry Content-Length: 0
     assert mock_player.launched == ["com.sony.iptv.type.ytleanback"]
 
