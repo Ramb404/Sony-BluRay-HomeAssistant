@@ -84,7 +84,7 @@
           "scan_interval_off": "Empfohlen: 15 oder mehr. Bei ausgeschaltetem Player wartet jede Abfrage auf ein Zeitlimit, daher ist ein längeres Intervall in Ordnung. Niedrigere Werte sind auf eigenes Risiko erlaubt.",
           "auto_discovery": "Wenn aktiviert, aktualisiert Home Assistant die gespeicherte IP-Adresse, sobald der Player eine neue meldet.",
           "quick_start": "Aktiviere dies nur, wenn Quick Start in den Einstellungen des Players eingeschaltet ist. Ein Player im Standby wird dann als aus angezeigt, und ein Player, der überhaupt nicht antwortet (ausgesteckt oder nicht im Netzwerk), als nicht verfügbar. Lass es aus, wenn Quick Start deaktiviert ist: Home Assistant kann diese beiden Zustände dann nicht unterscheiden, und beide werden als aus angezeigt.",
-          "show_diagnostic_sensors": "Fügt zwei Sensoren hinzu, „CERS viewing“ und „DIAL video player running“, die die Rohsignale hinter „Aktivität“ zeigen. Nur zur Fehlersuche nötig."
+          "show_diagnostic_sensors": "Fügt drei Sensoren hinzu, „Stromversorgung“, „CERS viewing“ und „DIAL video player running“, die die Rohsignale hinter „Aktivität“ zeigen. Nur zur Fehlersuche nötig."
         },
         "sections": {
           "advanced": {

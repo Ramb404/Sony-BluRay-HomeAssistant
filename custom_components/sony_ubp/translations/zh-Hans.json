@@ -84,7 +84,7 @@
           "scan_interval_off": "建议设置为 15 或更大。播放器关机时，每次轮询都要等待超时，因此间隔较长也没有问题。允许设置更低的值，但风险自负。",
           "auto_discovery": "开启后，当播放器通告了新的 IP 地址时，Home Assistant 会更新已保存的 IP 地址。",
           "quick_start": "仅当播放器设置中已启用快速启动（Quick Start）时才开启此项。开启后，处于待机状态的播放器显示为关闭，而完全没有响应的播放器（已断电、拔掉电源或已断开网络）显示为不可用。如果未启用快速启动，请保持关闭：此时 Home Assistant 无法区分这两种情况，两者都会显示为关闭。",
-          "show_diagnostic_sensors": "添加两个传感器“CERS viewing”和“DIAL video player running”，显示“活动状态”背后的原始信号。仅在排查问题时需要。"
+          "show_diagnostic_sensors": "添加三个传感器“电源”、“CERS viewing”和“DIAL video player running”，显示“活动状态”背后的原始信号。仅在排查问题时需要。"
         },
         "sections": {
           "advanced": {

@@ -78,6 +78,17 @@ async def setup(hass: HomeAssistant, mock_player: MockPlayer):
     await hass.async_block_till_done()
 
 
+@pytest.fixture
+async def setup_diag(hass: HomeAssistant, mock_player: MockPlayer):
+    entry = make_entry(options={CONF_SHOW_DIAGNOSTICS: True})
+    entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    yield entry
+    await hass.config_entries.async_unload(entry.entry_id)
+    await hass.async_block_till_done()
+
+
 def entity_id(hass: HomeAssistant, platform: str, key: str) -> str:
     found = er.async_get(hass).async_get_entity_id(platform, DOMAIN, f"{MAC}_{key}")
     assert found is not None, f"{platform} {key} missing"
@@ -416,7 +427,7 @@ async def test_old_single_interval_is_used_as_the_on_interval(
 # ---------------------------------------------------------------- entity names
 
 
-async def test_entity_names_in_english(hass: HomeAssistant, mock_player: MockPlayer, setup) -> None:
+async def test_entity_names_in_english(hass: HomeAssistant, mock_player: MockPlayer, setup_diag) -> None:
     for platform, key, name in (
         ("binary_sensor", "power", "Power"),
         ("sensor", "disc_format", "Disc format"),
@@ -610,7 +621,7 @@ async def test_device_triggers_are_listed_and_work(
 # --------------------------------------------------------------------- state
 
 
-async def test_state_follows_player(hass: HomeAssistant, mock_player: MockPlayer, setup) -> None:
+async def test_state_follows_player(hass: HomeAssistant, mock_player: MockPlayer, setup_diag) -> None:
     mp = entity_id(hass, "media_player", "media_player")
     power = entity_id(hass, "binary_sensor", "power")
     disc_fmt = entity_id(hass, "sensor", "disc_format")
@@ -623,14 +634,14 @@ async def test_state_follows_player(hass: HomeAssistant, mock_player: MockPlayer
 
     # Disc inserted, not yet entered.
     mock_player.disc = UHD
-    await refresh(hass, setup)
+    await refresh(hass, setup_diag)
     assert hass.states.get(mp).state == "idle"
     assert hass.states.get(disc_fmt).state == "UHD BD-ROM"
 
     # Disc plays (viewing + DIAL both up).
     mock_player.viewing = True
     mock_player.dial = "running"
-    await refresh(hass, setup)
+    await refresh(hass, setup_diag)
     state = hass.states.get(mp)
     assert state.state == "playing"
     assert state.attributes["media_title"] == "UHD BD-ROM"
@@ -640,18 +651,18 @@ async def test_state_follows_player(hass: HomeAssistant, mock_player: MockPlayer
 
     # DIAL alone is enough (viewing went missing in some firmware/quick-start states).
     mock_player.viewing = False
-    await refresh(hass, setup)
+    await refresh(hass, setup_diag)
     assert hass.states.get(mp).state == "playing"
 
     # Back at home.
     mock_player.dial = "stopped"
     mock_player.disc = DVD
-    await refresh(hass, setup)
+    await refresh(hass, setup_diag)
     assert hass.states.get(mp).state == "idle"
 
     # Powered off: still available, reads off.
     mock_player.on = False
-    await refresh(hass, setup)
+    await refresh(hass, setup_diag)
     assert hass.states.get(mp).state == "off"
     assert hass.states.get(power).state == "off"
     assert hass.states.get(disc_fmt).state == "unavailable"
@@ -864,7 +875,7 @@ def test_youtube_video_id_forms() -> None:
 
 
 def diagnostic_unique_ids() -> list[str]:
-    return [f"{MAC}_cers_viewing", f"{MAC}_dial_running"]
+    return [f"{MAC}_power", f"{MAC}_cers_viewing", f"{MAC}_dial_running"]
 
 
 async def test_diagnostic_sensors_do_not_exist_by_default(
@@ -873,8 +884,9 @@ async def test_diagnostic_sensors_do_not_exist_by_default(
     registry = er.async_get(hass)
     for unique_id in diagnostic_unique_ids():
         assert registry.async_get_entity_id("binary_sensor", DOMAIN, unique_id) is None
-    # The useful sensors are there.
-    assert hass.states.get(entity_id(hass, "binary_sensor", "power")) is not None
+    assert registry.async_get_entity_id("binary_sensor", DOMAIN, f"{MAC}_power") is None
+    # The useful entities are there.
+    assert hass.states.get(entity_id(hass, "sensor", "state")) is not None
 
 
 async def test_diagnostic_sensors_follow_the_option(
@@ -1109,7 +1121,7 @@ async def test_redundant_binary_sensors_are_removed_and_power_is_diagnostic(
 ) -> None:
     from homeassistant.const import EntityCategory
 
-    entry = make_entry()
+    entry = make_entry(options={CONF_SHOW_DIAGNOSTICS: True})
     entry.add_to_hass(hass)
     registry = er.async_get(hass)
     for key in ("content_active", "disc_present"):
@@ -1142,7 +1154,7 @@ async def test_existing_entry_gets_generation_and_device_version(
 
 
 async def _quick_start_setup(hass: HomeAssistant, enabled: bool):
-    entry = make_entry(options={CONF_QUICK_START: enabled})
+    entry = make_entry(options={CONF_QUICK_START: enabled, CONF_SHOW_DIAGNOSTICS: True})
     entry.add_to_hass(hass)
     assert await hass.config_entries.async_setup(entry.entry_id)
     await hass.async_block_till_done()

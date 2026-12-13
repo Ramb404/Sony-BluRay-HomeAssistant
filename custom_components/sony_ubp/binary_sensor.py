@@ -40,6 +40,7 @@ BINARY_SENSORS: tuple[SonyBdpBinarySensorDescription, ...] = (
         translation_key="power",
         device_class=BinarySensorDeviceClass.POWER,
         entity_category=EntityCategory.DIAGNOSTIC,
+        option_gated=True,
         value_fn=lambda d: d.ready,
         needs_ready=False,
     ),

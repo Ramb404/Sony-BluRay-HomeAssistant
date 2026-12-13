@@ -8,7 +8,7 @@
   (*Configure*), where `0` turns app detection off. See [troubleshooting](docs/troubleshooting.md) for the drawbacks.
 - Removed the **Content active** and **Disc present** binary sensors. The **Activity** sensor (`off` / `home` / `content`) and the **Disc format**
   sensor (`No disc` or the format) already say the same thing. They disappear from existing players on update; update any automations or
-  dashboards that use them. The **Power** sensor is now a diagnostic entity.
+  dashboards that use them. The **Power** sensor is now a diagnostic sensor, hidden until *Show diagnostic sensors* is ticked, like the CERS and DIAL ones.
 - The source list no longer includes the player's three "This Service will be terminated on 12/31/2026" entries.
 
 ## v0.1.5
