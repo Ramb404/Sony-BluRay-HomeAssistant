@@ -32,8 +32,10 @@ jobs:
 
       - name: Notes from CHANGELOG.md
         run: |
-          awk -v v="## ${GITHUB_REF_NAME}" '$0==v || index($0, v" ")==1 {f=1; next} /^## / {f=0} f' CHANGELOG.md > notes.md
-          if [ ! -s notes.md ]; then echo "See CHANGELOG.md" > notes.md; fi
+          pick() { awk -v v="$1" '$0==v || index($0, v" ")==1 {f=1; next} /^## / {f=0} f' CHANGELOG.md; }
+          pick "## ${GITHUB_REF_NAME}" > notes.md
+          if ! grep -q '[^[:space:]]' notes.md; then pick "## Unreleased" > notes.md; fi
+          if ! grep -q '[^[:space:]]' notes.md; then echo "See CHANGELOG.md" > notes.md; fi
           cat notes.md
 
       - uses: actions/setup-go@v7
@@ -50,10 +52,14 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          # A tag with a suffix such as v0.1.6-beta.1, -rc.1 or -alpha.2 is a pre-release.
+          pre=""
+          if [[ "$GITHUB_REF_NAME" =~ -(alpha|beta|rc|pre|dev) ]]; then pre="--prerelease"; fi
           if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
             echo "Release exists: keeping its notes, attaching the tools."
             gh release upload "$GITHUB_REF_NAME" sonytool.exe sonytool-manual.exe --clobber
+            if [ -n "$pre" ]; then gh release edit "$GITHUB_REF_NAME" --prerelease; fi
           else
             gh release create "$GITHUB_REF_NAME" sonytool.exe sonytool-manual.exe \
-              --title "$GITHUB_REF_NAME" --notes-file notes.md --verify-tag
+              --title "$GITHUB_REF_NAME" --notes-file notes.md --verify-tag $pre
           fi
