@@ -31,6 +31,7 @@
   volume and the history list, and an optional test of typing text into the player. It saves a report to Downloads.
 - Test tool (version 11): new `playback` command. It saves the full `getStatus` during playback (to look for a position or duration),
   tries more history-list classes, tests typing text into a text box that belongs to the player, and scans for read-only information pages.
+- Test tool (version 14): new `whichapp` and `dlna` commands, and `deeplink` now also tries a YouTube start time and playlist and a Prime Video title.
 - Test tool (version 13): new `deeplink` command, a guided test of whether the app launcher can open a specific YouTube video or Netflix title.
 - Test tool (version 12): new `extras` command, a read-only scan of information pages and a retry of the text entry test on several keyboards.
 

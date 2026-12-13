@@ -56,6 +56,15 @@ player off the network). It saves `sony-bluray-extras-<date>.txt` to Downloads.
 of only the app's home screen. It starts each app a few times with different payloads and asks what appeared on the TV. Leave the player on
 its Home screen first. It saves `sony-bluray-deeplink-<date>.txt` to Downloads.
 
+`deeplink` also tries a YouTube start time and playlist, and a Prime Video title (you paste an Amazon link), and tests Netflix only if you say it is signed in.
+
+`whichapp` (paired players only) saves the full `getStatus` and `getContentInformation` answers and the DIAL state of every app while you open
+apps one after another, to see whether the player names the open app anywhere. It saves `sony-bluray-apps-<date>.txt` to Downloads.
+
+`dlna` (no pairing needed) looks at the player's network-playback side: its services and actions, the file formats it says it can play, and a few
+read-only answers. Optionally it asks the player to play a network video for about 25 seconds and prints the position and duration it reports.
+It saves `sony-bluray-dlna-<date>.txt` to Downloads.
+
 Build from this folder (Go 1.24 or newer). The first command builds the guided test that testers run. The second builds a
 "manual" exe that opens the interactive prompt when double-clicked:
 

@@ -132,27 +132,45 @@ func cmdDeeplink(_ []string) {
 
 	// ---------------------------------------------------------------- Part 2: YouTube
 	if yt := find("youtube", "ytleanback"); yt != nil {
-		fmt.Println("\n=== PART 2: YouTube. The video used is the 19-second 'Me at the zoo' (id jNQXAC9IVRw).")
+		fmt.Println("\n=== PART 2: YouTube. The video is the 19-second 'Me at the zoo' (id jNQXAC9IVRw).")
+		fmt.Println("    A plain video id already worked in an earlier run. It is repeated first as a control.")
 		runTries(yt, []deepTry{
-			{"nothing in the body (what the integration sends today)", "text/plain", ""},
-			{"v=<video id>", "text/plain", "v=jNQXAC9IVRw"},
-			{"v=<video id>&t=0, form encoded", "application/x-www-form-urlencoded", "v=jNQXAC9IVRw&t=0"},
-			{"a full watch URL", "text/plain", "https://www.youtube.com/watch?v=jNQXAC9IVRw"},
+			{"control: v=<video id> (worked before)", "text/plain", "v=jNQXAC9IVRw"},
+			{"start time: v=<id>&t=10 (the video should start about 10 seconds in)", "text/plain", "v=jNQXAC9IVRw&t=10"},
+			{"playlist with a video: v=<id>&list=<playlist id>", "text/plain", "v=jNQXAC9IVRw&list=PLFgquLnL59alCl_2TQvOiD5Vgm1hCaGSI"},
+			{"playlist only: list=<playlist id>", "text/plain", "list=PLFgquLnL59alCl_2TQvOiD5Vgm1hCaGSI"},
 		})
+		fmt.Println("    (For the playlist tries, a playlist that opens or a 'playlist unavailable' message both tell me the payload was used.)")
 	} else {
 		fmt.Println("\n=== PART 2: YouTube is not in the list, skipped.")
 	}
 
-	// ---------------------------------------------------------------- Part 3: Netflix
-	if nf := find("netflix", "nrdp"); nf != nil {
-		fmt.Println("\n=== PART 3: Netflix. The title id used is only an example and may not exist in your region.")
-		fmt.Println("    A 'title not found' message on the TV still counts as the deep link WORKING, so say so in your answer.")
+	// ---------------------------------------------------------------- Part 3: Prime Video
+	if pv := find("prime", "amazon", "6010"); pv != nil {
+		fmt.Println("\n=== PART 3: Amazon Prime Video. Optional.")
+		fmt.Println("    Needs a title. On the Amazon website open any movie or show's page and copy its address (or its 10-character code,")
+		fmt.Println("    which starts with B0 and sits after /dp/ or /detail/ in the address). Press Enter to skip.")
+		link := ask("    Address or code: ", "")
+		if m := regexp.MustCompile(`\b(B0[A-Z0-9]{8})\b`).FindString(link); m != "" {
+			runTries(pv, []deepTry{
+				{"asin=<code>", "application/x-www-form-urlencoded", "asin=" + m},
+				{"a watch.amazon.com link", "text/plain", "https://watch.amazon.com/detail?asin=" + m},
+				{"contentId=<code>&contentType=video", "application/x-www-form-urlencoded", "contentId=" + m + "&contentType=video"},
+			})
+		} else {
+			fmt.Println("    No 10-character B0... code found, skipped.")
+		}
+	} else {
+		fmt.Println("\n=== PART 3: Prime Video is not in the list, skipped.")
+	}
+
+	// ---------------------------------------------------------------- Part 3b: Netflix, only when signed in
+	if nf := find("netflix", "nrdp"); nf != nil && askYN("\nIs Netflix SIGNED IN on this player? (Last time it was not, which made the Netflix test useless.)", false) {
+		fmt.Println("\n=== PART 3b: Netflix. The title id is only an example. A 'title not available' message on the TV still counts as the deep link WORKING.")
 		runTries(nf, []deepTry{
 			{"title id in a Netflix-style catalog link", "application/x-www-form-urlencoded", "source_type=4&m=http://api-global.netflix.com/catalog/titles/movies/70143836"},
 			{"just a watch URL", "text/plain", "https://www.netflix.com/watch/70143836"},
 		})
-	} else {
-		fmt.Println("\n=== PART 3: Netflix is not in the list, skipped.")
 	}
 
 	// ---------------------------------------------------------------- Part 4: your own tries
