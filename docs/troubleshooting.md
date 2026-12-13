@@ -32,7 +32,7 @@ connects, turn it on by hand once, then reload the integration (*Settings > Devi
 
 These are properties of the player, not bugs (see the protocol notes):
 
-- **Play vs. pause cannot be detected.** `playing` means a disc or app is up: its menu, playing, or paused all look the same.
+- **Play vs. pause cannot be detected.** `playing` means a disc (or the built-in video player) is up: its menu, playing, or paused all look the same. Apps such as Netflix, YouTube and Prime Video are not detected, so the player shows as idle while one is open.
 - **No disc title or artwork** is exposed, only the format.
 - **Polling is deliberately gentle.** The player's network stack gets unreliable under heavy polling or overlapping commands. See [Polling](polling.md).
 - Picking an app in the source list **restarts it** if it is already running.

@@ -33,8 +33,8 @@ async def async_setup_entry(
 class SonyBdpMediaPlayer(SonyBdpEntity, MediaPlayerEntity):
     """The player.
 
-    State is OFF when the player is unreachable, PLAYING when a disc or app is
-    up (menu, playing or paused - the player cannot report which) and IDLE when
+    State is OFF when the player is unreachable, PLAYING when a disc or the built-in
+    video player is up (menu, playing or paused - the player cannot report which; other apps are not seen) and IDLE when
     it is on at its home screen.
     """
 

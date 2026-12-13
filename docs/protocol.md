@@ -104,6 +104,16 @@ Results of the `deeplink` test on a UBP-X700 (DIAL app launch with a payload in 
 - The player lists ten apps, including Amazon Prime Video (`com.sony.iptv.6010`), Spotify, Music Player and Digital Concert Hall. Three
   entries are named "This Service will be terminated on 12/31/2026". All report `allowStop="true"`.
 
+Results of the second `playback`, `extras` and `whichapp` runs on a UBP-X700 (UHD Blu-ray, then Netflix and YouTube open):
+
+- A UHD Blu-ray reports `type=BD`, `mediaType=BD-ROM`, `mediaFormat=UHD` and nothing more. There is no audio codec, HDR, Dolby Vision, frame rate,
+  chapter or position field, in `getStatus` or `getContentInformation`, while playing, paused, after a chapter skip or stopped.
+- 39 read-only page names were tried on the control port (versions, network, settings, HDMI, audio, video, playback, content lists, and so on). All returned 404.
+- With Netflix or YouTube open, `getStatus` has **no** `viewing` block (it only shows the disc in the tray) and `com.sony.videoplayer` stays `stopped`.
+  The only sign of an open app is its own DIAL state (`/apps/<id>` is `running`). So apps are invisible to `getStatus`, and the integration's
+  *Content active* and the media player's `playing` state are only true for discs and the built-in video player.
+- Reading the DIAL state of every app takes about ten requests. One of them (Spotify, right after Netflix was launched) timed out at 4 seconds.
+
 - Conclusion: polling stays the way to read the player. Position and duration, the history list and text entry are still open.
 
 Things worth trying, in the test tool, when someone is ready to investigate: extra options on `register`, a waiting or
