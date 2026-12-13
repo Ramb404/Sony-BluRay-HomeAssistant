@@ -111,7 +111,7 @@ Results of the second `playback`, `extras` and `whichapp` runs on a UBP-X700 (UH
 - 39 read-only page names were tried on the control port (versions, network, settings, HDMI, audio, video, playback, content lists, and so on). All returned 404.
 - With Netflix or YouTube open, `getStatus` has **no** `viewing` block (it only shows the disc in the tray) and `com.sony.videoplayer` stays `stopped`.
   The only sign of an open app is its own DIAL state (`/apps/<id>` is `running`). So apps are invisible to `getStatus`, and the integration's
-  *Content active* and the media player's `playing` state are only true for discs and the built-in video player.
+  the *Activity* sensor and the media player's `playing` state were only true (before app detection was added) for discs and the built-in video player.
 - The integration therefore finds open apps with a periodic DIAL scan (see the troubleshooting page). Reading the DIAL state of every app takes about ten requests. One of them (Spotify, right after Netflix was launched) timed out at 4 seconds.
 
 - Conclusion: polling stays the way to read the player. Position and duration, the history list and text entry are still open.

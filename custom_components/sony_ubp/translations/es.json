@@ -84,7 +84,7 @@
           "scan_interval_off": "Recomendado: 15 o más. Con el reproductor apagado, cada consulta espera a que se agote el tiempo, así que un intervalo más largo está bien. Se permiten valores más bajos bajo tu propia responsabilidad.",
           "auto_discovery": "Si está activada, Home Assistant actualiza la dirección IP guardada cuando el reproductor anuncia una nueva.",
           "quick_start": "Activa esta opción solo si Quick Start está habilitado en los ajustes del reproductor. Entonces un reproductor en espera se mostrará como apagado, y uno que no responde en absoluto (desenchufado o fuera de la red) se mostrará como no disponible. Déjala desactivada si Quick Start está deshabilitado: Home Assistant no puede distinguir entonces esos dos casos y ambos se muestran como apagado.",
-          "show_diagnostic_sensors": "Añade dos sensores, «CERS viewing» y «DIAL video player running», que muestran las señales sin procesar detrás de «Content active». Solo se necesita para solucionar problemas."
+          "show_diagnostic_sensors": "Añade dos sensores, «CERS viewing» y «DIAL video player running», que muestran las señales sin procesar detrás de «Actividad». Solo se necesita para solucionar problemas."
         },
         "sections": {
           "advanced": {
@@ -140,9 +140,6 @@
     "binary_sensor": {
       "power": {
         "name": "Encendido"
-      },
-      "disc_present": {
-        "name": "Disco insertado"
       }
     },
     "sensor": {

@@ -6,6 +6,9 @@
   about once a minute, only while the player is on and no disc is playing, and only checks the open app on normal polls. The media player then shows
   `playing` with the app as its source, and the content started and stopped triggers fire for apps too. The interval is an option under *Advanced*
   (*Configure*), where `0` turns app detection off. See [troubleshooting](docs/troubleshooting.md) for the drawbacks.
+- Removed the **Content active** and **Disc present** binary sensors. The **Activity** sensor (`off` / `home` / `content`) and the **Disc format**
+  sensor (`No disc` or the format) already say the same thing. They disappear from existing players on update; update any automations or
+  dashboards that use them. The **Power** sensor is now a diagnostic entity.
 - The source list no longer includes the player's three "This Service will be terminated on 12/31/2026" entries.
 
 ## v0.1.5

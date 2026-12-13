@@ -419,7 +419,6 @@ async def test_old_single_interval_is_used_as_the_on_interval(
 async def test_entity_names_in_english(hass: HomeAssistant, mock_player: MockPlayer, setup) -> None:
     for platform, key, name in (
         ("binary_sensor", "power", "Power"),
-        ("binary_sensor", "disc_present", "Disc present"),
         ("sensor", "disc_format", "Disc format"),
         ("sensor", "state", "Activity"),
         ("button", "eject", "Eject"),
@@ -613,23 +612,19 @@ async def test_device_triggers_are_listed_and_work(
 
 async def test_state_follows_player(hass: HomeAssistant, mock_player: MockPlayer, setup) -> None:
     mp = entity_id(hass, "media_player", "media_player")
-    active = entity_id(hass, "binary_sensor", "content_active")
     power = entity_id(hass, "binary_sensor", "power")
     disc_fmt = entity_id(hass, "sensor", "disc_format")
-    disc = entity_id(hass, "binary_sensor", "disc_present")
+    activity = entity_id(hass, "sensor", "state")
 
     # On, at the home screen, no disc.
     assert hass.states.get(mp).state == "idle"
     assert hass.states.get(power).state == "on"
-    assert hass.states.get(active).state == "off"
     assert hass.states.get(disc_fmt).state == "No disc"
-    assert hass.states.get(disc).state == "off"
 
     # Disc inserted, not yet entered.
     mock_player.disc = UHD
     await refresh(hass, setup)
     assert hass.states.get(mp).state == "idle"
-    assert hass.states.get(disc).state == "on"
     assert hass.states.get(disc_fmt).state == "UHD BD-ROM"
 
     # Disc plays (viewing + DIAL both up).
@@ -641,7 +636,7 @@ async def test_state_follows_player(hass: HomeAssistant, mock_player: MockPlayer
     assert state.attributes["media_title"] == "UHD BD-ROM"
     assert state.attributes["source"] == "Video Player"
     assert "Netflix" in state.attributes["source_list"]
-    assert hass.states.get(active).state == "on"
+    assert hass.states.get(activity).state == "content"
 
     # DIAL alone is enough (viewing went missing in some firmware/quick-start states).
     mock_player.viewing = False
@@ -659,7 +654,6 @@ async def test_state_follows_player(hass: HomeAssistant, mock_player: MockPlayer
     await refresh(hass, setup)
     assert hass.states.get(mp).state == "off"
     assert hass.states.get(power).state == "off"
-    assert hass.states.get(active).state == "off"
     assert hass.states.get(disc_fmt).state == "unavailable"
 
 
@@ -1108,6 +1102,27 @@ async def test_flow_some_ports_silent_lists_them(hass: HomeAssistant) -> None:
     result = await _fail_setup(hass, {50001: "open", 50002: "timeout"})
     assert result["errors"] == {"base": "device_unavailable"}
     assert result["description_placeholders"]["diagnostic"] == "Port 50002 timeout"
+
+
+async def test_redundant_binary_sensors_are_removed_and_power_is_diagnostic(
+    hass: HomeAssistant, mock_player: MockPlayer
+) -> None:
+    from homeassistant.const import EntityCategory
+
+    entry = make_entry()
+    entry.add_to_hass(hass)
+    registry = er.async_get(hass)
+    for key in ("content_active", "disc_present"):
+        registry.async_get_or_create(
+            "binary_sensor", DOMAIN, f"{MAC}_{key}", config_entry=entry, suggested_object_id=key
+        )
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    for key in ("content_active", "disc_present"):
+        assert registry.async_get_entity_id("binary_sensor", DOMAIN, f"{MAC}_{key}") is None
+    power = registry.async_get(entity_id(hass, "binary_sensor", "power"))
+    assert power.entity_category is EntityCategory.DIAGNOSTIC
+    await hass.config_entries.async_unload(entry.entry_id)
 
 
 async def test_existing_entry_gets_generation_and_device_version(

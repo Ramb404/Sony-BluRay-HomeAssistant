@@ -57,9 +57,9 @@ item under *Settings > Repairs* that asks the question; answering it saves the o
 - *Re-authentication request:* the player forgot Home Assistant. Turn it on and enter the PIN it shows.
 - *Turn on does nothing:* enable **Remote Start**, and make sure Home Assistant is on the same LAN segment as the player.
 - **Two diagnostic sensors are hidden by default:** *CERS viewing* and *DIAL video player running*. They show the raw signals the integration
-  combines into *Content active*, and are only useful when something looks wrong. To add them, open *Settings > Devices & services*, choose
+  combines into the *Activity* sensor, and are only useful when something looks wrong. To add them, open *Settings > Devices & services*, choose
   the player's integration entry, *Configure*, and tick **Show diagnostic sensors**. Untick it to remove them again. Until it is ticked they
-  do not exist, so the device page shows no Diagnostic section. Players set up earlier lose them when the integration updates, and get
+  do not exist, so the device page shows only the Power diagnostic. Players set up earlier lose them when the integration updates, and get
   them back the same way.
 - Download diagnostics from the device page when reporting a problem; the PIN, IP and MAC are redacted.
 
