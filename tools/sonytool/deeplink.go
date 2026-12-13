@@ -141,6 +141,29 @@ func cmdDeeplink(_ []string) {
 			{"playlist only: list=<playlist id>", "text/plain", "list=PLFgquLnL59alCl_2TQvOiD5Vgm1hCaGSI"},
 		})
 		fmt.Println("    (For the playlist tries, a playlist that opens or a 'playlist unavailable' message both tell me the payload was used.)")
+
+		fmt.Println("\n=== PART 2b: YouTube playlists. Tells me whether a playlist opens as a queue, starts at a chosen entry, and whether a Mix works.")
+		const pl = "PLFgquLnL59alCl_2TQvOiD5Vgm1hCaGSI"
+		runTries(yt, []deepTry{
+			{"playlist, third entry: list=<id>&index=3 (should start on entry 3, not entry 1)", "text/plain", "list=" + pl + "&index=3"},
+			{"playlist, entry as a video: v=<id>&list=<id>&index=2", "text/plain", "v=jNQXAC9IVRw&list=" + pl + "&index=2"},
+			{"playlist, form-encoded: list=<id>", "application/x-www-form-urlencoded", "list=" + pl},
+			{"playlist with a start time: list=<id>&t=10", "text/plain", "list=" + pl + "&t=10"},
+			{"Mix (auto-generated, starts with RD): v=<id>&list=RD<id>", "text/plain", "v=jNQXAC9IVRw&list=RDjNQXAC9IVRw"},
+		})
+		fmt.Println("    For each, tell me: did it start playing, did it show a queue or 'Up next' list, and which entry did it start on?")
+
+		fmt.Println("\n    Your own playlist (optional). On youtube.com open any PUBLIC playlist and copy its address (or the code after list=,")
+		fmt.Println("    which starts with PL). Press Enter to skip.")
+		own := ask("    Address or code: ", "")
+		if m := regexp.MustCompile(`(?:list=)?\b((?:PL|OL|UU|FL|LL)[A-Za-z0-9_-]{10,})`).FindStringSubmatch(own); m != nil {
+			runTries(yt, []deepTry{
+				{"your playlist: list=<id>", "text/plain", "list=" + m[1]},
+				{"your playlist, second entry: list=<id>&index=2", "text/plain", "list=" + m[1] + "&index=2"},
+			})
+		} else if own != "" {
+			fmt.Println("    No playlist code found in that, skipped.")
+		}
 	} else {
 		fmt.Println("\n=== PART 2: YouTube is not in the list, skipped.")
 	}
