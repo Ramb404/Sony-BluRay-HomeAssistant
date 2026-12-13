@@ -9,7 +9,7 @@
 - Removed the **Content active** and **Disc present** binary sensors. The **Activity** sensor (`off` / `home` / `content`) and the **Disc format**
   sensor (`No disc` or the format) already say the same thing. They disappear from existing players on update; update any automations or
   dashboards that use them. The **Power** sensor is now a diagnostic sensor, hidden until *Show diagnostic sensors* is ticked, like the CERS and DIAL ones.
-- The source list no longer includes the player's three "This Service will be terminated on 12/31/2026" entries.
+- Apps that share a name (the player's three "This Service will be terminated on 12/31/2026" placeholders) now each appear in the source list, with the end of their id added to tell them apart. They were collapsing into one entry.
 - Test tool version 15: the `deeplink` command now also tests YouTube playlists (a playlist alone, starting at a chosen entry, with a start time, a Mix, and one of your own).
 
 ## v0.1.5

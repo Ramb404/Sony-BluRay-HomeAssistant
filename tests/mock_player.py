@@ -27,6 +27,7 @@ APPS = """<?xml version="1.0" encoding="UTF-8"?>
   <app><id>com.sony.iptv.type.NRDP</id><name>Netflix</name></app>
   <app><id>com.sony.iptv.type.ytleanback</id><name>YouTube</name></app>
   <app><id>com.sony.iptv.2351</id><name>This Service will be terminated on 12/31/2026</name></app>
+  <app><id>com.sony.iptv.5836</id><name>This Service will be terminated on 12/31/2026</name></app>
 </service>"""
 
 DIAL = """<?xml version="1.0" encoding="UTF-8"?>

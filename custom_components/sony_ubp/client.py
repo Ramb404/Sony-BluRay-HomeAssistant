@@ -382,7 +382,7 @@ class SonyBdpClient:
         if status != 200:
             raise SonyBdpCommandError(f"appslist returned HTTP {status}")
         root = _parse_xml(body)
-        apps: dict[str, str] = {}
+        found: list[tuple[str, str]] = []
         for app in root.iter():
             if _local(app.tag) != "app":
                 continue
@@ -392,9 +392,14 @@ class SonyBdpClient:
                     app_id = (child.text or "").strip()
                 elif _local(child.tag) == "name":
                     name = (child.text or "").strip()
-            if app_id and name and "will be terminated" not in name.lower():
-                apps[name] = app_id
-        return apps
+            if app_id and name:
+                found.append((name, app_id))
+        # Apps can share a name (Sony's retiring placeholder services do). Add the short id to those
+        # so none of them is lost from the {name: id} map.
+        counts = {n: sum(1 for m, _ in found if m == n) for n, _ in found}
+        return {
+            (f"{n} ({i.rsplit('.', 1)[-1]})" if counts[n] > 1 else n): i for n, i in found
+        }
 
     async def launch_app(self, app_id: str, payload: str = "") -> None:
         """DIAL launch. Note: restarts the app if it is already running.

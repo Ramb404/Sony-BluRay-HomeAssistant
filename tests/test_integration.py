@@ -521,12 +521,14 @@ async def test_app_detection_can_be_turned_off(hass: HomeAssistant, mock_player:
     assert hass.states.get(entity_id(hass, "media_player", "media_player")).state == "idle"
 
 
-async def test_dead_services_are_not_listed_as_sources(
+async def test_same_named_services_are_all_listed_as_sources(
     hass: HomeAssistant, mock_player: MockPlayer, setup
 ) -> None:
     sources = hass.states.get(entity_id(hass, "media_player", "media_player")).attributes["source_list"]
     assert "Netflix" in sources
-    assert not any("terminated" in s for s in sources)
+    dead = [s for s in sources if "terminated" in s]
+    assert len(dead) == 2  # same name, told apart by their ids
+    assert len(set(dead)) == 2
 
 
 # --------------------------------------------------------------------- events
