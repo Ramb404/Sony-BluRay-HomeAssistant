@@ -85,6 +85,18 @@
           "auto_discovery": "Lorsque cette option est activée, Home Assistant met à jour l'adresse IP enregistrée si le lecteur en annonce une nouvelle.",
           "quick_start": "Activez cette option uniquement si Quick Start est activé dans les réglages du lecteur. Un lecteur en veille s'affiche alors comme éteint, et un lecteur qui ne répond pas du tout (débranché ou hors du réseau) s'affiche comme indisponible. Laissez-la désactivée si Quick Start est désactivé : Home Assistant ne peut alors pas distinguer ces deux cas, et les deux s'affichent comme éteint.",
           "show_diagnostic_sensors": "Ajoute deux capteurs, « CERS viewing » et « DIAL video player running », qui montrent les signaux bruts derrière « Content active ». Utile uniquement pour le dépannage."
+        },
+        "sections": {
+          "advanced": {
+            "name": "Avancé",
+            "description": "Réglages que la plupart des gens n'ont jamais besoin de modifier.",
+            "data": {
+              "app_scan_interval": "Chercher une application ouverte toutes les (secondes, 0 = jamais)"
+            },
+            "data_description": {
+              "app_scan_interval": "Tant qu'aucun disque n'est en lecture, l'intégration cherche une application ouverte (Netflix, YouTube, Prime Video et d'autres) en interrogeant le lecteur sur chaque application, soit une dizaine de requêtes, une fois par ce nombre de secondes. Quand une application est trouvée, seule celle-ci est vérifiée à chaque interrogation normale. Inconvénients : la pile réseau du lecteur est fragile et cela représente du trafic en plus ; une application lente peut retarder une mise à jour de quelques secondes ; et une application qui vient de s'ouvrir peut mettre jusqu'à ce délai à être détectée. Mettez 0 pour désactiver : les applications ne sont alors pas détectées et le lecteur apparaît inactif pendant qu'une application est ouverte. Recommandé : 60 ou plus."
+            }
+          }
         }
       }
     }

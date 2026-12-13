@@ -20,6 +20,7 @@ from homeassistant.config_entries import (
 )
 from homeassistant.const import CONF_HOST
 from homeassistant.core import callback
+from homeassistant.data_entry_flow import section
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.service_info.ssdp import (
     ATTR_UPNP_FRIENDLY_NAME,
@@ -37,6 +38,7 @@ from .client import (
 )
 from .const import (
     CLIENT_NAME,
+    CONF_APP_SCAN_INTERVAL,
     CONF_AUTO_DISCOVERY,
     CONF_CLIENT_ID,
     CONF_MAC,
@@ -50,6 +52,7 @@ from .const import (
     CONF_SCAN_INTERVAL_ON,
     CONF_SHOW_DIAGNOSTICS,
     DEFAULT_SCAN_INTERVAL_OFF,
+    DEFAULT_APP_SCAN_INTERVAL,
     DEFAULT_SCAN_INTERVAL_ON,
     DOMAIN,
     IRCC_SSDP_ST,
@@ -453,7 +456,10 @@ class SonyBdpOptionsFlow(OptionsFlow):
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
         if user_input is not None:
-            return self.async_create_entry(data=user_input)
+            # The advanced settings are shown in a collapsible section but stored flat, like the others.
+            flat = {k: v for k, v in user_input.items() if k != "advanced"}
+            flat.update(user_input.get("advanced", {}))
+            return self.async_create_entry(data=flat)
         options = self.config_entry.options
         return self.async_show_form(
             step_id="init",
@@ -484,6 +490,19 @@ class SonyBdpOptionsFlow(OptionsFlow):
                         CONF_SHOW_DIAGNOSTICS,
                         default=options.get(CONF_SHOW_DIAGNOSTICS, False),
                     ): bool,
+                    vol.Required("advanced"): section(
+                        vol.Schema(
+                            {
+                                vol.Required(
+                                    CONF_APP_SCAN_INTERVAL,
+                                    default=options.get(
+                                        CONF_APP_SCAN_INTERVAL, DEFAULT_APP_SCAN_INTERVAL
+                                    ),
+                                ): vol.All(vol.Coerce(int), vol.Range(min=0, max=3600)),
+                            }
+                        ),
+                        {"collapsed": True},
+                    ),
                 }
             ),
         )

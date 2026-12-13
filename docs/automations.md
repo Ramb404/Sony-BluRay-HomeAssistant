@@ -11,7 +11,7 @@ started, and nothing fires while the player cannot be reached.
 | `power_off` | The player went from on to off. |
 | `disc_inserted` | A disc went in. The event data has a `disc_format` field, such as `UHD BD-ROM`. |
 | `disc_removed` | A disc came out. It also has `disc_format`. Swapping discs gives `disc_removed` then `disc_inserted`. |
-| `content_started` | A disc (or the player's built-in video player) came up: menu, playing or paused, the player cannot say which. Apps such as Netflix and YouTube are not detected. |
+| `content_started` | A disc, the built-in video player or an app came up: menu, playing or paused, the player cannot say which. Apps are found by a periodic check, so they can be noticed up to a minute late (see [troubleshooting](troubleshooting.md)). |
 | `content_stopped` | Back at the Home screen. |
 
 Power events do not also report a disc coming or going. Turning the player on with a disc inside does not fire `disc_inserted`.

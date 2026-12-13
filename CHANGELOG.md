@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+- The integration now notices when an app (Netflix, YouTube, Prime Video and others) is open. The player does not report this, so it asks about each app
+  about once a minute, only while the player is on and no disc is playing, and only checks the open app on normal polls. The media player then shows
+  `playing` with the app as its source, and the content started and stopped triggers fire for apps too. The interval is an option under *Advanced*
+  (*Configure*), where `0` turns app detection off. See [troubleshooting](docs/troubleshooting.md) for the drawbacks.
+- The source list no longer includes the player's three "This Service will be terminated on 12/31/2026" entries.
+
 ## v0.1.5
 
 - The minimum Home Assistant version is now **2025.3.0** (it was listed as 2024.11.0, but the integration does not load before 2025.3). The

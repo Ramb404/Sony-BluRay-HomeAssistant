@@ -32,7 +32,7 @@ connects, turn it on by hand once, then reload the integration (*Settings > Devi
 
 These are properties of the player, not bugs (see the protocol notes):
 
-- **Play vs. pause cannot be detected.** `playing` means a disc (or the built-in video player) is up: its menu, playing, or paused all look the same. Apps such as Netflix, YouTube and Prime Video are not detected, so the player shows as idle while one is open.
+- **Play vs. pause cannot be detected.** `playing` means a disc or an app is up: its menu, playing, or paused all look the same.
 - **No disc title or artwork** is exposed, only the format.
 - **Polling is deliberately gentle.** The player's network stack gets unreliable under heavy polling or overlapping commands. See [Polling](polling.md).
 - Picking an app in the source list **restarts it** if it is already running.
@@ -62,3 +62,20 @@ item under *Settings > Repairs* that asks the question; answering it saves the o
   do not exist, so the device page shows no Diagnostic section. Players set up earlier lose them when the integration updates, and get
   them back the same way.
 - Download diagnostics from the device page when reporting a problem; the PIN, IP and MAC are redacted.
+
+## Open apps (Netflix, YouTube, Prime Video and others)
+
+The player does not say which app is open. The only sign is each app's own status, and reading it takes one request per app (about ten),
+so the integration does this sparingly:
+
+- It only looks while the player is on and no disc or built-in video player is playing, and then once per **Look for an open app every**
+  seconds (*Configure > Advanced*, 60 by default).
+- When an app is found, the media player shows `playing` with the app as its source, and only that app is checked on each normal poll until it closes.
+- When the setting is `0`, apps are never looked for and the player shows as idle while one is open.
+
+Drawbacks of looking for apps:
+
+- The player's network stack is fragile and the scan is extra traffic, about ten requests per interval. A very small interval is at your own risk.
+- One slow app can delay an update by a few seconds. In testing, one app (Spotify) once took longer than 4 seconds to answer.
+- A newly opened app can take up to the interval to be noticed. While the player is idle it can therefore show as idle for up to a minute after you open an app.
+- Apps that are not in the player's app list are never found. Apps that stop without the player noticing can show as open until the next poll.

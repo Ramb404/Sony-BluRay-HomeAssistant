@@ -85,6 +85,18 @@
           "auto_discovery": "Si está activada, Home Assistant actualiza la dirección IP guardada cuando el reproductor anuncia una nueva.",
           "quick_start": "Activa esta opción solo si Quick Start está habilitado en los ajustes del reproductor. Entonces un reproductor en espera se mostrará como apagado, y uno que no responde en absoluto (desenchufado o fuera de la red) se mostrará como no disponible. Déjala desactivada si Quick Start está deshabilitado: Home Assistant no puede distinguir entonces esos dos casos y ambos se muestran como apagado.",
           "show_diagnostic_sensors": "Añade dos sensores, «CERS viewing» y «DIAL video player running», que muestran las señales sin procesar detrás de «Content active». Solo se necesita para solucionar problemas."
+        },
+        "sections": {
+          "advanced": {
+            "name": "Avanzado",
+            "description": "Ajustes que la mayoría de la gente nunca necesita cambiar.",
+            "data": {
+              "app_scan_interval": "Buscar una aplicación abierta cada (segundos, 0 = nunca)"
+            },
+            "data_description": {
+              "app_scan_interval": "Mientras no se reproduzca ningún disco, la integración busca una aplicación abierta (Netflix, YouTube, Prime Video y otras) preguntando al reproductor por cada aplicación, unas diez peticiones, una vez cada este número de segundos. Cuando se encuentra una aplicación, en cada consulta normal solo se comprueba esa aplicación. Inconvenientes: la pila de red del reproductor es frágil y esto es tráfico adicional; una aplicación lenta puede retrasar una actualización unos segundos; y una aplicación recién abierta puede tardar hasta este tiempo en detectarse. Pon 0 para desactivarlo: entonces no se detectan las aplicaciones y el reproductor aparece inactivo mientras hay una abierta. Recomendado: 60 o más."
+            }
+          }
         }
       }
     }

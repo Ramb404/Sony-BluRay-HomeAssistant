@@ -392,7 +392,7 @@ class SonyBdpClient:
                     app_id = (child.text or "").strip()
                 elif _local(child.tag) == "name":
                     name = (child.text or "").strip()
-            if app_id and name:
+            if app_id and name and "will be terminated" not in name.lower():
                 apps[name] = app_id
         return apps
 

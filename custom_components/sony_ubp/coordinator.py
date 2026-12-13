@@ -35,18 +35,22 @@ from .client import (
 )
 from .const import (
     BOOST_INTERVAL,
+    APP_SCAN_GAP,
     BOOST_SECONDS,
+    CONF_APP_SCAN_INTERVAL,
     CONF_MAC,
     CONF_QUICK_START,
     CONF_SCAN_INTERVAL,
     CONF_SCAN_INTERVAL_OFF,
     CONF_SCAN_INTERVAL_ON,
+    DEFAULT_APP_SCAN_INTERVAL,
     DEFAULT_SCAN_INTERVAL_OFF,
     DEFAULT_SCAN_INTERVAL_ON,
     DOMAIN,
     EVENT_PLAYER,
     RECOMMENDED_MIN_INTERVAL_OFF,
     RECOMMENDED_MIN_INTERVAL_ON,
+    VIDEO_APP_ID,
     WAKE_COOLDOWN,
     YOUTUBE_APP_ID,
     YOUTUBE_APP_NAME,
@@ -63,14 +67,16 @@ class SonyBdpData:
     viewing: bool = False
     disc: dict[str, str] | None = None
     dial_running: bool = False
+    # Display name of an open app (Netflix, YouTube ...), found by asking DIAL about each app. See _detect_app.
+    app: str | None = None
     # False only with Quick Start enabled: the player does not answer at all, so it is
     # unplugged or off the network rather than in standby.
     reachable: bool = True
 
     @property
     def content_active(self) -> bool:
-        """A disc/app is up (menu, playing or paused - the player cannot say which)."""
-        return self.ready and (self.viewing or self.dial_running)
+        """A disc or an app is up (menu, playing or paused - the player cannot say which)."""
+        return self.ready and (self.viewing or self.dial_running or self.app is not None)
 
     @property
     def disc_format(self) -> str | None:
@@ -120,6 +126,11 @@ class SonyBdpCoordinator(DataUpdateCoordinator[SonyBdpData]):
         )
         self.client = client
         self.quick_start: bool = bool(options.get(CONF_QUICK_START, False))
+        self.app_scan_interval: float = float(
+            options.get(CONF_APP_SCAN_INTERVAL, DEFAULT_APP_SCAN_INTERVAL)
+        )
+        self._running_app: str | None = None
+        self._last_app_scan: float | None = None
         # Kept only for the diagnostics download: what the last failed poll looked like.
         self.last_failure: dict[str, str] | None = None
         self.last_success: str | None = None
@@ -172,6 +183,7 @@ class SonyBdpCoordinator(DataUpdateCoordinator[SonyBdpData]):
         except SonyBdpAuthError as err:
             raise ConfigEntryAuthFailed("Pairing with the player was lost") from err
         except SonyBdpConnectionError as err:
+            self._running_app = None
             # Off, asleep or still booting: a normal state, not an error.
             self.last_failure = {
                 "time": dt_util.utcnow().isoformat(timespec="seconds"),
@@ -189,12 +201,48 @@ class SonyBdpCoordinator(DataUpdateCoordinator[SonyBdpData]):
                 self.apps = await self.client.list_apps()
             except SonyBdpError as err:
                 _LOGGER.debug("Could not load the app list yet: %s", err)
+        app = await self._detect_app(status["viewing"], dial == "running")
         return SonyBdpData(
             ready=True,
             viewing=status["viewing"],
             disc=status["disc"],
             dial_running=dial == "running",
+            app=app,
         )
+
+    async def _detect_app(self, viewing: bool, video_player_running: bool) -> str | None:
+        """The open app's name, or None.
+
+        The player does not say which app is open; the only sign is each app's own DIAL state, which
+        costs one request per app (about ten). So this is gentle:
+        - nothing is asked while a disc or the video player is up, or when the option is 0;
+        - while no app is known, every app is checked once per app_scan_interval;
+        - once an app is found, only that app is checked on each normal poll, until it closes.
+        """
+        if self.app_scan_interval <= 0 or not self.apps:
+            return None
+        if viewing or video_player_running:
+            self._running_app = None
+            return None
+        if self._running_app is not None:
+            app_id = self.apps.get(self._running_app)
+            if app_id and await self.client.dial_state(app_id) == "running":
+                return self._running_app
+            self._running_app = None
+            self._last_app_scan = time.monotonic()
+            return None
+        now = time.monotonic()
+        if self._last_app_scan is not None and now - self._last_app_scan < self.app_scan_interval:
+            return None
+        self._last_app_scan = now
+        for name, app_id in sorted(self.apps.items()):
+            if app_id == VIDEO_APP_ID:
+                continue
+            if await self.client.dial_state(app_id) == "running":
+                self._running_app = name
+                return name
+            await asyncio.sleep(APP_SCAN_GAP)
+        return None
 
     async def _standby_answers(self, err: SonyBdpConnectionError) -> bool:
         """With Quick Start on, a player in standby still answers on the network.

@@ -33,8 +33,9 @@ async def async_setup_entry(
 class SonyBdpMediaPlayer(SonyBdpEntity, MediaPlayerEntity):
     """The player.
 
-    State is OFF when the player is unreachable, PLAYING when a disc or the built-in
-    video player is up (menu, playing or paused - the player cannot report which; other apps are not seen) and IDLE when
+    State is OFF when the player is unreachable, PLAYING when a disc, the built-in
+    video player or an app is up (menu, playing or paused - the player cannot report which; apps are only
+    found by the periodic app check, see the app_scan_interval option) and IDLE when
     it is on at its home screen.
     """
 
@@ -65,12 +66,18 @@ class SonyBdpMediaPlayer(SonyBdpEntity, MediaPlayerEntity):
     @property
     def media_title(self) -> str | None:
         data = self.coordinator.data
-        return data.disc_format if data.ready else None
+        if not data.ready or data.app is not None:
+            return None
+        return data.disc_format
 
     @property
     def source(self) -> str | None:
         data = self.coordinator.data
-        return VIDEO_APP_NAME if data.ready and data.dial_running else None
+        if not data.ready:
+            return None
+        if data.app is not None:
+            return data.app
+        return VIDEO_APP_NAME if data.dial_running else None
 
     @property
     def source_list(self) -> list[str] | None:

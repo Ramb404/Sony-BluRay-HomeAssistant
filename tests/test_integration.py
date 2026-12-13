@@ -33,6 +33,7 @@ from custom_components.sony_ubp.const import (
     CONF_QUICK_START,
     CONF_SCAN_INTERVAL,
     CONF_SCAN_INTERVAL_OFF,
+    CONF_APP_SCAN_INTERVAL,
     CONF_SCAN_INTERVAL_ON,
     CONF_SHOW_DIAGNOSTICS,
     DOMAIN,
@@ -323,6 +324,7 @@ async def test_options_flow_toggles_discovery(
             CONF_SCAN_INTERVAL_ON: 20,
             CONF_SCAN_INTERVAL_OFF: 60,
             CONF_AUTO_DISCOVERY: False,
+            "advanced": {CONF_APP_SCAN_INTERVAL: 90},
         },
     )
     assert result["type"] is FlowResultType.CREATE_ENTRY
@@ -333,6 +335,7 @@ async def test_options_flow_toggles_discovery(
         CONF_AUTO_DISCOVERY: False,
         CONF_QUICK_START: False,
         CONF_SHOW_DIAGNOSTICS: False,
+        CONF_APP_SCAN_INTERVAL: 90,  # stored flat although it is entered in the Advanced section
     }
 
 
@@ -342,7 +345,12 @@ async def test_options_flow_accepts_values_below_the_recommendation(
     result = await hass.config_entries.options.async_init(setup.entry_id)
     result = await hass.config_entries.options.async_configure(
         result["flow_id"],
-        {CONF_SCAN_INTERVAL_ON: 1, CONF_SCAN_INTERVAL_OFF: 2, CONF_AUTO_DISCOVERY: True},
+        {
+            CONF_SCAN_INTERVAL_ON: 1,
+            CONF_SCAN_INTERVAL_OFF: 2,
+            CONF_AUTO_DISCOVERY: True,
+            "advanced": {CONF_APP_SCAN_INTERVAL: 60},
+        },
     )
     assert result["type"] is FlowResultType.CREATE_ENTRY
     await hass.async_block_till_done()
@@ -432,6 +440,83 @@ async def test_entity_names_follow_the_language(
     state = hass.states.get(entity_id(hass, "sensor", "disc_format"))
     assert state.attributes["friendly_name"] == "UBP-X700 Disc-Format"
     await hass.config_entries.async_unload(entry.entry_id)
+
+
+# ------------------------------------------------------------------- app detection
+
+NETFLIX = "com.sony.iptv.type.NRDP"
+
+
+async def test_open_apps_are_found_gently(hass: HomeAssistant, mock_player: MockPlayer, setup) -> None:
+    coordinator = setup.runtime_data
+    player = entity_id(hass, "media_player", "media_player")
+    events: list[str] = []
+    hass.bus.async_listen(EVENT_PLAYER, lambda e: events.append(e.data["type"]))
+
+    # Nothing open: the media player is idle.
+    assert hass.states.get(player).state == "idle"
+
+    # An app opens. It is found at the next scan, and the player counts as playing.
+    mock_player.app_states[NETFLIX] = "running"
+    coordinator._last_app_scan = None
+    await refresh(hass, setup)
+    state = hass.states.get(player)
+    assert state.state == "playing"
+    assert state.attributes["source"] == "Netflix"
+    assert events == ["content_started"]
+
+    # While it is open only that app is checked, on every normal poll.
+    mock_player.dial_requests.clear()
+    await refresh(hass, setup)
+    assert sorted(mock_player.dial_requests) == sorted(["com.sony.videoplayer", NETFLIX])
+
+    # It closes: back to idle, and the other apps are not asked about right away.
+    mock_player.app_states.clear()
+    mock_player.dial_requests.clear()
+    await refresh(hass, setup)
+    assert hass.states.get(player).state == "idle"
+    assert events == ["content_started", "content_stopped"]
+    await refresh(hass, setup)
+    assert set(mock_player.dial_requests) == {"com.sony.videoplayer", NETFLIX}
+
+    # They are asked about again once the interval has passed.
+    mock_player.dial_requests.clear()
+    coordinator._last_app_scan = None
+    await refresh(hass, setup)
+    assert "com.sony.iptv.type.ytleanback" in mock_player.dial_requests
+
+
+async def test_apps_are_not_scanned_while_a_disc_plays(
+    hass: HomeAssistant, mock_player: MockPlayer, setup
+) -> None:
+    coordinator = setup.runtime_data
+    mock_player.viewing = True
+    mock_player.disc = UHD
+    mock_player.app_states[NETFLIX] = "running"
+    coordinator._last_app_scan = None
+    mock_player.dial_requests.clear()
+    await refresh(hass, setup)
+    assert mock_player.dial_requests == ["com.sony.videoplayer"]
+    assert coordinator.data.app is None
+
+
+async def test_app_detection_can_be_turned_off(hass: HomeAssistant, mock_player: MockPlayer, setup) -> None:
+    coordinator = setup.runtime_data
+    coordinator.app_scan_interval = 0
+    mock_player.app_states[NETFLIX] = "running"
+    coordinator._last_app_scan = None
+    mock_player.dial_requests.clear()
+    await refresh(hass, setup)
+    assert mock_player.dial_requests == ["com.sony.videoplayer"]
+    assert hass.states.get(entity_id(hass, "media_player", "media_player")).state == "idle"
+
+
+async def test_dead_services_are_not_listed_as_sources(
+    hass: HomeAssistant, mock_player: MockPlayer, setup
+) -> None:
+    sources = hass.states.get(entity_id(hass, "media_player", "media_player")).attributes["source_list"]
+    assert "Netflix" in sources
+    assert not any("terminated" in s for s in sources)
 
 
 # --------------------------------------------------------------------- events

@@ -26,6 +26,7 @@ APPS = """<?xml version="1.0" encoding="UTF-8"?>
   <app><id>com.sony.videoplayer</id><name>Video Player</name></app>
   <app><id>com.sony.iptv.type.NRDP</id><name>Netflix</name></app>
   <app><id>com.sony.iptv.type.ytleanback</id><name>YouTube</name></app>
+  <app><id>com.sony.iptv.2351</id><name>This Service will be terminated on 12/31/2026</name></app>
 </service>"""
 
 DIAL = """<?xml version="1.0" encoding="UTF-8"?>
@@ -48,6 +49,8 @@ class MockPlayer:
         self.viewing = False
         self.disc: dict[str, str] | None = None
         self.dial = "stopped"
+        self.app_states: dict[str, str] = {}
+        self.dial_requests: list[str] = []
         self.ircc: list[str] = []
         self.launched: list[str] = []
         self.launch_bodies: list[str] = []
@@ -120,7 +123,10 @@ class MockPlayer:
         return web.Response(text=APPS, content_type="text/xml")
 
     async def _dial(self, request: web.Request) -> web.Response:
-        return web.Response(text=DIAL.format(state=self.dial), content_type="text/xml")
+        app_id = request.match_info["app_id"]
+        self.dial_requests.append(app_id)
+        state = self.dial if app_id == "com.sony.videoplayer" else self.app_states.get(app_id, "stopped")
+        return web.Response(text=DIAL.format(state=state), content_type="text/xml")
 
     async def _launch(self, request: web.Request) -> web.Response:
         self.launched.append(request.match_info["app_id"])

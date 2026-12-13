@@ -13,6 +13,7 @@ CONF_SCAN_INTERVAL = "scan_interval"  # legacy single option, read as the "on" i
 CONF_SCAN_INTERVAL_ON = "scan_interval_on"
 CONF_SCAN_INTERVAL_OFF = "scan_interval_off"
 CONF_AUTO_DISCOVERY = "auto_discovery"
+CONF_APP_SCAN_INTERVAL = "app_scan_interval"  # seconds between looks for an open app, 0 = never
 CONF_SHOW_DIAGNOSTICS = "show_diagnostic_sensors"  # add the raw CERS and DIAL sensors
 CONF_QUICK_START = "quick_start"  # the user has Quick Start enabled on the player
 
@@ -109,3 +110,7 @@ EVENT_TYPES = [
 # The player's YouTube app (DIAL). A launch with "v=<video id>" in the body opens that video.
 YOUTUBE_APP_ID = "com.sony.iptv.type.ytleanback"
 YOUTUBE_APP_NAME = "YouTube"
+
+# Looking for an open app (Netflix, YouTube ...) means asking the player about each app, so it is done sparingly.
+DEFAULT_APP_SCAN_INTERVAL = 60
+APP_SCAN_GAP = 0.25  # seconds between the requests of one scan
