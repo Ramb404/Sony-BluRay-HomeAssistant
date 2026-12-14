@@ -3,10 +3,45 @@
 [![Hassfest](https://github.com/Ramb404/Sony-BluRay-HomeAssistant/actions/workflows/hassfest.yml/badge.svg)](https://github.com/Ramb404/Sony-BluRay-HomeAssistant/actions/workflows/hassfest.yml)
 [![HACS Validation](https://github.com/Ramb404/Sony-BluRay-HomeAssistant/actions/workflows/hacs.yml/badge.svg)](https://github.com/Ramb404/Sony-BluRay-HomeAssistant/actions/workflows/hacs.yml)
 [![Tests](https://github.com/Ramb404/Sony-BluRay-HomeAssistant/actions/workflows/tests.yml/badge.svg)](https://github.com/Ramb404/Sony-BluRay-HomeAssistant/actions/workflows/tests.yml)
+[![Open your Home Assistant instance and open a repository inside the Home Assistant Community Store.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=Ramb404&repository=Sony-BluRay-HomeAssistant&category=integration)
 
-[![Open your Home Assistant instance and show the Sony UBP / BDP-CE integration inside the Home Assistant Community Store.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=Ramb404&repository=Sony-BluRay-HomeAssistant&category=integration)
+Local IP control for Sony Blu-ray players. No cloud, no
+extra dependencies. Used the protocol notes from [kevinclark/sony-bdp-ip](https://github.com/kevinclark/sony-bdp-ip/blob/main/docs/PROTOCOL.md) as a reference to understand the device's network interface, then independently determined the commands, status handling, and implementation details through testing and exploration.
 
-1. In HACS, search for **Sony UBP** (or use the button above), download it and restart Home Assistant.
+## What you get
+
+| Entity | What it does |
+| --- | --- |
+| `media_player` | Power on/off, play, pause, stop, next, previous, **app launcher** (source list), `play_media` for YouTube, `sony_ubp.eject` service. State is `off`, `idle` (home screen) or `playing` (a disc or an app is up; apps are found by a periodic check you can change or turn off, see [troubleshooting](docs/troubleshooting.md)). |
+| `remote` | Every button on the player's remote via `remote.send_command` (`Play`, `TopMenu`, `Num5`, `Netflix`, ...). Case-insensitive; raw IRCC codes also work. Supports `num_repeats` and `delay_secs`, and `PlayYouTube:<video, playlist or link>` to open a specific YouTube video or playlist (also via `media_player.play_media`). See [Remote commands](docs/remote-commands.md) for the full list of commands. |
+| `binary_sensor` | None by default. If you turn on *Show diagnostic sensors* in the options you get three diagnostics: **Power**, and the raw CERS `viewing` and DIAL signals (see [troubleshooting](docs/troubleshooting.md)). |
+| `sensor` | **Disc format** (e.g. `UHD BD-ROM`, `DVD VIDEO`, `No disc`) and **Activity** (`off` / `home` / `content`). |
+| `button` | Eject, Home, Top menu. |
+
+Automation triggers (no extra entities): power on or off, disc inserted or removed, content started or stopped. See [automations](docs/automations.md).
+
+## Supported Devices
+
+This integration has been on the following models. **Only these models are confirmed to work**:
+
+| Model | Status |
+| --- | --- |
+| Sony UBP-X700 | Works. Everything tested. |
+| Sony BDP-S3700 | Works. Everything tested. |
+
+Other players may work but are **untested**. A player that is not on this list may fail to set up. Players released around the same time are expected to function properly.
+
+### Currently not working
+
+- **Sony BDP-S470:** setup fails with "could not reach the player". This model is **not currently supported**. Support is being looked into.
+
+Not sure about your model, or it isn't listed? Run the test tool and open an issue with its report. It takes about 10 minutes and is the fastest way to get a model added: see [testing](docs/testing.md).
+
+Using this with a player that is not in this list? Please [open an issue](https://github.com/Ramb404/Sony-BluRay-HomeAssistant/issues/new/choose) with the model number and whether it works.
+
+## Quick install
+
+1. In HACS, search for **Sony UBP** (or use the HACS button at the top), download it and restart Home Assistant.
 2. Turn the player **on**, then add the integration with the button below, or go to *Settings > Devices & services > Add integration > Sony UBP / BDP-CE*.
 
    [![Open your Home Assistant instance and start setting up a new integration.](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=sony_ubp)
