@@ -15,7 +15,7 @@
 - **Show diagnostic sensors** moved into the Advanced section of the options.
 - The recommended minimum for the polling interval while off is now 10 seconds (was 15).
 - Device triggers no longer depend on Home Assistant's internal event-trigger module, which may have stopped them being listed on newer Home Assistant versions.
-- Test tool version 15: the `deeplink` command now also tests YouTube playlists (a playlist alone, starting at a chosen entry, with a start time, a Mix, and one of your own).
+- Test tool version 16: new `tray` command presses Eject for you and records what the player reports while the tray opens and closes, to find out whether the tray position can be read. Version 15: the `deeplink` command now also tests YouTube playlists (a playlist alone, starting at a chosen entry, with a start time, a Mix, and one of your own).
 
 ## v0.1.5
 

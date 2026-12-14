@@ -1068,6 +1068,8 @@ const help = `Commands
   deeplink                 guided test: does the app launcher accept a payload that opens one specific
                            YouTube video / Netflix title? needs no pairing, saves a file to Downloads
   whichapp                 guided test: does the player name the app that is open? needs pairing, saves a file
+  tray                     guided test: can the tray position (open / closed) be read? presses Eject for you,
+                           needs pairing, saves a file to Downloads
   dlna                     read-only look at the network-playback side, plus an optional test video; saves a file
   tcp <port> [text]        raw TCP poke, e.g. tcp 50004
   paths <port>             gently GET a list of common paths on a port, one at a time
@@ -1140,6 +1142,8 @@ func dispatch(cmd string, a []string) bool {
 		cmdWhichApp(a)
 	case "dlna":
 		cmdDlna(a)
+	case "tray":
+		cmdTray(a)
 	case "tcp":
 		cmdTCP(a)
 	case "paths":
