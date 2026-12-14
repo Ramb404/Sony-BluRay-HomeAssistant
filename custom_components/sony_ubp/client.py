@@ -117,12 +117,73 @@ def youtube_video_id(value: str) -> str:
     raise InvalidVideoError(value)
 
 
+_YOUTUBE_PLAYLIST = re.compile(r"^(?:PL|OL|UU|FL|LL)[A-Za-z0-9_-]{16,}$")
+_YOUTUBE_TIME = re.compile(r"^(?:(\d+)h)?(?:(\d+)m)?(?:(\d+)s?)?$", re.IGNORECASE)
+
+
+def _youtube_seconds(text: str) -> int | None:
+    """A start time such as 90, 90s or 1m30s as seconds, None if it is not one."""
+    match = _YOUTUBE_TIME.match(text.strip())
+    if not text.strip() or match is None:
+        return None
+    hours, minutes, seconds = (int(g) if g else 0 for g in match.groups())
+    return hours * 3600 + minutes * 60 + seconds
+
+
+def youtube_payload(value: str) -> str:
+    """The DIAL launch payload for a video id, playlist id or YouTube link.
+
+    Tested on a UBP-X700: ``v=<id>`` opens a video, ``t=<seconds>`` starts it partway in, ``list=<id>`` alone opens
+    the playlist at ``index`` (or its first entry), and ``v`` plus ``list`` plays the video and then carries on
+    through the playlist. ``t`` and ``index`` are ignored by the player in the other combinations, so they are
+    only sent where they work. Auto-generated Mixes (list ids starting RD) are not built from an id, so they
+    are dropped and the video plays alone.
+    """
+    text = value.strip()
+    video = playlist = ""
+    index = start = None
+    if _YOUTUBE_ID.match(text):
+        video = text
+    elif _YOUTUBE_PLAYLIST.match(text):
+        playlist = text
+    else:
+        url = urlparse(text if "//" in text else f"//{text}")
+        host = (url.hostname or "").lower()
+        for prefix in ("www.", "m.", "music."):
+            host = host.removeprefix(prefix)
+        if host not in ("youtu.be", "youtube.com"):
+            raise InvalidVideoError(value)
+        query = parse_qs(url.query)
+        try:
+            video = youtube_video_id(text)
+        except InvalidVideoError:
+            video = ""
+        playlist = (query.get("list") or [""])[0]
+        if not _YOUTUBE_PLAYLIST.match(playlist):  # also drops Mixes (RD...)
+            playlist = ""
+        raw_index = (query.get("index") or [""])[0]
+        index = int(raw_index) if raw_index.isdigit() and int(raw_index) > 0 else None
+        start = _youtube_seconds((query.get("t") or query.get("start") or [""])[0])
+    if not video and not playlist:
+        raise InvalidVideoError(value)
+    parts = []
+    if video:
+        parts.append(f"v={video}")
+    if playlist:
+        parts.append(f"list={playlist}")
+    if playlist and not video and index:
+        parts.append(f"index={index}")
+    if video and start:
+        parts.append(f"t={start}")
+    return "&".join(parts)
+
+
 def parse_youtube_command(command: str) -> str | None:
-    """The video id if the command is "PlayYouTube:<id or link>", None if it is any other command."""
+    """The launch payload if the command is "PlayYouTube:<video, playlist or link>", None for any other command."""
     match = _YOUTUBE_COMMAND.match(command.strip())
     if match is None:
         return None
-    return youtube_video_id(match.group(1) or "")
+    return youtube_payload(match.group(1) or "")
 
 
 def resolve_ircc(command: str) -> str:

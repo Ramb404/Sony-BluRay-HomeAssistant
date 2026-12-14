@@ -22,7 +22,12 @@ from homeassistant.setup import async_setup_component
 from homeassistant.helpers.service_info.ssdp import SsdpServiceInfo
 
 from custom_components.sony_ubp.config_flow import MANUAL_CHOICE
-from custom_components.sony_ubp.client import parse_youtube_command, youtube_video_id
+from custom_components.sony_ubp.client import (
+    InvalidVideoError,
+    parse_youtube_command,
+    youtube_payload,
+    youtube_video_id,
+)
 from custom_components.sony_ubp.const import (
     CONF_AUTO_DISCOVERY,
     CONF_CLIENT_ID,
@@ -839,7 +844,7 @@ async def test_play_youtube_video_command(hass: HomeAssistant, mock_player: Mock
         blocking=True,
     )
     assert mock_player.ircc == [IRCC_CODES["Home"]]
-    assert mock_player.launch_bodies == ["v=jNQXAC9IVRw"]
+    assert mock_player.launch_bodies == ["v=jNQXAC9IVRw&t=3"]
 
 
 async def test_play_youtube_video_rejects_bad_input(
@@ -854,6 +859,51 @@ async def test_play_youtube_video_rejects_bad_input(
     # Nothing was sent, not even the valid button before the bad one.
     assert mock_player.ircc == []
     assert mock_player.launched == []
+
+
+def test_youtube_payload_forms() -> None:
+    vid, pl = "jNQXAC9IVRw", "PLFgquLnL59alCl_2TQvOiD5Vgm1hCaGSI"
+    cases = {
+        vid: f"v={vid}",
+        pl: f"list={pl}",
+        f"https://www.youtube.com/playlist?list={pl}": f"list={pl}",
+        f"https://www.youtube.com/playlist?list={pl}&index=3": f"list={pl}&index=3",
+        f"https://www.youtube.com/watch?v={vid}&list={pl}": f"v={vid}&list={pl}",
+        # index is ignored by the player when a video is given, so it is not sent.
+        f"https://www.youtube.com/watch?v={vid}&list={pl}&index=2": f"v={vid}&list={pl}",
+        f"https://youtu.be/{vid}?t=90": f"v={vid}&t=90",
+        f"https://youtu.be/{vid}?t=1m30s": f"v={vid}&t=90",
+        f"https://www.youtube.com/watch?v={vid}&t=10s": f"v={vid}&t=10",
+        f"https://www.youtube.com/watch?v={vid}&start=5": f"v={vid}&t=5",
+        # t has no effect on a playlist alone, so it is not sent.
+        f"https://www.youtube.com/playlist?list={pl}&t=10": f"list={pl}",
+        # Mixes are not built from an id; the video plays on its own.
+        f"https://www.youtube.com/watch?v={vid}&list=RD{vid}": f"v={vid}",
+    }
+    for text, expected in cases.items():
+        assert youtube_payload(text) == expected, text
+    for bad in ("", "RD" + "a" * 20, "https://example.com/playlist?list=" + pl, "https://www.youtube.com/"):
+        with pytest.raises(InvalidVideoError):
+            youtube_payload(bad)
+
+
+async def test_play_media_opens_youtube(hass: HomeAssistant, mock_player: MockPlayer, setup) -> None:
+    mp = entity_id(hass, "media_player", "media_player")
+    pl = "PLFgquLnL59alCl_2TQvOiD5Vgm1hCaGSI"
+    await hass.services.async_call(
+        "media_player",
+        "play_media",
+        {"entity_id": mp, "media_content_type": "youtube", "media_content_id": pl},
+        blocking=True,
+    )
+    assert mock_player.launch_bodies == [f"list={pl}"]
+    with pytest.raises(ServiceValidationError, match="media type"):
+        await hass.services.async_call(
+            "media_player",
+            "play_media",
+            {"entity_id": mp, "media_content_type": "music", "media_content_id": "x"},
+            blocking=True,
+        )
 
 
 def test_youtube_video_id_forms() -> None:
@@ -873,7 +923,7 @@ def test_youtube_video_id_forms() -> None:
     ):
         assert youtube_video_id(text) == vid, text
     assert parse_youtube_command("Play") is None
-    assert parse_youtube_command("PlayYouTube:" + vid) == vid
+    assert parse_youtube_command("PlayYouTube:" + vid) == f"v={vid}"
 
 
 def diagnostic_unique_ids() -> list[str]:

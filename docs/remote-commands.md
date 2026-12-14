@@ -36,9 +36,9 @@ data:
 That moves down five items, half a second apart. Both settings were tested on a real UBP-X700. A very small delay (or `0`) can drop presses
 when a menu is slow to respond, so raise it if presses go missing.
 
-## Play a YouTube video
+## Play a YouTube video or playlist
 
-`PlayYouTube:<video id>` opens a specific YouTube video on the player. It goes in the same `command` list as the buttons, so
+`PlayYouTube:<video, playlist or link>` opens a specific YouTube video or playlist on the player. It goes in the same `command` list as the buttons, so
 it can follow other presses, and it is run in order.
 
 ```yaml
@@ -49,13 +49,25 @@ data:
   command: ["PlayYouTube:jNQXAC9IVRw"]
 ```
 
-The video id is the 11 characters after `v=` in a YouTube link. A full link also works (`watch`, `youtu.be`, `shorts`, `embed` and `live` links),
-and the integration pulls the id out of it, because the player itself ignores a full link. Notes:
+What you can give it:
+
+| Input | Result |
+| --- | --- |
+| `jNQXAC9IVRw` (the 11 characters after `v=`) | That video. |
+| `PLFgquLnL59alCl_2TQvOiD5Vgm1hCaGSI` (a playlist id, usually starting `PL`) | The playlist from its first entry, with the rest queued. |
+| `https://www.youtube.com/playlist?list=...&index=3` | The playlist starting at that entry. |
+| `https://www.youtube.com/watch?v=...&list=...` | That video, then it carries on through the playlist. |
+| `https://youtu.be/...?t=90` or `&t=1m30s` | That video starting 90 seconds in. |
+
+Video links (`watch`, `youtu.be`, `shorts`, `embed`, `live`) all work; the integration pulls the pieces out of the link, because the player itself ignores a full link.
+The same thing works from the media player: `media_player.play_media` with `media_content_type: youtube` and the video, playlist or link as `media_content_id`.
 
 - The player must be on. If YouTube is already open, it is restarted with the new video.
-- The player does not say whether the video opened, only that the app started. A wrong or private video id shows YouTube's own error on the TV.
+- The player does not say whether it opened, only that the app started. A wrong or private id shows YouTube's own error on the TV.
+- A start time only works on a video, and an entry number only works on a playlist without a video, so the other is left out when both are given.
+- YouTube Mixes (list ids starting `RD`) are not supported: the video plays on its own.
 - Only YouTube is supported. Other apps (Netflix, Prime Video) are launched from the media player's source list, without a title.
-- It was tested on a UBP-X700 with a bare id. See [protocol notes](protocol.md).
+- Tested on a UBP-X700. See [protocol notes](protocol.md).
 
 ## Commands
 

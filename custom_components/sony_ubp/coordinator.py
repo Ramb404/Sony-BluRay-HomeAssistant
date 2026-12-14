@@ -265,28 +265,28 @@ class SonyBdpCoordinator(DataUpdateCoordinator[SonyBdpData]):
 
     async def async_send(self, *commands: str, delay: float = 0.4) -> None:
         """Press remote buttons and run "PlayYouTube:<id>" commands in order, validated up front."""
-        steps: list[tuple[str, str | None]] = []
+        steps: list[tuple[str, str | None]] = []  # (command, YouTube payload or None for a button)
         try:
             for command in commands:
-                video = parse_youtube_command(command)
-                if video is None:
+                payload = parse_youtube_command(command)
+                if payload is None:
                     resolve_ircc(command)
-                steps.append((command, video))
+                steps.append((command, payload))
         except UnknownCommandError as err:
             raise ServiceValidationError(f"Unknown remote command: {err}") from err
         except InvalidVideoError as err:
             raise ServiceValidationError(
-                f"Not a YouTube video id or link: {err}. Use PlayYouTube:<video id>, "
-                "for example PlayYouTube:jNQXAC9IVRw"
+                f"Not a YouTube video, playlist or link: {err}. Use PlayYouTube:<video id>, "
+                "for example PlayYouTube:jNQXAC9IVRw, or a playlist id or link"
             ) from err
         self.require_ready()
-        for index, (command, video) in enumerate(steps):
+        for index, (command, payload) in enumerate(steps):
             try:
-                if video is None:
+                if payload is None:
                     await self.client.send_ircc(command)
                 else:
                     await self.client.launch_app(
-                        self.apps.get(YOUTUBE_APP_NAME, YOUTUBE_APP_ID), f"v={video}"
+                        self.apps.get(YOUTUBE_APP_NAME, YOUTUBE_APP_ID), payload
                     )
             except SonyBdpAuthError as err:
                 self.config_entry.async_start_reauth(self.hass)

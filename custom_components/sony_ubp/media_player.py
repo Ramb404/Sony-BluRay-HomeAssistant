@@ -10,6 +10,7 @@ from homeassistant.components.media_player import (
     MediaPlayerState,
 )
 from homeassistant.core import HomeAssistant
+from homeassistant.exceptions import ServiceValidationError
 from homeassistant.helpers import entity_platform
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
@@ -49,6 +50,7 @@ class SonyBdpMediaPlayer(SonyBdpEntity, MediaPlayerEntity):
         | MediaPlayerEntityFeature.NEXT_TRACK
         | MediaPlayerEntityFeature.PREVIOUS_TRACK
         | MediaPlayerEntityFeature.SELECT_SOURCE
+        | MediaPlayerEntityFeature.PLAY_MEDIA
     )
 
     def __init__(self, coordinator: SonyBdpCoordinator) -> None:
@@ -116,6 +118,16 @@ class SonyBdpMediaPlayer(SonyBdpEntity, MediaPlayerEntity):
 
     async def async_select_source(self, source: str) -> None:
         await self.coordinator.async_launch_app(source)
+
+    async def async_play_media(
+        self, media_type: str, media_id: str, **kwargs: Any
+    ) -> None:
+        """Open a YouTube video or playlist: media_type "youtube", media_id a video id, playlist id or link."""
+        if media_type.lower() != "youtube":
+            raise ServiceValidationError(
+                f"Unsupported media type {media_type!r}. Use media_type youtube."
+            )
+        await self.coordinator.async_send(f"PlayYouTube:{media_id}")
 
     async def async_eject(self) -> None:
         """Open or close the disc tray (entity service sony_ubp.eject)."""
