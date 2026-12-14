@@ -76,24 +76,24 @@
           "scan_interval_on": "Aktualisierungsintervall bei eingeschaltetem Player (Sekunden)",
           "scan_interval_off": "Aktualisierungsintervall bei ausgeschaltetem Player (Sekunden)",
           "auto_discovery": "Adresse automatisch aktuell halten",
-          "quick_start": "Ich habe Quick Start am Player aktiviert",
-          "show_diagnostic_sensors": "Diagnosesensoren anzeigen"
+          "quick_start": "Ich habe Quick Start am Player aktiviert"
         },
         "data_description": {
           "scan_interval_on": "Empfohlen: 5 oder mehr. Der Netzwerkstack des Players ist empfindlich und kann nicht mehr reagieren, wenn er zu oft abgefragt wird. Niedrigere Werte sind auf eigenes Risiko erlaubt.",
-          "scan_interval_off": "Empfohlen: 15 oder mehr. Bei ausgeschaltetem Player wartet jede Abfrage auf ein Zeitlimit, daher ist ein längeres Intervall in Ordnung. Niedrigere Werte sind auf eigenes Risiko erlaubt.",
+          "scan_interval_off": "Empfohlen: 10 oder mehr. Bei ausgeschaltetem Player wartet jede Abfrage auf ein Zeitlimit, daher ist ein längeres Intervall in Ordnung. Niedrigere Werte sind auf eigenes Risiko erlaubt.",
           "auto_discovery": "Wenn aktiviert, aktualisiert Home Assistant die gespeicherte IP-Adresse, sobald der Player eine neue meldet.",
-          "quick_start": "Aktiviere dies nur, wenn Quick Start in den Einstellungen des Players eingeschaltet ist. Ein Player im Standby wird dann als aus angezeigt, und ein Player, der überhaupt nicht antwortet (ausgesteckt oder nicht im Netzwerk), als nicht verfügbar. Lass es aus, wenn Quick Start deaktiviert ist: Home Assistant kann diese beiden Zustände dann nicht unterscheiden, und beide werden als aus angezeigt.",
-          "show_diagnostic_sensors": "Fügt drei Sensoren hinzu, „Stromversorgung“, „CERS viewing“ und „DIAL video player running“, die die Rohsignale hinter „Aktivität“ zeigen. Nur zur Fehlersuche nötig."
+          "quick_start": "Aktiviere dies nur, wenn Quick Start in den Einstellungen des Players eingeschaltet ist. Ein Player im Standby wird dann als aus angezeigt, und ein Player, der überhaupt nicht antwortet (ausgesteckt oder nicht im Netzwerk), als nicht verfügbar. Lass es aus, wenn Quick Start deaktiviert ist: Home Assistant kann diese beiden Zustände dann nicht unterscheiden, und beide werden als aus angezeigt."
         },
         "sections": {
           "advanced": {
             "name": "Erweitert",
             "description": "Einstellungen, die die meisten nie ändern müssen.",
             "data": {
+              "show_diagnostic_sensors": "Diagnosesensoren anzeigen",
               "app_scan_interval": "Nach einer geöffneten App suchen alle (Sekunden, 0 = nie)"
             },
             "data_description": {
+              "show_diagnostic_sensors": "Fügt drei Sensoren hinzu, „Stromversorgung“, „CERS viewing“ und „DIAL video player running“, die die Rohsignale hinter „Aktivität“ zeigen. Nur zur Fehlersuche nötig.",
               "app_scan_interval": "Solange keine Disc läuft, sucht die Integration nach einer geöffneten App (Netflix, YouTube, Prime Video und andere), indem sie den Player zu jeder App befragt, etwa zehn Anfragen, einmal pro angegebener Zeit. Wird eine App gefunden, wird bei jeder normalen Abfrage nur noch diese App geprüft. Nachteile: Der Netzwerkstack des Players ist empfindlich und das ist zusätzlicher Datenverkehr; eine langsame App kann eine Aktualisierung um einige Sekunden verzögern; und eine neu geöffnete App wird erst nach bis zu dieser Zeit bemerkt. Mit 0 ist die Suche aus: Apps werden dann nicht erkannt und der Player erscheint im Leerlauf, während eine App offen ist. Empfohlen: 60 oder mehr."
             }
           }

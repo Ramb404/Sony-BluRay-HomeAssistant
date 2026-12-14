@@ -486,13 +486,13 @@ class SonyBdpOptionsFlow(OptionsFlow):
                         CONF_QUICK_START,
                         default=options.get(CONF_QUICK_START, False),
                     ): bool,
-                    vol.Required(
-                        CONF_SHOW_DIAGNOSTICS,
-                        default=options.get(CONF_SHOW_DIAGNOSTICS, False),
-                    ): bool,
                     vol.Required("advanced"): section(
                         vol.Schema(
                             {
+                                vol.Required(
+                                    CONF_SHOW_DIAGNOSTICS,
+                                    default=options.get(CONF_SHOW_DIAGNOSTICS, False),
+                                ): bool,
                                 vol.Required(
                                     CONF_APP_SCAN_INTERVAL,
                                     default=options.get(

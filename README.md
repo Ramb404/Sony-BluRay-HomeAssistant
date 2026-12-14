@@ -64,11 +64,11 @@ Open *Settings > Devices & services > Sony UBP / BDP-CE > Configure* to change t
 | Option | What it does |
 | --- | --- |
 | Polling interval while on | How often (seconds) Home Assistant asks the player for its state while it is on. Default 10, recommended minimum 5. |
-| Polling interval while off | How often (seconds) it checks whether the player has come back while it is off. Default 30, recommended minimum 15. |
+| Polling interval while off | How often (seconds) it checks whether the player has come back while it is off. Default 30, recommended minimum 10. |
 | Keep the address up to date automatically | Uses discovery to follow the player if its IP address changes. Turn it off if your network blocks SSDP or you use a static IP. |
 | I have enabled Quick Start on the player | Tell the integration the player keeps its network on in standby. An unplugged player then shows as unavailable instead of off. |
-| Show diagnostic sensors | Adds the *Power*, *CERS viewing* and *DIAL video player running* diagnostic sensors, which are hidden by default. Useful for troubleshooting. |
 | Advanced: Look for an open app every (seconds) | While no disc or built-in video player is active, the integration checks the player's apps (Netflix, YouTube, ...) at this interval to detect an open one. Default 60, 0 turns it off. Lower values notice apps sooner but send more requests to the player, which can make it slow to respond or time out on older models. Higher values or 0 are gentler; the player is then only seen as playing a disc or the video player. |
+| Advanced: Show diagnostic sensors | Adds the *Power*, *CERS viewing* and *DIAL video player running* diagnostic sensors, which are hidden by default. Useful for troubleshooting. |
 
 See [Polling](docs/polling.md) for more on the intervals.
 

@@ -67,10 +67,20 @@ class SonyBdpMediaPlayer(SonyBdpEntity, MediaPlayerEntity):
 
     @property
     def media_title(self) -> str | None:
+        """What is up: "Home", the open app, "Blu-ray" / "DVD" for a disc, or "Video Player"."""
         data = self.coordinator.data
-        if not data.ready or data.app is not None:
+        if not data.ready:
             return None
-        return data.disc_format
+        if data.app is not None:
+            return data.app
+        if data.content_active:
+            fmt = data.disc_format or ""
+            if "BD" in fmt or "Blu" in fmt:
+                return "Blu-ray"
+            if "DVD" in fmt:
+                return "DVD"
+            return fmt if data.disc is not None else VIDEO_APP_NAME
+        return "Home"
 
     @property
     def source(self) -> str | None:

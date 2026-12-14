@@ -340,7 +340,7 @@ async def test_options_flow_toggles_discovery(
             CONF_SCAN_INTERVAL_ON: 20,
             CONF_SCAN_INTERVAL_OFF: 60,
             CONF_AUTO_DISCOVERY: False,
-            "advanced": {CONF_APP_SCAN_INTERVAL: 90},
+            "advanced": {CONF_APP_SCAN_INTERVAL: 90, CONF_SHOW_DIAGNOSTICS: True},
         },
     )
     assert result["type"] is FlowResultType.CREATE_ENTRY
@@ -350,7 +350,7 @@ async def test_options_flow_toggles_discovery(
         CONF_SCAN_INTERVAL_OFF: 60,
         CONF_AUTO_DISCOVERY: False,
         CONF_QUICK_START: False,
-        CONF_SHOW_DIAGNOSTICS: False,
+        CONF_SHOW_DIAGNOSTICS: True,  # entered in Advanced, stored flat
         CONF_APP_SCAN_INTERVAL: 90,  # stored flat although it is entered in the Advanced section
     }
 
@@ -478,6 +478,7 @@ async def test_open_apps_are_found_gently(hass: HomeAssistant, mock_player: Mock
     state = hass.states.get(player)
     assert state.state == "playing"
     assert state.attributes["source"] == "Netflix"
+    assert state.attributes["media_title"] == "Netflix"
     assert events == ["content_started"]
 
     # While it is open only that app is checked, on every normal poll.
@@ -644,6 +645,7 @@ async def test_state_follows_player(hass: HomeAssistant, mock_player: MockPlayer
     await refresh(hass, setup_diag)
     assert hass.states.get(mp).state == "idle"
     assert hass.states.get(disc_fmt).state == "UHD BD-ROM"
+    assert hass.states.get(mp).attributes["media_title"] == "Home"
 
     # Disc plays (viewing + DIAL both up).
     mock_player.viewing = True
@@ -651,7 +653,7 @@ async def test_state_follows_player(hass: HomeAssistant, mock_player: MockPlayer
     await refresh(hass, setup_diag)
     state = hass.states.get(mp)
     assert state.state == "playing"
-    assert state.attributes["media_title"] == "UHD BD-ROM"
+    assert state.attributes["media_title"] == "Blu-ray"
     assert state.attributes["source"] == "Video Player"
     assert "Netflix" in state.attributes["source_list"]
     assert hass.states.get(activity).state == "content"

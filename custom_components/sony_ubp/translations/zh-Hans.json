@@ -76,24 +76,24 @@
           "scan_interval_on": "播放器开机时的轮询间隔（秒）",
           "scan_interval_off": "播放器关机时的轮询间隔（秒）",
           "auto_discovery": "自动保持地址为最新",
-          "quick_start": "我已在播放器上启用了 Quick Start",
-          "show_diagnostic_sensors": "显示诊断传感器"
+          "quick_start": "我已在播放器上启用了 Quick Start"
         },
         "data_description": {
           "scan_interval_on": "建议设置为 5 或更大。播放器的网络功能比较脆弱，查询过于频繁可能导致其无响应。允许设置更低的值，但风险自负。",
-          "scan_interval_off": "建议设置为 15 或更大。播放器关机时，每次轮询都要等待超时，因此间隔较长也没有问题。允许设置更低的值，但风险自负。",
+          "scan_interval_off": "建议设置为 10 或更大。播放器关机时，每次轮询都要等待超时，因此间隔较长也没有问题。允许设置更低的值，但风险自负。",
           "auto_discovery": "开启后，当播放器通告了新的 IP 地址时，Home Assistant 会更新已保存的 IP 地址。",
-          "quick_start": "仅当播放器设置中已启用快速启动（Quick Start）时才开启此项。开启后，处于待机状态的播放器显示为关闭，而完全没有响应的播放器（已断电、拔掉电源或已断开网络）显示为不可用。如果未启用快速启动，请保持关闭：此时 Home Assistant 无法区分这两种情况，两者都会显示为关闭。",
-          "show_diagnostic_sensors": "添加三个传感器“电源”、“CERS viewing”和“DIAL video player running”，显示“活动状态”背后的原始信号。仅在排查问题时需要。"
+          "quick_start": "仅当播放器设置中已启用快速启动（Quick Start）时才开启此项。开启后，处于待机状态的播放器显示为关闭，而完全没有响应的播放器（已断电、拔掉电源或已断开网络）显示为不可用。如果未启用快速启动，请保持关闭：此时 Home Assistant 无法区分这两种情况，两者都会显示为关闭。"
         },
         "sections": {
           "advanced": {
             "name": "高级",
             "description": "大多数人无需更改的设置。",
             "data": {
+              "show_diagnostic_sensors": "显示诊断传感器",
               "app_scan_interval": "每隔多少秒查找一次已打开的应用（0 = 从不）"
             },
             "data_description": {
+              "show_diagnostic_sensors": "添加三个传感器“电源”、“CERS viewing”和“DIAL video player running”，显示“活动状态”背后的原始信号。仅在排查问题时需要。",
               "app_scan_interval": "在没有光盘播放时，集成会通过向播放机询问每个应用（约十个请求）来查找已打开的应用（Netflix、YouTube、Prime Video 等），每隔此秒数查找一次。找到应用后，每次常规轮询只检查该应用。缺点：播放机的网络栈很脆弱，这会带来额外流量；某个响应慢的应用可能使一次更新延迟几秒；刚打开的应用最多可能要等待这么久才会被发现。设为 0 可关闭：此时不会检测应用，应用打开期间播放机会显示为空闲。建议：60 或更大。"
             }
           }

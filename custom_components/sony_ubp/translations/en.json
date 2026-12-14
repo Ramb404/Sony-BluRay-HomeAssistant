@@ -76,24 +76,24 @@
           "scan_interval_on": "Polling interval while the player is on (seconds)",
           "scan_interval_off": "Polling interval while the player is off (seconds)",
           "auto_discovery": "Keep the address up to date automatically",
-          "quick_start": "I have enabled Quick Start on the player",
-          "show_diagnostic_sensors": "Show diagnostic sensors"
+          "quick_start": "I have enabled Quick Start on the player"
         },
         "data_description": {
           "scan_interval_on": "Recommended: 5 or more. The player's network stack is fragile and can become unresponsive if polled too often. Lower values are allowed at your own risk.",
-          "scan_interval_off": "Recommended: 15 or more. While the player is off every poll waits for a timeout, so a longer interval is fine. Lower values are allowed at your own risk.",
+          "scan_interval_off": "Recommended: 10 or more. While the player is off every poll waits for a timeout, so a longer interval is fine. Lower values are allowed at your own risk.",
           "auto_discovery": "When on, Home Assistant updates the stored IP address if the player announces a new one.",
-          "quick_start": "Turn this on only if Quick Start is enabled in the player's settings. A player in standby then shows as off, and a player that answers nothing at all (unplugged or off the network) shows as unavailable. Leave it off if Quick Start is disabled: Home Assistant cannot tell those two apart then, and both show as off.",
-          "show_diagnostic_sensors": "Adds three sensors, Power, CERS viewing and DIAL video player running, that show the raw signals behind Activity. Only needed when troubleshooting."
+          "quick_start": "Turn this on only if Quick Start is enabled in the player's settings. A player in standby then shows as off, and a player that answers nothing at all (unplugged or off the network) shows as unavailable. Leave it off if Quick Start is disabled: Home Assistant cannot tell those two apart then, and both show as off."
         },
         "sections": {
           "advanced": {
             "name": "Advanced",
             "description": "Settings most people never need to change.",
             "data": {
+              "show_diagnostic_sensors": "Show diagnostic sensors",
               "app_scan_interval": "Look for an open app every (seconds, 0 = never)"
             },
             "data_description": {
+              "show_diagnostic_sensors": "Adds three sensors, Power, CERS viewing and DIAL video player running, that show the raw signals behind Activity. Only needed when troubleshooting.",
               "app_scan_interval": "While no disc is playing, the integration looks for an open app (Netflix, YouTube, Prime Video and others) by asking the player about each app, about ten requests, once per this many seconds. When an app is found, only that app is checked on each normal poll. Drawbacks: the player's network stack is fragile and this is extra traffic; one slow app can delay an update by a few seconds; and a newly opened app can take up to this long to be noticed. Set 0 to turn it off: apps are then not detected and the player shows as idle while one is open. Recommended: 60 or more."
             }
           }

@@ -8,7 +8,7 @@
 | Option | Default | Recommended minimum |
 | --- | --- | --- |
 | While the player is **on** | 10 | 5 |
-| While the player is **off** | 30 | 15 |
+| While the player is **off** | 30 | 10 |
 
 The minimums are advice only. Any value above zero is accepted, and a warning is logged if you go below the
 recommendation. Lower values can make the player unresponsive. After a power command the integration polls every 5 s
