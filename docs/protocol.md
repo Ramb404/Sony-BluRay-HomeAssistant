@@ -99,6 +99,14 @@ Results of the `deeplink` test on a UBP-X700 (DIAL app launch with a payload in 
   `application/x-www-form-urlencoded` (`v=<id>&t=0`). Sending a full `https://www.youtube.com/watch?v=...` URL, or nothing, only opened the
   app's home screen, so a URL has to be turned into the bare video id first. The launch answers HTTP 201 with a `Location` header either way,
   so the response does not say whether the payload was used.
+- **YouTube start time and playlists** (second `deeplink` run, tool version 15):
+  - `v=<id>&t=10` started the video partway in (about halfway through a 19-second clip), so `t=<seconds>` works.
+  - `list=<playlist id>` alone opened the playlist at its first entry and queued the rest ("Up next" showed entry 2). It works the same as `text/plain` and form-encoded.
+  - `list=<id>&index=3` started on a different entry than entry 1, with the following entry queued, so `index` selects the starting entry.
+  - `v=<id>&list=<id>` plays that video first, then continues into the playlist. With `v` present, `index=2` did not change which video played.
+  - `list=<id>&t=10` started at 0, so `t` is ignored unless a `v` is given.
+  - A Mix (`v=<id>&list=RD<id>`) played the video with nothing queued, so auto-generated Mixes are not built from the id.
+- Prime Video and Netflix were skipped in this run (no title code given, and Netflix was not signed in).
 - **Netflix** (`com.sony.iptv.type.NRDP`) showed its sign-in / get-started screen for both payloads tried, because the player was not signed in.
   That says nothing about whether a payload is accepted. A signed-in player is needed to test it.
 - The player lists ten apps, including Amazon Prime Video (`com.sony.iptv.6010`), Spotify, Music Player and Digital Concert Hall. Three
