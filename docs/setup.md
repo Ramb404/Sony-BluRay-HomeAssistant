@@ -7,8 +7,8 @@
 > Tested and working on the **Sony UBP-X700** and **BDP-S3700**. Other models are untested, and the **BDP-S470 is not
 > currently supported**. See [Troubleshooting](troubleshooting.md#supported-models).
 
-1. Copy `custom_components/sony_ubp` into your Home Assistant `custom_components` folder (or add this repo
-   to HACS as a custom repository) and restart.
+1. In HACS, search for **Sony UBP** and download it (or copy `custom_components/sony_ubp` into your Home Assistant
+   `custom_components` folder, see the README), then restart.
 2. Turn the player **on**, then *Settings > Devices & services > Add integration > Sony UBP / BDP-CE*.
 3. Choose whether to search for the player automatically (see below) or enter its IP address by hand
    (give it a DHCP reservation). The player shows a **PIN on the TV**; enter it.
