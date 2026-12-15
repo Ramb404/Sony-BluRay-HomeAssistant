@@ -462,6 +462,31 @@ class SonyBdpClient:
             (f"{n} ({i.rsplit('.', 1)[-1]})" if counts[n] > 1 else n): i for n, i in found
         }
 
+    async def get_remote_commands(self) -> dict[str, str]:
+        """Return the player's advertised IRCC commands as {name: base64 code}.
+
+        The CERS endpoint requires the same pairing headers as getStatus.
+        """
+        status, body = await self._request(
+            "GET", PORT_CERS, "/getRemoteCommandList", headers=self._cers_headers()
+        )
+        if status == 401:
+            raise SonyBdpAuthError("Player rejected our credentials")
+        if status != 200:
+            raise SonyBdpCommandError(
+                f"getRemoteCommandList returned HTTP {status}"
+            )
+        root = _parse_xml(body)
+        commands: dict[str, str] = {}
+        for element in root.iter():
+            if _local(element.tag) != "command":
+                continue
+            name = (element.get("name") or "").strip()
+            code = (element.get("value") or "").strip()
+            if name and code:
+                commands[name] = code
+        return commands
+
     async def launch_app(self, app_id: str, payload: str = "") -> None:
         """DIAL launch. Note: restarts the app if it is already running.
 
