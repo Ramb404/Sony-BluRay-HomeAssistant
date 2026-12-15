@@ -28,7 +28,7 @@ This integration has been on the following models. **Only these models are confi
 | --- | --- |
 | Sony UBP-X700 | Works. Everything tested. |
 | Sony BDP-S3700 | Works. Everything tested. |
-| Sony BDP-S6700 | Works: setup and pairing, power, playback and remote buttons, disc format, launching apps, eject. |
+| Sony BDP-S6700 | Works. |
 
 Other players may work but are **untested**. A player that is not on this list may fail to set up. Players released around the same time are expected to function properly.
 
