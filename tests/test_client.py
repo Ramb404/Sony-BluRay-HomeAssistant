@@ -104,6 +104,15 @@ async def test_dial_apps_and_launch(session, mock_player: MockPlayer) -> None:
     assert mock_player.launched == ["com.sony.iptv.type.ytleanback"]
 
 
+async def test_remote_command_list(session, mock_player: MockPlayer) -> None:
+    client = make(session)
+    mock_player.remote_commands["ExtraButton"] = "AAAAAwAAHFoAAABpAw=="
+    assert await client.get_remote_commands() == mock_player.remote_commands
+
+    with pytest.raises(SonyBdpAuthError):
+        await make(session, "9999").get_remote_commands()
+
+
 async def test_send_ircc(session, mock_player: MockPlayer) -> None:
     client = make(session)
     await client.send_ircc("eject")
