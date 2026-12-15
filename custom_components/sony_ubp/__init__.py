@@ -204,6 +204,7 @@ async def _async_scan_remote_commands(
         is_fixable=False,
         severity=ir.IssueSeverity.WARNING,
         translation_key="unsupported_remote_commands",
+        learn_more_url="https://github.com/Ramb404/Sony-BluRay-HomeAssistant/issues",
         translation_placeholders={
             "name": entry.title,
             "model": entry.data.get(CONF_MODEL) or "unknown",
