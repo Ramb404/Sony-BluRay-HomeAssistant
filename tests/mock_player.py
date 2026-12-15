@@ -57,6 +57,10 @@ class MockPlayer:
         self.launch_bodies: list[str] = []
         self.requests: list[tuple[str, str]] = []
         self.soap_actions: list[str] = []
+        self.remote_commands = {
+            "Play": "AAAAAwAAHFoAAAAaAw==",
+            "Pause": "AAAAAwAAHFoAAAAZAw==",
+        }
 
     # ------------------------------------------------------------------ helpers
 
@@ -82,6 +86,7 @@ class MockPlayer:
         app.router.add_get("/dmr.xml", self._dmr)
         app.router.add_get("/register", self._register)
         app.router.add_get("/getStatus", self._status)
+        app.router.add_get("/getRemoteCommandList", self._remote_commands)
         app.router.add_get("/appslist", self._apps)
         app.router.add_get("/apps/{app_id}", self._dial)
         app.router.add_post("/apps/{app_id}", self._launch)
@@ -119,6 +124,18 @@ class MockPlayer:
             parts.append(f'<status name="disc">{items}</status>')
         body = '<?xml version="1.0" encoding="UTF-8"?><statusList>' + "".join(parts) + "</statusList>"
         return web.Response(text=body, content_type="text/xml")
+
+    async def _remote_commands(self, request: web.Request) -> web.Response:
+        if not self._authorised(request):
+            return web.Response(status=401)
+        commands = "".join(
+            f'<command name="{name}" value="{code}"/>'
+            for name, code in self.remote_commands.items()
+        )
+        return web.Response(
+            text=f"<remoteCommandList>{commands}</remoteCommandList>",
+            content_type="text/xml",
+        )
 
     async def _apps(self, request: web.Request) -> web.Response:
         return web.Response(text=APPS, content_type="text/xml")
