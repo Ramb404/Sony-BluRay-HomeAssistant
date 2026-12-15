@@ -1,0 +1,58 @@
+name: Translation problem
+description: Text in the integration is wrong, missing, unclear or still in English, or you would like another language added.
+title: "[Translation] <language>: <short description>"
+labels: ["translation"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for helping! The integration ships in English, German, Spanish, French and Simplified Chinese.
+
+        A pull request that edits the file in [custom_components/sony_ubp/translations](https://github.com/Ramb404/Sony-BluRay-HomeAssistant/tree/main/custom_components/sony_ubp/translations) is welcome too, but an issue is enough.
+  - type: dropdown
+    id: language
+    attributes:
+      label: Language
+      options:
+        - German
+        - Spanish
+        - French
+        - Chinese (Simplified)
+        - English
+        - A language that is not included yet
+    validations:
+      required: true
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What is the problem?
+      options:
+        - Wrong or unnatural wording
+        - Missing text (shown in English or as a raw key)
+        - Text is cut off or does not fit
+        - Technical meaning is wrong
+        - I would like to add this language
+        - Something else
+    validations:
+      required: true
+  - type: textarea
+    id: where
+    attributes:
+      label: Where do you see it?
+      description: For example the setup dialog, the options form, the Repairs item, an entity name or a button. A screenshot helps.
+    validations:
+      required: true
+  - type: textarea
+    id: current
+    attributes:
+      label: The text as it shows now
+  - type: textarea
+    id: suggestion
+    attributes:
+      label: What it should say
+      description: Optional, but very welcome.
+  - type: input
+    id: version
+    attributes:
+      label: Integration version and Home Assistant version
+      placeholder: e.g. 0.1.4.1 / 2026.12.0
