@@ -4,7 +4,7 @@
 
 ## Install
 
-> Tested and working on the **Sony UBP-X700** and **BDP-S3700**. Other models are untested, and the **BDP-S470 is not
+> Tested and working on the **Sony UBP-X700** and **BDP-S3700**, and reported working on a **BDP-S6700**. Other models are untested, and the **BDP-S470 is not
 > currently supported**. See [Troubleshooting](troubleshooting.md#supported-models).
 
 1. In HACS, search for **Sony UBP** and download it (or copy `custom_components/sony_ubp` into your Home Assistant
