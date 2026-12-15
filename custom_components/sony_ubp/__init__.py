@@ -149,12 +149,15 @@ async def _async_scan_remote_commands(
         _LOGGER.warning("Could not load the reported-command history for %s", entry.title)
         return
 
+    if not isinstance(stored, dict):
+        stored = {}
+    reported_names = stored.get("reported", [])
+    if not isinstance(reported_names, list):
+        reported_names = []
     reported = {
-        name.casefold()
-        for name in (stored or {}).get("reported", [])
-        if isinstance(name, str)
+        name.casefold() for name in reported_names if isinstance(name, str)
     }
-    issue_batches = (stored or {}).get("issues", {})
+    issue_batches = stored.get("issues", {})
     if not isinstance(issue_batches, dict):
         issue_batches = {}
 
