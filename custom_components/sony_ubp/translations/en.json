@@ -127,7 +127,7 @@
     },
     "unsupported_remote_commands": {
       "title": "New remote commands found on {name}",
-      "description": "The player ({model}) advertises remote commands that this integration does not support yet. They were discovered automatically at startup. Please open an issue in the [GitHub repository](https://github.com/Ramb404/Sony-BluRay-HomeAssistant/issues) and include the model and command list below. The command values are included to help add support.\n\n{commands}\n\nEach newly discovered command is reported only once."
+      "description": "The player ({model}) advertises remote commands that this integration does not support yet. They were discovered automatically at startup. Use the link provided with this Repair issue to open the GitHub repository and report the model and command list below. The command values are included to help add support.\n\n{commands}\n\nEach newly discovered command is reported only once."
     }
   },
   "device_automation": {
