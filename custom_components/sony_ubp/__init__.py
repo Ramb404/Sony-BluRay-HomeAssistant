@@ -16,6 +16,7 @@ from .const import (
     CONF_CLIENT_ID,
     CONF_GENERATION,
     CONF_MAC,
+    CONF_MODEL,
     CONF_PIN,
     CONF_QUICK_START,
     DOMAIN,
@@ -178,9 +179,12 @@ async def _async_scan_remote_commands(
         if name.casefold() not in supported and name.casefold() not in reported
     }
     if not unknown:
-        await store.async_save(
-            {"reported": sorted(reported), "issues": issue_batches}
-        )
+        try:
+            await store.async_save(
+                {"reported": sorted(reported), "issues": issue_batches}
+            )
+        except Exception:  # noqa: BLE001 - keep setup working if storage is unavailable
+            _LOGGER.exception("Could not save the reported-command history for %s", entry.title)
         return
 
     new_names = sorted(unknown, key=str.casefold)
@@ -199,6 +203,7 @@ async def _async_scan_remote_commands(
         translation_key="unsupported_remote_commands",
         translation_placeholders={
             "name": entry.title,
+            "model": entry.data.get(CONF_MODEL) or "unknown",
             "commands": command_details,
         },
         data={"entry_id": entry.entry_id, "commands": new_names},
