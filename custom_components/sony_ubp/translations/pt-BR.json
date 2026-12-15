@@ -1,0 +1,164 @@
+{
+  "config": {
+    "flow_title": "{name}",
+    "step": {
+      "user": {
+        "title": "Reprodutor de Blu-ray Sony",
+        "description": "O Home Assistant pode procurar o reprodutor na sua rede. Desative esta opção para inserir o endereço manualmente. Enquanto estiver ativada, o endereço salvo também acompanhará o reprodutor caso ele mude. Ligue o reprodutor primeiro.",
+        "data": {
+          "auto_discovery": "Encontrar o reprodutor automaticamente"
+        }
+      },
+      "discover": {
+        "title": "Escolha seu reprodutor",
+        "data": {
+          "host": "Reprodutor"
+        }
+      },
+      "manual": {
+        "title": "Insira o endereço do reprodutor",
+        "description": "Ligue o reprodutor e insira seu endereço IP (recomenda-se uma reserva DHCP). A opção 'Início remoto' no reprodutor só é necessária para ligá-lo pelo Home Assistant.",
+        "data": {
+          "host": "Endereço IP",
+          "mac": "Endereço MAC (somente se não for detectado)"
+        }
+      },
+      "confirm": {
+        "title": "Configurar {name}?",
+        "description": "Um reprodutor de Blu-ray Sony foi encontrado em {host}. Certifique-se de que ele esteja ligado; em seguida, você fará o pareamento usando um PIN exibido na TV."
+      },
+      "pair": {
+        "title": "Parear com o reprodutor",
+        "description": "O reprodutor deve estar exibindo um PIN na TV. Insira-o aqui.",
+        "data": {
+          "pin": "PIN"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Parear novamente",
+        "description": "O reprodutor não reconhece mais o Home Assistant. Certifique-se de que ele esteja ligado e insira o PIN exibido na TV.",
+        "data": {
+          "pin": "PIN"
+        }
+      },
+      "reconfigure": {
+        "title": "Alterar o endereço do reprodutor",
+        "data": {
+          "host": "Endereço IP"
+        }
+      }
+    },
+    "error": {
+      "busy": "O reprodutor está ocupado ou ainda está iniciando. Aguarde um minuto e tente novamente.",
+      "cannot_connect": "Erro: dispositivo indisponível. Verifique o endereço IP e certifique-se de que o dispositivo esteja ligado.",
+      "invalid_auth": "O PIN não foi aceito. Um novo PIN está sendo exibido na TV.",
+      "mac_required": "O reprodutor não informou seu endereço MAC. Insira-o para que ele possa ser ativado pela rede.",
+      "none_found": "Nenhum reprodutor foi encontrado. Certifique-se de que ele esteja ligado ou insira o endereço manualmente.",
+      "device_unavailable": "Erro: dispositivo indisponível. Diagnóstico: {diagnostic}.",
+      "unsupported_model": "Erro: dispositivo não é compatível no momento. Motivo: {reason}. Abra uma solicitação de problema com esta mensagem e o modelo do seu reprodutor.",
+      "unknown_error": "Falha na configuração. Motivo: {reason}. Abra uma solicitação de problema com esta mensagem e o modelo do seu reprodutor.",
+      "wrong_device": "Esse endereço pertence a outro reprodutor."
+    },
+    "abort": {
+      "already_configured": "Este reprodutor já está configurado.",
+      "busy": "O reprodutor está ocupado ou ainda está iniciando. Aguarde um minuto com ele na tela inicial e tente novamente.",
+      "cannot_connect": "Não foi possível acessar o reprodutor. Certifique-se de que ele esteja ligado.",
+      "not_supported": "Este dispositivo não é um reprodutor de Blu-ray Sony compatível.",
+      "reauth_successful": "Pareamento realizado novamente com sucesso.",
+      "reconfigure_successful": "O endereço do reprodutor foi atualizado."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Opções do reprodutor de Blu-ray Sony",
+        "data": {
+          "scan_interval_on": "Intervalo de consulta enquanto o reprodutor está ligado (segundos)",
+          "scan_interval_off": "Intervalo de consulta enquanto o reprodutor está desligado (segundos)",
+          "auto_discovery": "Manter o endereço atualizado automaticamente",
+          "quick_start": "Ativei a Inicialização rápida no reprodutor"
+        },
+        "data_description": {
+          "scan_interval_on": "Recomendado: 5 ou mais. A pilha de rede do reprodutor é instável e pode deixar de responder se for consultada com muita frequência. Valores menores são permitidos por sua conta e risco.",
+          "scan_interval_off": "Recomendado: 10 ou mais. Enquanto o reprodutor está desligado, cada consulta aguarda um tempo limite; portanto, um intervalo maior é adequado. Valores menores são permitidos por sua conta e risco.",
+          "auto_discovery": "Quando ativada, o Home Assistant atualiza o endereço IP salvo se o reprodutor anunciar um novo endereço.",
+          "quick_start": "Ative esta opção somente se a Inicialização rápida estiver habilitada nas configurações do reprodutor. Nesse caso, um reprodutor em espera será exibido como desligado, e um reprodutor que não responde de forma alguma (desconectado da tomada ou da rede) será exibido como indisponível. Deixe desativada se a Inicialização rápida estiver desabilitada: nesse caso, o Home Assistant não consegue distinguir essas duas situações, e ambas serão exibidas como desligadas."
+        },
+        "sections": {
+          "advanced": {
+            "name": "Avançado",
+            "description": "Configurações que a maioria das pessoas nunca precisa alterar.",
+            "data": {
+              "show_diagnostic_sensors": "Exibir sensores de diagnóstico",
+              "app_scan_interval": "Procurar um aplicativo aberto a cada (segundos, 0 = nunca)"
+            },
+            "data_description": {
+              "show_diagnostic_sensors": "Adiciona três sensores — Energia, CERS em exibição e reprodutor de vídeo DIAL em execução — que mostram os sinais brutos por trás de Atividade. Só são necessários para solucionar problemas.",
+              "app_scan_interval": "Quando nenhum disco está sendo reproduzido, a integração procura um aplicativo aberto (Netflix, YouTube, Prime Video e outros), perguntando ao reprodutor sobre cada aplicativo — cerca de dez solicitações — uma vez a cada intervalo definido em segundos. Quando um aplicativo é encontrado, somente ele é verificado em cada consulta normal. Desvantagens: a pilha de rede do reprodutor é instável e isso gera tráfego adicional; um aplicativo lento pode atrasar uma atualização em alguns segundos; e um aplicativo recém-aberto pode levar até esse intervalo para ser detectado. Defina como 0 para desativar: nesse caso, os aplicativos não serão detectados e o reprodutor será exibido como ocioso enquanto um deles estiver aberto. Recomendado: 60 ou mais."
+            }
+          }
+        }
+      }
+    }
+  },
+  "services": {
+    "eject": {
+      "name": "Ejetar",
+      "description": "Abre ou fecha a bandeja do disco."
+    }
+  },
+  "issues": {
+    "quick_start_choice": {
+      "title": "Nova opção para {name}: a Inicialização rápida está ativada?",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "Inicialização rápida em {name}",
+            "description": "Uma nova opção permite que o Home Assistant exiba um reprodutor que não responde de forma alguma (desconectado da tomada ou da rede) como **indisponível** em vez de **desligado**. Isso só funciona se a Inicialização rápida estiver ativada nas configurações do reprodutor, pois ela mantém a rede do aparelho ativa durante o modo de espera.\n\nAtive esta opção somente se você tiver habilitado a Inicialização rápida no reprodutor. Se não tiver certeza ou se a Inicialização rápida estiver desativada, deixe a opção desativada e nada mudará. Você poderá alterar isso mais tarde nas opções da integração.",
+            "data": {
+              "quick_start": "Ativei a Inicialização rápida no reprodutor"
+            }
+          }
+        },
+        "abort": {
+          "entry_missing": "Esse reprodutor não está mais configurado."
+        }
+      }
+    }
+  },
+  "device_automation": {
+    "trigger_type": {
+      "power_on": "Reprodutor ligado",
+      "power_off": "Reprodutor desligado",
+      "disc_inserted": "Disco inserido",
+      "disc_removed": "Disco removido",
+      "content_started": "Disco ou aplicativo iniciado",
+      "content_stopped": "Retornou à tela inicial"
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "power": {
+        "name": "Energia"
+      }
+    },
+    "sensor": {
+      "disc_format": {
+        "name": "Formato do disco"
+      },
+      "activity": {
+        "name": "Atividade"
+      }
+    },
+    "button": {
+      "eject": {
+        "name": "Ejetar"
+      }
+    },
+    "remote": {
+      "remote": {
+        "name": "Controle remoto"
+      }
+    }
+  }
+}
