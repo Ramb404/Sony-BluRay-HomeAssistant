@@ -46,6 +46,13 @@
         "data": {
           "host": "Adresse IP"
         }
+      },
+      "limited": {
+        "title": "Mode limité pour {name}",
+        "description": "Home Assistant voit **{name}** ({host}) mais ne peut pas s'appairer, car ses ports de contrôle sont fermés. C'est le cas de certains modèles récents, comme l'UBP-X800M2.\n\n**Avant de continuer, essayez ceci sur le lecteur :** dans *Paramètres réseau*, activez **Auto Home Network Access Permission**, vérifiez **Home Network Access Control** et autorisez les appareils, et assurez-vous que **Remote Start** est activé. Redémarrez le lecteur puis ajoutez-le de nouveau. Vous obtiendrez peut-être le contrôle complet.\n\n**En mode limité, vous obtenez :**\n- l'ouverture des applications (Netflix, YouTube et autres) et des vidéos et listes de lecture YouTube\n- l'information indiquant si le lecteur vidéo intégré ou une application est ouvert (obtenue en interrogeant le lecteur, donc parfois avec un délai)\n- l'allumage par Wake-on-LAN (nécessite Remote Start)\n\n**Vous n'obtenez pas :**\n- les touches de la télécommande (flèches, Entrée, lecture, pause, arrêt, etc.) ni l'extinction\n- les informations sur le disque, l'éjection ou l'état du tiroir\n- un état marche/arrêt fiable : le lecteur est considéré comme allumé dès qu'il répond sur le réseau, même en veille réseau\n\nCe mode est nouveau. Si vous l'utilisez, ouvrez un ticket sur GitHub avec le modèle et la version logicielle et dites-nous comment cela s'est passé.",
+        "data": {
+          "understand": "Je comprends les limites du mode limité"
+        }
       }
     },
     "error": {
@@ -57,7 +64,8 @@
       "device_unavailable": "Erreur : appareil indisponible. Diagnostic : {diagnostic}.",
       "unsupported_model": "Erreur : appareil actuellement non pris en charge. Raison : {reason}. Veuillez ouvrir une issue sur GitHub avec ce message et le modèle de votre lecteur.",
       "unknown_error": "Échec de la configuration. Raison : {reason}. Veuillez ouvrir une issue sur GitHub avec ce message et le modèle de votre lecteur.",
-      "wrong_device": "Cette adresse appartient à un autre lecteur."
+      "wrong_device": "Cette adresse appartient à un autre lecteur.",
+      "limited_confirm": "Cochez la case pour continuer, ou fermez cette fenêtre et essayez d'abord les réglages du lecteur ci-dessus."
     },
     "abort": {
       "already_configured": "Ce lecteur est déjà configuré.",
@@ -128,6 +136,10 @@
     "unsupported_remote_commands": {
       "title": "Nouvelles commandes de télécommande trouvées sur {name}",
       "description": "Le lecteur ({model}) annonce des commandes de télécommande que cette intégration ne prend pas encore en charge. Elles ont été détectées automatiquement au démarrage. Utilisez le lien de ce problème de réparation pour ouvrir le dépôt GitHub et signaler le modèle ainsi que la liste de commandes ci-dessous. Les valeurs des commandes sont incluses pour aider à ajouter la prise en charge.\n\n{commands}\n\nChaque nouvelle commande n'est signalée qu'une seule fois. Ce message reste affiché jusqu'à ce que vous l'ignoriez."
+    },
+    "full_control_available": {
+      "title": "Le contrôle complet est peut-être maintenant disponible pour {name}",
+      "description": "{name} a été configuré en mode limité, mais le lecteur répond désormais sur ses ports de contrôle. Supprimez ce lecteur et ajoutez-le de nouveau pour l'appairer et obtenir le contrôle complet."
     }
   },
   "device_automation": {

@@ -46,6 +46,13 @@
         "data": {
           "host": "IP address"
         }
+      },
+      "limited": {
+        "title": "Limited mode for {name}",
+        "description": "Home Assistant can see **{name}** ({host}) but cannot pair with it, because its control ports are closed. Some newer models, such as the UBP-X800M2, do this.\n\n**Before you continue, try this on the player:** in *Network Settings*, turn **Auto Home Network Access Permission** on, check **Home Network Access Control** and allow devices, and make sure **Remote Start** is on. Then restart the player and add it again. This may give you full control.\n\n**If you continue in limited mode you get:**\n- opening apps (Netflix, YouTube and others) and YouTube videos and playlists\n- whether the built-in video player or an app is open (found by asking the player, so it can take a while to notice)\n- turning the player on with Wake-on-LAN (needs Remote Start)\n\n**You do not get:**\n- remote buttons (arrows, Enter, play, pause, stop and so on) or turning the player off\n- disc information, eject or the tray state\n- a reliable on/off state: the player shows as on whenever it answers on the network, even in network standby\n\nThis mode is new. If you use it, please open an issue on GitHub with the model and software version and tell us how it went.",
+        "data": {
+          "understand": "I understand the limits of limited mode"
+        }
       }
     },
     "error": {
@@ -57,7 +64,8 @@
       "device_unavailable": "Error: Device is unavailable. Diagnostic: {diagnostic}.",
       "unsupported_model": "Error: Device is not currently supported. Reason: {reason}. Please open an issue with this message and the model of your player.",
       "unknown_error": "Setup failed. Reason: {reason}. Please open an issue with this message and the model of your player.",
-      "wrong_device": "That address belongs to a different player."
+      "wrong_device": "That address belongs to a different player.",
+      "limited_confirm": "Tick the box to continue, or close this window and try the player settings above first."
     },
     "abort": {
       "already_configured": "This player is already set up.",
@@ -128,6 +136,10 @@
     "unsupported_remote_commands": {
       "title": "New remote commands found on {name}",
       "description": "The player ({model}) advertises remote commands that this integration does not support yet. They were discovered automatically at startup. Use the link provided with this Repair issue to open the GitHub repository and report the model and command list below. The command values are included to help add support.\n\n{commands}\n\nEach newly discovered command is reported only once. The notice stays until you ignore it."
+    },
+    "full_control_available": {
+      "title": "Full control may now be available for {name}",
+      "description": "{name} was set up in limited mode, but the player now answers on its control ports. Remove this player and add it again to pair with it and get full control."
     }
   },
   "device_automation": {

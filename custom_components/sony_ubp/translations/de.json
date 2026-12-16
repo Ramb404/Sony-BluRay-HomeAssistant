@@ -46,6 +46,13 @@
         "data": {
           "host": "IP-Adresse"
         }
+      },
+      "limited": {
+        "title": "Eingeschränkter Modus für {name}",
+        "description": "Home Assistant sieht **{name}** ({host}), kann aber nicht koppeln, weil die Steuerungsports geschlossen sind. Das ist bei einigen neueren Modellen so, z. B. beim UBP-X800M2.\n\n**Versuchen Sie vorher Folgendes am Player:** Schalten Sie unter *Netzwerkeinstellungen* **Auto Home Network Access Permission** ein, prüfen Sie **Home Network Access Control** und erlauben Sie Geräte, und stellen Sie sicher, dass **Remote Start** eingeschaltet ist. Starten Sie den Player neu und fügen Sie ihn erneut hinzu. Möglicherweise funktioniert dann die volle Steuerung.\n\n**Im eingeschränkten Modus erhalten Sie:**\n- das Öffnen von Apps (Netflix, YouTube und andere) sowie YouTube-Videos und -Playlists\n- die Anzeige, ob der eingebaute Videoplayer oder eine App geöffnet ist (per Abfrage, daher kann es etwas dauern)\n- das Einschalten per Wake-on-LAN (benötigt Remote Start)\n\n**Sie erhalten nicht:**\n- Fernbedienungstasten (Pfeile, Enter, Wiedergabe, Pause, Stopp usw.) oder das Ausschalten\n- Disc-Informationen, Auswerfen oder den Zustand der Schublade\n- einen zuverlässigen Ein/Aus-Zustand: Der Player gilt als eingeschaltet, solange er im Netzwerk antwortet, auch im Netzwerk-Standby\n\nDieser Modus ist neu. Bitte eröffnen Sie bei Nutzung ein Issue auf GitHub mit Modell und Softwareversion und berichten Sie, wie es lief.",
+        "data": {
+          "understand": "Ich verstehe die Einschränkungen des eingeschränkten Modus"
+        }
       }
     },
     "error": {
@@ -57,7 +64,8 @@
       "device_unavailable": "Fehler: Gerät nicht verfügbar. Diagnose: {diagnostic}.",
       "unsupported_model": "Fehler: Gerät wird derzeit nicht unterstützt. Grund: {reason}. Bitte eröffne ein Issue mit dieser Meldung und dem Modell deines Players.",
       "unknown_error": "Einrichtung fehlgeschlagen. Grund: {reason}. Bitte eröffne ein Issue mit dieser Meldung und dem Modell deines Players.",
-      "wrong_device": "Diese Adresse gehört zu einem anderen Player."
+      "wrong_device": "Diese Adresse gehört zu einem anderen Player.",
+      "limited_confirm": "Setzen Sie den Haken, um fortzufahren, oder schließen Sie dieses Fenster und probieren Sie zuerst die Einstellungen am Player."
     },
     "abort": {
       "already_configured": "Dieser Player ist bereits eingerichtet.",
@@ -128,6 +136,10 @@
     "unsupported_remote_commands": {
       "title": "Neue Fernbedienungsbefehle auf {name} gefunden",
       "description": "Der Player ({model}) meldet Fernbedienungsbefehle, die diese Integration noch nicht unterstützt. Sie wurden beim Start automatisch erkannt. Bitte öffne über den Link dieser Reparaturmeldung das GitHub-Repository und melde das Modell und die Befehlsliste unten. Die Befehlswerte helfen dabei, die Unterstützung hinzuzufügen.\n\n{commands}\n\nJeder neu entdeckte Befehl wird nur einmal gemeldet. Die Meldung bleibt bestehen, bis du sie ignorierst."
+    },
+    "full_control_available": {
+      "title": "Für {name} ist jetzt womöglich die volle Steuerung verfügbar",
+      "description": "{name} wurde im eingeschränkten Modus eingerichtet, aber der Player antwortet jetzt auf seinen Steuerungsports. Entfernen Sie diesen Player und fügen Sie ihn erneut hinzu, um zu koppeln und die volle Steuerung zu erhalten."
     }
   },
   "device_automation": {

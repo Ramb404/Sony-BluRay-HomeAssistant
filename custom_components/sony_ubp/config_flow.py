@@ -43,6 +43,7 @@ from .const import (
     CONF_CLIENT_ID,
     CONF_MAC,
     CONF_GENERATION,
+    CONF_LIMITED,
     CONF_MODEL,
     CONF_PIN,
     CONF_QUICK_START,
@@ -89,6 +90,7 @@ class SonyBdpConfigFlow(ConfigFlow, domain=DOMAIN):
         self._generation: str | None = None
         self._found_name: str | None = None
         self._auto_discovery = True
+        self._limited = False
         self._placeholders = {"diagnostic": "", "reason": ""}
 
     @staticmethod
@@ -155,6 +157,10 @@ class SonyBdpConfigFlow(ConfigFlow, domain=DOMAIN):
         try:
             info = await self._probe_system_info(client)
         except SonyBdpError as err:
+            if isinstance(err, SonyBdpConnectionError):
+                limited = await self._async_try_limited(client, host, manual_mac)
+                if limited is not None:
+                    return limited
             return await self._async_classify(client, err)
         mac = info["mac"] or normalize_mac(manual_mac)
         if mac is None:
@@ -169,6 +175,33 @@ class SonyBdpConfigFlow(ConfigFlow, domain=DOMAIN):
         self._player_name = descriptor["name"]
         self._generation = info.get("generation")
         return None
+
+    async def _async_try_limited(
+        self, client: SonyBdpClient, host: str, manual_mac: str | None
+    ) -> str | None:
+        """The control ports are unreachable. If the app launcher answers, offer limited mode.
+
+        Returns "limited" (go to the limited step), "mac_required", or None if it is not a player.
+        """
+        try:
+            dial = await client.get_dial_info()
+        except SonyBdpError:
+            return None
+        mac = dial["mac"] or normalize_mac(manual_mac)
+        if mac is None:
+            return "mac_required"
+        await self.async_set_unique_id(mac)
+        self._abort_if_unique_id_configured(updates={CONF_HOST: host})
+        descriptor = await client.get_descriptor()
+        self._client = client
+        self._host = host
+        self._mac = mac
+        self._model = descriptor["model"]
+        self._player_name = descriptor["name"]
+        self._generation = None
+        self._limited = True
+        _LOGGER.warning("Setup of %s: control ports unreachable, offering limited mode", host)
+        return "limited"
 
     def _show_manual(self, errors: dict[str, str] | None = None) -> ConfigFlowResult:
         return self.async_show_form(
@@ -227,6 +260,8 @@ class SonyBdpConfigFlow(ConfigFlow, domain=DOMAIN):
             error = await self._async_validate_host(choice)
             if error is None:
                 return await self.async_step_pair()
+            if error == "limited":
+                return await self.async_step_limited()
             return self._show_manual({"base": error})
 
         players = await self._async_find_players()
@@ -253,6 +288,8 @@ class SonyBdpConfigFlow(ConfigFlow, domain=DOMAIN):
             )
             if error is None:
                 return await self.async_step_pair()
+            if error == "limited":
+                return await self.async_step_limited()
             errors["base"] = error
         return self._show_manual(errors)
 
@@ -340,18 +377,45 @@ class SonyBdpConfigFlow(ConfigFlow, domain=DOMAIN):
             description_placeholders={"diagnostic": "", "reason": ""},
         )
 
+    async def async_step_limited(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """The player cannot be paired but its app launcher answers: explain the limits first."""
+        errors: dict[str, str] = {}
+        if user_input is not None:
+            if user_input.get("understand"):
+                return self._create_entry(None)
+            errors["base"] = "limited_confirm"
+        return self.async_show_form(
+            step_id="limited",
+            data_schema=vol.Schema({vol.Required("understand", default=False): bool}),
+            errors=errors,
+            description_placeholders={
+                "name": self._player_name or self._model or DEFAULT_NAME,
+                "host": self._host,
+            },
+        )
+
     def _create_entry(self, pin: str | None) -> ConfigFlowResult:
         assert self._client is not None
-        return self.async_create_entry(
-            title=self._player_name or self._model or DEFAULT_NAME,
-            data={
+        data: dict[str, Any] = {
+            CONF_HOST: self._host,
+            CONF_CLIENT_ID: self._client.client_id,
+            CONF_PIN: pin,
+            CONF_MAC: self._mac,
+            CONF_MODEL: self._model,
+            CONF_GENERATION: self._generation,
+        }
+        if self._limited:
+            data = {
                 CONF_HOST: self._host,
-                CONF_CLIENT_ID: self._client.client_id,
-                CONF_PIN: pin,
                 CONF_MAC: self._mac,
                 CONF_MODEL: self._model,
-                CONF_GENERATION: self._generation,
-            },
+                CONF_LIMITED: True,
+            }
+        return self.async_create_entry(
+            title=self._player_name or self._model or DEFAULT_NAME,
+            data=data,
             options={CONF_AUTO_DISCOVERY: self._auto_discovery, CONF_QUICK_START: False},
         )
 
@@ -421,19 +485,30 @@ class SonyBdpConfigFlow(ConfigFlow, domain=DOMAIN):
         if user_input is not None:
             host = user_input[CONF_HOST].strip()
             client = SonyBdpClient(
-                async_get_clientsession(self.hass), host, entry.data[CONF_CLIENT_ID]
+                async_get_clientsession(self.hass), host, entry.data.get(CONF_CLIENT_ID) or "limited"
             )
-            try:
-                info = await self._probe_system_info(client)
-            except SonyBdpError as err:
-                errors["base"] = await self._async_classify(client, err)
-            else:
-                if info["mac"] and info["mac"] != entry.unique_id:
-                    errors["base"] = "wrong_device"
+            if entry.data.get(CONF_LIMITED):
+                # No pairing in limited mode: the app launcher is the only thing to check.
+                try:
+                    await client.get_dial_info()
+                except SonyBdpError as err:
+                    errors["base"] = await self._async_classify(client, err)
                 else:
                     return self.async_update_reload_and_abort(
                         entry, data_updates={CONF_HOST: host}
                     )
+            else:
+                try:
+                    info = await self._probe_system_info(client)
+                except SonyBdpError as err:
+                    errors["base"] = await self._async_classify(client, err)
+                else:
+                    if info["mac"] and info["mac"] != entry.unique_id:
+                        errors["base"] = "wrong_device"
+                    else:
+                        return self.async_update_reload_and_abort(
+                            entry, data_updates={CONF_HOST: host}
+                        )
         return self.async_show_form(
             step_id="reconfigure",
             data_schema=vol.Schema(

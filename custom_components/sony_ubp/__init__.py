@@ -15,6 +15,7 @@ from .client import SonyBdpClient, SonyBdpError, normalize_mac
 from .const import (
     CONF_CLIENT_ID,
     CONF_GENERATION,
+    CONF_LIMITED,
     CONF_MAC,
     CONF_MODEL,
     CONF_PIN,
@@ -33,6 +34,12 @@ PLATFORMS: list[Platform] = [
     Platform.REMOTE,
     Platform.SENSOR,
 ]
+# Limited mode (no pairing): nothing but the media player and the activity sensor makes sense.
+PLATFORMS_LIMITED: list[Platform] = [Platform.MEDIA_PLAYER, Platform.SENSOR]
+
+
+def _platforms(entry: SonyBdpConfigEntry) -> list[Platform]:
+    return PLATFORMS_LIMITED if entry.data.get(CONF_LIMITED) else PLATFORMS
 
 
 async def async_migrate_entry(hass: HomeAssistant, entry: SonyBdpConfigEntry) -> bool:
@@ -46,18 +53,21 @@ async def async_setup_entry(hass: HomeAssistant, entry: SonyBdpConfigEntry) -> b
     client = SonyBdpClient(
         async_get_clientsession(hass),
         entry.data[CONF_HOST],
-        entry.data[CONF_CLIENT_ID],
+        entry.data.get(CONF_CLIENT_ID) or "limited",
         entry.data.get(CONF_PIN),
     )
     coordinator = SonyBdpCoordinator(hass, entry, client)
     # A powered-off player is a normal state, so this succeeds even when it is off.
     await coordinator.async_config_entry_first_refresh()
     entry.runtime_data = coordinator
-    await _async_refresh_stored_info(hass, entry, client, coordinator)
-    await _async_scan_remote_commands(hass, entry, client, coordinator)
-    _async_sync_quick_start_issue(hass, entry)
+    if coordinator.limited:
+        await _async_sync_full_control_issue(hass, entry, client)
+    else:
+        await _async_refresh_stored_info(hass, entry, client, coordinator)
+        await _async_scan_remote_commands(hass, entry, client, coordinator)
+        _async_sync_quick_start_issue(hass, entry)
 
-    await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
+    await hass.config_entries.async_forward_entry_setups(entry, _platforms(entry))
     entry.async_on_unload(entry.add_update_listener(_async_options_updated))
     return True
 
@@ -76,7 +86,7 @@ async def async_remove_entry(hass: HomeAssistant, entry: SonyBdpConfigEntry) -> 
 
 
 async def async_unload_entry(hass: HomeAssistant, entry: SonyBdpConfigEntry) -> bool:
-    return await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
+    return await hass.config_entries.async_unload_platforms(entry, _platforms(entry))
 
 
 async def _async_options_updated(hass: HomeAssistant, entry: SonyBdpConfigEntry) -> None:
@@ -235,6 +245,28 @@ async def _async_scan_remote_commands(
         )
     except Exception:  # noqa: BLE001 - keep setup working if storage is unavailable
         _LOGGER.exception("Could not save the reported-command history for %s", entry.title)
+
+
+async def _async_sync_full_control_issue(
+    hass: HomeAssistant, entry: SonyBdpConfigEntry, client: SonyBdpClient
+) -> None:
+    """A limited-mode player whose control ports answer now (for example after enabling Home Network
+    Access Control) is told so. Checked when the integration loads."""
+    issue_id = f"full_control_available_{entry.entry_id}"
+    try:
+        await client.get_system_info()
+    except SonyBdpError:
+        ir.async_delete_issue(hass, DOMAIN, issue_id)
+        return
+    ir.async_create_issue(
+        hass,
+        DOMAIN,
+        issue_id,
+        is_fixable=False,
+        severity=ir.IssueSeverity.WARNING,
+        translation_key="full_control_available",
+        translation_placeholders={"name": entry.title},
+    )
 
 
 def _async_sync_quick_start_issue(hass: HomeAssistant, entry: SonyBdpConfigEntry) -> None:

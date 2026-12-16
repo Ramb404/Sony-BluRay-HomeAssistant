@@ -55,6 +55,12 @@ class SonyBdpMediaPlayer(SonyBdpEntity, MediaPlayerEntity):
 
     def __init__(self, coordinator: SonyBdpCoordinator) -> None:
         super().__init__(coordinator, "media_player")
+        if coordinator.limited:  # no remote buttons without pairing
+            self._attr_supported_features = (
+                MediaPlayerEntityFeature.TURN_ON
+                | MediaPlayerEntityFeature.SELECT_SOURCE
+                | MediaPlayerEntityFeature.PLAY_MEDIA
+            )
 
     @property
     def state(self) -> MediaPlayerState:
@@ -98,6 +104,8 @@ class SonyBdpMediaPlayer(SonyBdpEntity, MediaPlayerEntity):
     @property
     def extra_state_attributes(self) -> dict[str, Any]:
         data = self.coordinator.data
+        if self.coordinator.limited:
+            return {"limited_mode": True, "dial_video_player_running": data.dial_running}
         return {
             "disc_present": data.disc is not None,
             "disc_format": data.disc_format,

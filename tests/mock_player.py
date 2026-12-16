@@ -33,7 +33,7 @@ APPS = """<?xml version="1.0" encoding="UTF-8"?>
 DIAL = """<?xml version="1.0" encoding="UTF-8"?>
 <service xmlns="urn:dial-multiscreen-org:schemas:dial" dialVer="2.0">
   <name>com.sony.videoplayer</name>
-  <options allowStop="true"/>
+  <options allowStop="true" wolMac="{mac}"/>
   <state>{state}</state>
 </service>"""
 
@@ -74,6 +74,12 @@ class MockPlayer:
     @web.middleware
     async def _middleware(self, request: web.Request, handler):
         self.requests.append((request.method, request.path))
+        if getattr(self, "cers_down", False) and request.path in (
+            "/getSystemInformation", "/register", "/getStatus", "/upnp/control/IRCC"
+        ):
+            # A newer model whose control ports are closed: only the app launcher and DLNA answer.
+            request.transport.close()
+            return web.Response(status=503)
         if not self.on:
             # Powered off: the connection just dies, like the real thing.
             request.transport.close()
@@ -144,7 +150,7 @@ class MockPlayer:
         app_id = request.match_info["app_id"]
         self.dial_requests.append(app_id)
         state = self.dial if app_id == "com.sony.videoplayer" else self.app_states.get(app_id, "stopped")
-        return web.Response(text=DIAL.format(state=state), content_type="text/xml")
+        return web.Response(text=DIAL.format(state=state, mac="aa:bb:cc:dd:ee:ff"), content_type="text/xml")
 
     async def _launch(self, request: web.Request) -> web.Response:
         self.launched.append(request.match_info["app_id"])

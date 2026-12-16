@@ -46,6 +46,13 @@
         "data": {
           "host": "Endereço IP"
         }
+      },
+      "limited": {
+        "title": "Modo limitado para {name}",
+        "description": "O Home Assistant encontra **{name}** ({host}), mas não consegue emparelhar com ele, porque as portas de controle estão fechadas. Alguns modelos mais novos, como o UBP-X800M2, fazem isso.\n\n**Antes de continuar, tente isto no player:** em *Configurações de rede*, ative **Permissão automática de acesso à rede doméstica**, marque **Controle de acesso à rede doméstica** e permita os dispositivos, e confirme que **Remote Start** está ativado. Depois reinicie o player e adicione-o novamente. Isso pode dar controle total.\n\n**Se continuar no modo limitado, você tem:**\n- abrir aplicativos (Netflix, YouTube e outros) e vídeos e playlists do YouTube\n- saber se o reprodutor de vídeo integrado ou um aplicativo está aberto (consultando o player, então pode demorar para perceber)\n- ligar o player com Wake-on-LAN (requer Remote Start)\n\n**Você não tem:**\n- botões do controle remoto (setas, Enter, play, pause, stop etc.) nem desligar o player\n- informações do disco, ejetar ou estado da bandeja\n- um estado ligado/desligado confiável: o player aparece como ligado sempre que responde na rede, mesmo em espera de rede\n\nEste modo é novo. Se usá-lo, abra uma issue no GitHub com o modelo e a versão do software e conte como foi.",
+        "data": {
+          "understand": "Entendo as limitações do modo limitado"
+        }
       }
     },
     "error": {
@@ -57,7 +64,8 @@
       "device_unavailable": "Erro: dispositivo indisponível. Diagnóstico: {diagnostic}.",
       "unsupported_model": "Erro: dispositivo não é compatível no momento. Motivo: {reason}. Abra uma solicitação de problema com esta mensagem e o modelo do seu reprodutor.",
       "unknown_error": "Falha na configuração. Motivo: {reason}. Abra uma solicitação de problema com esta mensagem e o modelo do seu reprodutor.",
-      "wrong_device": "Esse endereço pertence a outro reprodutor."
+      "wrong_device": "Esse endereço pertence a outro reprodutor.",
+      "limited_confirm": "Marque a caixa para continuar, ou feche esta janela e tente primeiro as configurações do player acima."
     },
     "abort": {
       "already_configured": "Este reprodutor já está configurado.",
@@ -128,6 +136,10 @@
     "unsupported_remote_commands": {
       "title": "Novos comandos remotos encontrados em {name}",
       "description": "O reprodutor ({model}) anuncia comandos remotos que esta integração ainda não oferece suporte. Eles foram descobertos automaticamente durante a inicialização. Use o link fornecido nesta solicitação de reparo para abrir o repositório do GitHub e informar o modelo e a lista de comandos abaixo. Os valores dos comandos estão incluídos para ajudar a adicionar suporte.\n\n{commands}\n\nCada novo comando é reportado apenas uma vez. O aviso permanece até você ignorá-lo."
+    },
+    "full_control_available": {
+      "title": "O controle total pode estar disponível para {name}",
+      "description": "{name} foi configurado no modo limitado, mas o player agora responde nas portas de controle. Remova este player e adicione-o novamente para emparelhar e obter controle total."
     }
   },
   "device_automation": {
