@@ -35,7 +35,7 @@ Other players may work but are **untested**. A player that is not on this list m
 ### Currently not working
 
 - **Sony BDP-S470:** setup fails with "could not reach the player". This model is **not currently supported**. Support is being looked into.
-- **Sony UBP-X800M2:** its control ports are closed, so it cannot be paired. It can be added in a **limited mode** (apps and YouTube only), see [limited mode](docs/setup.md#limited-mode).
+- **Sony UBP-X800M2:** its control ports may be closed, so it may be unable to be paired. It can be added in a **limited mode** (apps and YouTube only), see [limited mode](docs/setup.md#limited-mode).
 
 Not sure about your model, or it isn't listed? Run the test tool and open an issue with its report. It takes about 10 minutes and is the fastest way to get a model added: see [testing](docs/testing.md).
 
