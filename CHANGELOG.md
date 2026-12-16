@@ -12,11 +12,11 @@
   (*Configure*), where `0` turns app detection off. See [troubleshooting](docs/troubleshooting.md) for the drawbacks.
 - Removed the **Content active** and **Disc present** binary sensors. The **Activity** sensor (`off` / `home` / `content`) and the **Disc format**
   sensor (`No disc` or the format) already say the same thing. They disappear from existing players on update; update any automations or
-  dashboards that use them. The **Power** sensor is now a diagnostic sensor, hidden until *Show Diagnostic Sensors* is ticked, like the CERS and DIAL ones.
+  dashboards that use them. The **Power** sensor is now a diagnostic sensor, hidden until *Show diagnostic sensors* is ticked, like the CERS and DIAL ones.
 - Apps that share a name (the player's three "This Service will be terminated on 12/31/2026" placeholders) now each appear in the source list, with the end of their id added to tell them apart. They were collapsing into one entry.
 - `PlayYouTube:` now also takes a YouTube playlist (a playlist id or link, optionally starting at an entry, or a video that carries on into its playlist) and a start time (`t=90`), and works from `media_player.play_media` with `media_content_type: youtube`. See [remote commands](docs/remote-commands.md).
 - The media player's title now shows what is up: **Home** on the home screen, the app's name in an app, **Blu-ray** or **DVD** for a disc.
-- **Show Diagnostic Sensors** moved into the Advanced section of the options.
+- **Show diagnostic sensors** moved into the Advanced section of the options.
 - The recommended minimum for the polling interval while off is now 10 seconds (was 15).
 - Device triggers no longer depend on Home Assistant's internal event-trigger module, which may have stopped them being listed on newer Home Assistant versions.
 - **Limited mode** for players that answer on the network but keep their control ports closed (reported on a UBP-X800M2): if pairing is impossible and the app launcher
