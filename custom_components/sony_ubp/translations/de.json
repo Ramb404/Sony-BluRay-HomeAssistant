@@ -98,15 +98,28 @@
             "description": "Einstellungen, die die meisten nie ändern müssen.",
             "data": {
               "show_diagnostic_sensors": "Diagnosesensoren anzeigen",
-              "app_scan_interval": "Nach einer geöffneten App suchen alle (Sekunden, 0 = nie)"
+              "app_scan_interval": "Nach einer geöffneten App suchen alle (Sekunden, 0 = nie)",
+              "scan_commands": "Jetzt nach nicht genutzten Befehlen suchen"
             },
             "data_description": {
               "show_diagnostic_sensors": "Fügt drei Sensoren hinzu, „Stromversorgung“, „CERS viewing“ und „DIAL video player running“, die die Rohsignale hinter „Aktivität“ zeigen. Nur zur Fehlersuche nötig.",
-              "app_scan_interval": "Solange keine Disc läuft, sucht die Integration nach einer geöffneten App (Netflix, YouTube, Prime Video und andere), indem sie den Player zu jeder App befragt, etwa zehn Anfragen, einmal pro angegebener Zeit. Wird eine App gefunden, wird bei jeder normalen Abfrage nur noch diese App geprüft. Nachteile: Der Netzwerkstack des Players ist empfindlich und das ist zusätzlicher Datenverkehr; eine langsame App kann eine Aktualisierung um einige Sekunden verzögern; und eine neu geöffnete App wird erst nach bis zu dieser Zeit bemerkt. Mit 0 ist die Suche aus: Apps werden dann nicht erkannt und der Player erscheint im Leerlauf, während eine App offen ist. Empfohlen: 60 oder mehr."
+              "app_scan_interval": "Solange keine Disc läuft, sucht die Integration nach einer geöffneten App (Netflix, YouTube, Prime Video und andere), indem sie den Player zu jeder App befragt, etwa zehn Anfragen, einmal pro angegebener Zeit. Wird eine App gefunden, wird bei jeder normalen Abfrage nur noch diese App geprüft. Nachteile: Der Netzwerkstack des Players ist empfindlich und das ist zusätzlicher Datenverkehr; eine langsame App kann eine Aktualisierung um einige Sekunden verzögern; und eine neu geöffnete App wird erst nach bis zu dieser Zeit bemerkt. Mit 0 ist die Suche aus: Apps werden dann nicht erkannt und der Player erscheint im Leerlauf, während eine App offen ist. Empfohlen: 60 oder mehr.",
+              "scan_commands": "Fragt den Player nach seiner Befehlsliste und meldet unter Reparaturen alle, die diese Integration noch nicht nutzt (ohne Befund erscheint nichts). Macht dasselbe wie die Prüfung bei jedem Start und holt auch eine ignorierte Meldung zurück. Der Player muss eingeschaltet sein."
             }
           }
         }
+      },
+      "scan_none": {
+        "title": "Keine neuen Befehle gefunden",
+        "description": "Jeder Befehl, den der Player auflistet, wird von dieser Integration bereits unterstützt. Es gibt nichts zu melden."
+      },
+      "scan_found": {
+        "title": "Nicht unterstützte Befehle gefunden",
+        "description": "Der Player listet {count} Fernbedienungsbefehl(e), die diese Integration noch nicht unterstützt. Namen und einen Link zum Melden findest du unter *Einstellungen > Reparaturen*."
       }
+    },
+    "error": {
+      "scan_failed": "Der Player konnte nicht nach seinen Befehlen gefragt werden. Schalte ihn ein und versuche es erneut."
     }
   },
   "services": {
@@ -132,6 +145,10 @@
           "entry_missing": "Dieser Player ist nicht mehr eingerichtet."
         }
       }
+    },
+    "unsupported_remote_commands": {
+      "title": "Neue Fernbedienungsbefehle auf {name} gefunden",
+      "description": "Der Player ({model}) listet Fernbedienungsbefehle auf, die diese Integration noch nicht unterstützt:\n\n{commands}\n\nBitte melde sie über den Link bei diesem Eintrag auf GitHub. Modell, Befehlsnamen und Codes sind bereits ausgefüllt, du musst nur absenden. Nichts wird blockiert. Die Meldung bleibt bestehen, bis du sie ignorierst."
     },
     "full_control_available": {
       "title": "Für {name} ist jetzt womöglich die volle Steuerung verfügbar",

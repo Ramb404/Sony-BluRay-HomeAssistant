@@ -98,15 +98,28 @@
             "description": "Ajustes que la mayoría de la gente nunca necesita cambiar.",
             "data": {
               "show_diagnostic_sensors": "Mostrar sensores de diagnóstico",
-              "app_scan_interval": "Buscar una aplicación abierta cada (segundos, 0 = nunca)"
+              "app_scan_interval": "Buscar una aplicación abierta cada (segundos, 0 = nunca)",
+              "scan_commands": "Buscar ahora comandos sin usar"
             },
             "data_description": {
               "show_diagnostic_sensors": "Añade tres sensores, «Encendido», «CERS viewing» y «DIAL video player running», que muestran las señales sin procesar detrás de «Actividad». Solo se necesita para solucionar problemas.",
-              "app_scan_interval": "Mientras no se reproduzca ningún disco, la integración busca una aplicación abierta (Netflix, YouTube, Prime Video y otras) preguntando al reproductor por cada aplicación, unas diez peticiones, una vez cada este número de segundos. Cuando se encuentra una aplicación, en cada consulta normal solo se comprueba esa aplicación. Inconvenientes: la pila de red del reproductor es frágil y esto es tráfico adicional; una aplicación lenta puede retrasar una actualización unos segundos; y una aplicación recién abierta puede tardar hasta este tiempo en detectarse. Pon 0 para desactivarlo: entonces no se detectan las aplicaciones y el reproductor aparece inactivo mientras hay una abierta. Recomendado: 60 o más."
+              "app_scan_interval": "Mientras no se reproduzca ningún disco, la integración busca una aplicación abierta (Netflix, YouTube, Prime Video y otras) preguntando al reproductor por cada aplicación, unas diez peticiones, una vez cada este número de segundos. Cuando se encuentra una aplicación, en cada consulta normal solo se comprueba esa aplicación. Inconvenientes: la pila de red del reproductor es frágil y esto es tráfico adicional; una aplicación lenta puede retrasar una actualización unos segundos; y una aplicación recién abierta puede tardar hasta este tiempo en detectarse. Pon 0 para desactivarlo: entonces no se detectan las aplicaciones y el reproductor aparece inactivo mientras hay una abierta. Recomendado: 60 o más.",
+              "scan_commands": "Pide al reproductor su lista de comandos e informa en Reparaciones de los que esta integración aún no usa (no aparece nada si no hay). Hace lo mismo que la comprobación de cada inicio y recupera un aviso ignorado. El reproductor debe estar encendido."
             }
           }
         }
+      },
+      "scan_none": {
+        "title": "No se encontraron comandos nuevos",
+        "description": "Todos los comandos que indica el reproductor ya son compatibles con esta integración. No hay nada que informar."
+      },
+      "scan_found": {
+        "title": "Se encontraron comandos no admitidos",
+        "description": "El reproductor indica {count} comando(s) de mando que esta integración aún no admite. Los nombres y un enlace para informarlos están en *Ajustes > Reparaciones*."
       }
+    },
+    "error": {
+      "scan_failed": "No se pudieron pedir los comandos al reproductor. Enciéndelo e inténtalo de nuevo."
     }
   },
   "services": {
@@ -132,6 +145,10 @@
           "entry_missing": "Este reproductor ya no está configurado."
         }
       }
+    },
+    "unsupported_remote_commands": {
+      "title": "Nuevos comandos de mando encontrados en {name}",
+      "description": "El reproductor ({model}) indica comandos de mando que esta integración aún no admite:\n\n{commands}\n\nUsa el enlace de este elemento para informarlos en GitHub. El modelo, los nombres y los códigos ya están rellenados, solo tienes que enviar. No se bloquea nada. El aviso permanece hasta que lo ignores."
     },
     "full_control_available": {
       "title": "Puede que ahora esté disponible el control completo de {name}",

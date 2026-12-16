@@ -2,12 +2,15 @@
 
 from __future__ import annotations
 
+import hashlib
 import logging
+from urllib.parse import urlencode
 
 from homeassistant.const import CONF_HOST, Platform
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import issue_registry as ir
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
+from homeassistant.loader import async_get_integration
 
 from .client import SonyBdpClient, SonyBdpError, normalize_mac
 from .const import (
@@ -15,12 +18,15 @@ from .const import (
     CONF_GENERATION,
     CONF_LIMITED,
     CONF_MAC,
+    CONF_MODEL,
     CONF_PIN,
     CONF_QUICK_START,
     DOMAIN,
+    IRCC_CODES,
 )
 from .coordinator import SonyBdpConfigEntry, SonyBdpCoordinator
 
+REPORT_URL = "https://github.com/Ramb404/Sony-BluRay-HomeAssistant/issues/new"
 _LOGGER = logging.getLogger(__name__)
 
 PLATFORMS: list[Platform] = [
@@ -60,11 +66,19 @@ async def async_setup_entry(hass: HomeAssistant, entry: SonyBdpConfigEntry) -> b
         await _async_sync_full_control_issue(hass, entry, client)
     else:
         await _async_refresh_stored_info(hass, entry, client, coordinator)
+        await _async_scan_remote_commands(hass, entry, client, coordinator)
         _async_sync_quick_start_issue(hass, entry)
 
     await hass.config_entries.async_forward_entry_setups(entry, _platforms(entry))
     entry.async_on_unload(entry.add_update_listener(_async_options_updated))
     return True
+
+
+async def async_remove_entry(hass: HomeAssistant, entry: SonyBdpConfigEntry) -> None:
+    prefix = _commands_issue_prefix(entry)
+    for issue in list(ir.async_get(hass).issues.values()):
+        if issue.domain == DOMAIN and issue.issue_id.startswith(prefix):
+            ir.async_delete_issue(hass, DOMAIN, issue.issue_id)
 
 
 async def async_unload_entry(hass: HomeAssistant, entry: SonyBdpConfigEntry) -> bool:
@@ -130,6 +144,88 @@ def _mac_belongs_to_other_entry(
         other.entry_id != entry.entry_id
         and mac in (other.unique_id, other.data.get(CONF_MAC))
         for other in hass.config_entries.async_entries(DOMAIN)
+    )
+
+
+def _commands_issue_prefix(entry: SonyBdpConfigEntry) -> str:
+    return f"unsupported_commands_{entry.entry_id}"
+
+
+async def _async_scan_remote_commands(
+    hass: HomeAssistant,
+    entry: SonyBdpConfigEntry,
+    client: SonyBdpClient,
+    coordinator: SonyBdpCoordinator,
+    *,
+    force: bool = False,
+) -> int | None:
+    """Ask the player for its remote command list and report commands we lack.
+
+    Runs once at start and on request (the Advanced option). One Repairs item per
+    player, persistent across restarts. The item's id carries a fingerprint of the
+    unknown names, so a new command (for example after a firmware update) raises a
+    fresh item even if the old one was ignored. With force=True an ignored item
+    comes back. A failed scan never stops setup, and nothing is blocked.
+    Returns how many unsupported commands were found, or None when the player could not be asked.
+    """
+    if coordinator.data is None or not coordinator.data.ready:
+        return None
+    try:
+        commands = await client.get_remote_commands()
+    except SonyBdpError as err:
+        _LOGGER.debug("Could not scan remote commands for %s: %s", entry.title, err)
+        return None
+
+    supported = {name.casefold() for name in IRCC_CODES}
+    unknown = {n: c for n, c in sorted(commands.items(), key=lambda i: i[0].casefold())
+               if n.casefold() not in supported}
+    prefix = _commands_issue_prefix(entry)
+    fingerprint = hashlib.sha256(
+        "\n".join(n.casefold() for n in unknown).encode()
+    ).hexdigest()[:10]
+    issue_id = f"{prefix}_{fingerprint}"
+    for existing in list(ir.async_get(hass).issues.values()):
+        if existing.domain == DOMAIN and existing.issue_id.startswith(prefix):
+            if not unknown or existing.issue_id != issue_id or force:
+                ir.async_delete_issue(hass, DOMAIN, existing.issue_id)
+    if not unknown:
+        return 0
+
+    model = entry.data.get(CONF_MODEL) or "unknown"
+    listing = "\n".join(f"{name}: {code}" for name, code in unknown.items())
+    integration = await async_get_integration(hass, DOMAIN)
+    report_url = REPORT_URL + "?" + urlencode(
+        {
+            "template": "new_commands.yml",
+            "title": f"[Commands] {model}: {', '.join(unknown)}"[:200],
+            "model": model,
+            "commands": listing,
+            "version": str(integration.version),
+        }
+    )
+    ir.async_create_issue(
+        hass,
+        DOMAIN,
+        issue_id,
+        is_fixable=False,
+        is_persistent=True,
+        severity=ir.IssueSeverity.WARNING,
+        translation_key="unsupported_remote_commands",
+        learn_more_url=report_url,
+        translation_placeholders={
+            "name": entry.title,
+            "model": model,
+            "commands": "\n".join(f"- `{n}`" for n in unknown),
+        },
+    )
+    return len(unknown)
+
+
+async def async_scan_remote_commands(hass: HomeAssistant, entry: SonyBdpConfigEntry) -> int | None:
+    """The Advanced option 'Scan for unused commands now'."""
+    coordinator = entry.runtime_data
+    return await _async_scan_remote_commands(
+        hass, entry, coordinator.client, coordinator, force=True
     )
 
 

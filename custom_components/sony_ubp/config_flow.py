@@ -27,6 +27,7 @@ from homeassistant.helpers.service_info.ssdp import (
     SsdpServiceInfo,
 )
 
+from . import async_scan_remote_commands
 from .client import (
     SonyBdpBusyError,
     SonyBdpClient,
@@ -527,18 +528,48 @@ _interval_validator = vol.All(vol.Coerce(float), vol.Range(min=0, min_included=F
 class SonyBdpOptionsFlow(OptionsFlow):
     """Polling interval and auto discovery."""
 
+    _flat: dict[str, Any]
+
     async def async_step_init(
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
         if user_input is not None:
             # The advanced settings are shown in a collapsible section but stored flat, like the others.
             flat = {k: v for k, v in user_input.items() if k != "advanced"}
-            flat.update(user_input.get("advanced", {}))
-            return self.async_create_entry(data=flat)
+            advanced = dict(user_input.get("advanced", {}))
+            scan = advanced.pop("scan_commands", False)  # a one-shot action, never stored
+            flat.update(advanced)
+            if not scan:
+                return self.async_create_entry(data=flat)
+            found = await async_scan_remote_commands(self.hass, self.config_entry)
+            if found is None:
+                return self.async_show_form(
+                    step_id="init",
+                    data_schema=self._schema(),
+                    errors={"base": "scan_failed"},
+                )
+            self._flat = flat
+            return self.async_show_form(
+                step_id="scan_found" if found else "scan_none",
+                data_schema=vol.Schema({}),
+                description_placeholders={"count": str(found)},
+            )
+        return self.async_show_form(step_id="init", data_schema=self._schema())
+
+    async def async_step_scan_none(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        return self.async_create_entry(data=self._flat)
+
+    async def async_step_scan_found(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        return self.async_create_entry(data=self._flat)
+
+    def _schema(self) -> vol.Schema:
         options = self.config_entry.options
-        return self.async_show_form(
-            step_id="init",
-            data_schema=vol.Schema(
+        options_limited = bool(self.config_entry.data.get(CONF_LIMITED))
+        return vol.Schema(
                 {
                     vol.Required(
                         CONF_SCAN_INTERVAL_ON,
@@ -574,10 +605,14 @@ class SonyBdpOptionsFlow(OptionsFlow):
                                         CONF_APP_SCAN_INTERVAL, DEFAULT_APP_SCAN_INTERVAL
                                     ),
                                 ): vol.All(vol.Coerce(int), vol.Range(min=0, max=3600)),
+                                **(
+                                    {}
+                                    if options_limited
+                                    else {vol.Required("scan_commands", default=False): bool}
+                                ),
                             }
                         ),
                         {"collapsed": True},
                     ),
                 }
-            ),
         )

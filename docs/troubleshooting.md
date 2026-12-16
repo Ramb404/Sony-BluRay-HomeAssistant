@@ -51,6 +51,14 @@ Then standby shows as **off**, and a player that answers nothing at all (unplugg
 **unavailable**. Leave the option off if Quick Start is disabled on the player. Players added before this option existed get a one-time
 item under *Settings > Repairs* that asks the question; answering it saves the option.
 
+### New remote commands found
+
+At every start the integration asks the player for its list of remote commands (the same list the `cmds` test tool prints) and compares it with the
+commands it supports. If the player lists commands the integration does not know, one item appears under *Settings > Repairs* with their names. Use its
+link: it opens a GitHub report with your model, the command names and codes already filled in, so you only need to submit it. Nothing is blocked or changed meanwhile.
+
+The item stays, also after a restart, until you ignore it. It goes away by itself once the integration supports every command in it. A command that shows up later, for example after a firmware update, raises a new item even if you ignored the old one. To check without restarting, tick *Scan for unused commands now* under *Advanced* in the player's options (the player must be on); it also brings back an ignored item. Limited-mode players are not scanned.
+
 ## Common problems
 
 - *Entity shows off but the player is on:* check the IP address (*Reconfigure*) and that nothing else is hammering the player.

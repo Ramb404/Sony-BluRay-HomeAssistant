@@ -1,0 +1,30 @@
+name: New remote commands found
+description: Your player lists remote commands that the integration does not support yet (opened from the Repairs notice).
+title: "[Commands] <your player's model number>"
+labels: ["new model"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Home Assistant found remote commands on your player that this integration does not use yet. The fields below are filled in for you, so you can just submit. If you know what a button does on the remote, add that in the last box.
+  - type: input
+    id: model
+    attributes:
+      label: Player model
+    validations:
+      required: true
+  - type: textarea
+    id: commands
+    attributes:
+      label: Commands the player lists (name: code)
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Integration version
+  - type: textarea
+    id: notes
+    attributes:
+      label: What do these buttons do? (optional)
+      description: For example, which button on your remote has this name, or what happens when you send it.

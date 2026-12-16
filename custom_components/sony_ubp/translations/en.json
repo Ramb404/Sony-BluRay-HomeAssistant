@@ -98,15 +98,28 @@
             "description": "Settings most people never need to change.",
             "data": {
               "show_diagnostic_sensors": "Show diagnostic sensors",
-              "app_scan_interval": "Look for an open app every (seconds, 0 = never)"
+              "app_scan_interval": "Look for an open app every (seconds, 0 = never)",
+              "scan_commands": "Scan for unused commands now"
             },
             "data_description": {
               "show_diagnostic_sensors": "Adds three sensors, Power, CERS viewing and DIAL video player running, that show the raw signals behind Activity. Only needed when troubleshooting.",
-              "app_scan_interval": "While no disc is playing, the integration looks for an open app (Netflix, YouTube, Prime Video and others) by asking the player about each app, about ten requests, once per this many seconds. When an app is found, only that app is checked on each normal poll. Drawbacks: the player's network stack is fragile and this is extra traffic; one slow app can delay an update by a few seconds; and a newly opened app can take up to this long to be noticed. Set 0 to turn it off: apps are then not detected and the player shows as idle while one is open. Recommended: 60 or more."
+              "app_scan_interval": "While no disc is playing, the integration looks for an open app (Netflix, YouTube, Prime Video and others) by asking the player about each app, about ten requests, once per this many seconds. When an app is found, only that app is checked on each normal poll. Drawbacks: the player's network stack is fragile and this is extra traffic; one slow app can delay an update by a few seconds; and a newly opened app can take up to this long to be noticed. Set 0 to turn it off: apps are then not detected and the player shows as idle while one is open. Recommended: 60 or more.",
+              "scan_commands": "Asks the player for its list of remote commands and reports any this integration does not use yet under Repairs (nothing appears if there are none). Does the same as the check at every start, and also brings back a notice you ignored. The player must be on."
             }
           }
         }
+      },
+      "scan_none": {
+        "title": "No new commands found",
+        "description": "Every command the player lists is already supported by this integration. Nothing to report."
+      },
+      "scan_found": {
+        "title": "Unsupported commands found",
+        "description": "The player lists {count} remote command(s) this integration does not support yet. See *Settings > Repairs* for the names and a link to report them."
       }
+    },
+    "error": {
+      "scan_failed": "Could not ask the player for its commands. Turn it on and try again."
     }
   },
   "services": {
@@ -132,6 +145,10 @@
           "entry_missing": "That player is no longer set up."
         }
       }
+    },
+    "unsupported_remote_commands": {
+      "title": "New remote commands found on {name}",
+      "description": "The player ({model}) lists remote commands that this integration does not support yet:\n\n{commands}\n\nPlease use the link on this item to report them on GitHub. The model, command names and codes are filled in for you, so you only need to submit. Nothing is blocked meanwhile. The notice stays until you ignore it."
     },
     "full_control_available": {
       "title": "Full control may now be available for {name}",
