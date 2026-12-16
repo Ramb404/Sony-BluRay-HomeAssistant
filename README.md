@@ -29,6 +29,7 @@ This integration has been on the following models. **Only these models are confi
 | Sony UBP-X700 | Works. Everything tested. |
 | Sony BDP-S3700 | Works. Everything tested. |
 | Sony BDP-S6700 | Works. |
+| Sony BDP-S1700 | **Limited mode only** (apps and YouTube). It has no control ports to pair with. Confirmed on a real player. |
 
 Other players may work but are **untested**. A player that is not on this list may fail to set up. Players released around the same time are expected to function properly.
 
@@ -36,6 +37,8 @@ Other players may work but are **untested**. A player that is not on this list m
 
 - **Sony BDP-S470:** setup fails with "could not reach the player". This model is **not currently supported**. Support is being looked into.
 - **Sony UBP-X800M2:** sony disabled the control ports on this model, so it is unable to be paired. It can be added in a **limited mode** (apps and YouTube only), see [limited mode](docs/setup.md#limited-mode).
+
+The **BDP-S1700** is the same story: a full port scan (TCP and UDP) found only the app launcher, so limited mode is as far as it goes, and no network setting changes that.
 
 Not sure about your model, or it isn't listed? Run the test tool and open an issue with its report. It takes about 10 minutes and is the fastest way to get a model added: see [testing](docs/testing.md).
 
