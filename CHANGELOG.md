@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- New option *Advanced > Wake-on-LAN button* (off by default) adds a **Wake** button that always sends Wake-on-LAN, whatever state the player is shown in. It is the only button a limited-mode player gets. Needs Remote Start on the player.
 - Limited mode: *turn on* now always sends Wake-on-LAN. Before, it did nothing when the app launcher was answering, which some players keep doing in standby (seen on a BDP-S1700). Home Assistant only shows its power button while the player is shown as off, so use the `media_player.turn_on` action if the button is missing.
 - Confirmed on a real **BDP-S1700**: setup offers limited mode and it works. A full port scan shows the player only runs the app launcher, so limited mode is all it can do. Turning it on with Wake-on-LAN works there (Remote Start on); turning it off is not possible.
 - A player set up in limited mode (or with pairing skipped) can be paired later: open the player's menu, choose *Reconfigure*, then *Pair for full control* and enter the PIN. The limited-mode notice that full control may be available now points there instead of asking you to remove and re-add the player. If the control ports are still closed, it tells you which network settings to turn on.

@@ -128,12 +128,14 @@
             "data": {
               "show_diagnostic_sensors": "Afficher les capteurs de diagnostic",
               "app_scan_interval": "Chercher une application ouverte toutes les (secondes, 0 = jamais)",
-              "scan_commands": "Rechercher maintenant les commandes inutilisées"
+              "scan_commands": "Rechercher maintenant les commandes inutilisées",
+              "wake_button": "Bouton Wake-on-LAN"
             },
             "data_description": {
               "show_diagnostic_sensors": "Ajoute trois capteurs, « Alimentation », « CERS viewing » et « DIAL video player running », qui montrent les signaux bruts derrière « Activité ». Utile uniquement pour le dépannage.",
               "app_scan_interval": "Tant qu'aucun disque n'est en lecture, l'intégration cherche une application ouverte (Netflix, YouTube, Prime Video et d'autres) en interrogeant le lecteur sur chaque application, soit une dizaine de requêtes, une fois par ce nombre de secondes. Quand une application est trouvée, seule celle-ci est vérifiée à chaque interrogation normale. Inconvénients : la pile réseau du lecteur est fragile et cela représente du trafic en plus ; une application lente peut retarder une mise à jour de quelques secondes ; et une application qui vient de s'ouvrir peut mettre jusqu'à ce délai à être détectée. Mettez 0 pour désactiver : les applications ne sont alors pas détectées et le lecteur apparaît inactif pendant qu'une application est ouverte. Recommandé : 60 ou plus.",
-              "scan_commands": "Demande au lecteur sa liste de commandes et signale dans Réparations celles que cette intégration n'utilise pas encore (rien n'apparaît s'il n'y en a pas). Fait la même vérification qu'à chaque démarrage et fait revenir un avis ignoré. Le lecteur doit être allumé."
+              "scan_commands": "Demande au lecteur sa liste de commandes et signale dans Réparations celles que cette intégration n'utilise pas encore (rien n'apparaît s'il n'y en a pas). Fait la même vérification qu'à chaque démarrage et fait revenir un avis ignoré. Le lecteur doit être allumé.",
+              "wake_button": "Ajoute un bouton Réveil qui envoie toujours Wake-on-LAN, quel que soit l'état affiché. Utile pour les lecteurs qui répondent encore sur le réseau en veille, car Home Assistant n'affiche le bouton d'alimentation que lorsque le lecteur est éteint. Nécessite Remote Start sur le lecteur."
             }
           }
         }

@@ -333,11 +333,11 @@ class SonyBdpCoordinator(DataUpdateCoordinator[SonyBdpData]):
                 await asyncio.sleep(delay)
         await self.async_request_refresh()
 
-    async def async_power_on(self) -> None:
+    async def async_power_on(self, force: bool = False) -> None:
         """Wake-on-LAN. Needs 'Remote Start' enabled on the player."""
         # In limited mode "ready" only means the app launcher answers, which some players keep
         # doing in standby, so a turn-on is always sent there (the cooldown below still applies).
-        if not self.limited and self.data is not None and self.data.ready:
+        if not force and not self.limited and self.data is not None and self.data.ready:
             return
         if not self.mac:
             raise HomeAssistantError("No MAC address stored, cannot send Wake-on-LAN")

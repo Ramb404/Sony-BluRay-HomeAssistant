@@ -16,6 +16,7 @@ CONF_SCAN_INTERVAL_ON = "scan_interval_on"
 CONF_SCAN_INTERVAL_OFF = "scan_interval_off"
 CONF_AUTO_DISCOVERY = "auto_discovery"
 CONF_APP_SCAN_INTERVAL = "app_scan_interval"  # seconds between looks for an open app, 0 = never
+CONF_WAKE_BUTTON = "wake_button"  # add a button that always sends Wake-on-LAN
 CONF_SHOW_DIAGNOSTICS = "show_diagnostic_sensors"  # add the raw CERS and DIAL sensors
 CONF_QUICK_START = "quick_start"  # the user has Quick Start enabled on the player
 

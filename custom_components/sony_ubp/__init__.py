@@ -38,7 +38,7 @@ PLATFORMS: list[Platform] = [
     Platform.SENSOR,
 ]
 # Limited mode (no pairing): nothing but the media player and the activity sensor makes sense.
-PLATFORMS_LIMITED: list[Platform] = [Platform.MEDIA_PLAYER, Platform.SENSOR]
+PLATFORMS_LIMITED: list[Platform] = [Platform.MEDIA_PLAYER, Platform.SENSOR, Platform.BUTTON]
 
 
 def _platforms(entry: SonyBdpConfigEntry) -> list[Platform]:

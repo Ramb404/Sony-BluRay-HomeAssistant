@@ -353,6 +353,7 @@ async def test_options_flow_toggles_discovery(
         CONF_AUTO_DISCOVERY: False,
         CONF_QUICK_START: False,
         CONF_SHOW_DIAGNOSTICS: True,  # entered in Advanced, stored flat
+        "wake_button": False,
         CONF_APP_SCAN_INTERVAL: 90,  # stored flat although it is entered in the Advanced section
     }
 
@@ -1962,4 +1963,31 @@ async def test_limited_turn_on_sends_wake_on_lan_even_when_the_launcher_answers(
     ) as wake:
         await hass.services.async_call("media_player", "turn_on", {"entity_id": mp}, blocking=True)
         wake.assert_awaited_once_with(MAC, "127.0.0.1")
+    await unload_all(hass)
+
+
+async def test_wake_button_is_optional_and_always_sends_wake_on_lan(
+    hass: HomeAssistant, mock_player: MockPlayer
+) -> None:
+    from custom_components.sony_ubp.const import CONF_WAKE_BUTTON
+
+    result = await _limited_entry(hass, mock_player)
+    await hass.config_entries.flow.async_configure(result["flow_id"], {"understand": True})
+    await hass.async_block_till_done()
+    entry = hass.config_entries.async_entries(DOMAIN)[0]
+    registry = er.async_get(hass)
+    assert not [e for e in er.async_entries_for_config_entry(registry, entry.entry_id) if e.domain == "button"]
+
+    hass.config_entries.async_update_entry(entry, options={**entry.options, CONF_WAKE_BUTTON: True})
+    await hass.async_block_till_done()
+    [button] = [e for e in er.async_entries_for_config_entry(registry, entry.entry_id) if e.domain == "button"]
+    with patch(
+        "custom_components.sony_ubp.coordinator.async_send_magic_packet", new=AsyncMock()
+    ) as wake:
+        await hass.services.async_call("button", "press", {"entity_id": button.entity_id}, blocking=True)
+        wake.assert_awaited_once()
+
+    hass.config_entries.async_update_entry(entry, options={**entry.options, CONF_WAKE_BUTTON: False})
+    await hass.async_block_till_done()
+    assert not [e for e in er.async_entries_for_config_entry(registry, entry.entry_id) if e.domain == "button"]
     await unload_all(hass)
