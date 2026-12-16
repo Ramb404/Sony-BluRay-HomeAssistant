@@ -15,6 +15,10 @@
 - **Show diagnostic sensors** moved into the Advanced section of the options.
 - The recommended minimum for the polling interval while off is now 10 seconds (was 15).
 - Device triggers no longer depend on Home Assistant's internal event-trigger module, which may have stopped them being listed on newer Home Assistant versions.
+- **Limited mode** for players that answer on the network but keep their control ports closed (reported on a UBP-X800M2): if pairing is impossible and the app launcher
+  answers, setup explains the limits (and recommends enabling *Home Network Access Control*, *Auto Home Network Access Permission* and *Remote Start* on the player first), then
+  lets you continue. Limited mode gives apps, YouTube video and playlist links, open-app detection and Wake-on-LAN, but no remote buttons, turning off, disc info or reliable on/off.
+  A Repairs notice appears if the control ports answer later. See [setup](docs/setup.md#limited-mode).
 - Test tool version 16: new `tray` command presses Eject for you and records what the player reports while the tray opens and closes, to find out whether the tray position can be read. Version 15: the `deeplink` command now also tests YouTube playlists (a playlist alone, starting at a chosen entry, with a start time, a Mix, and one of your own).
 
 ## v0.1.5

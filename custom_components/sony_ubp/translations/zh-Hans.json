@@ -46,6 +46,13 @@
         "data": {
           "host": "IP 地址"
         }
+      },
+      "limited": {
+        "title": "{name} 的受限模式",
+        "description": "Home Assistant 可以看到 **{name}**（{host}），但无法配对，因为它的控制端口是关闭的。部分较新的型号（例如 UBP-X800M2）会这样。\n\n**继续之前，请先在播放器上尝试：** 在*网络设置*中打开 **Auto Home Network Access Permission**，检查 **Home Network Access Control** 并允许设备，并确保 **Remote Start** 已打开。然后重启播放器并重新添加。这样可能就能获得完整控制。\n\n**使用受限模式可以：**\n- 打开应用（Netflix、YouTube 等）以及 YouTube 视频和播放列表\n- 了解内置视频播放器或某个应用是否已打开（通过询问播放器得知，因此可能有延迟）\n- 通过 Wake-on-LAN 开机（需要 Remote Start）\n\n**无法使用：**\n- 遥控器按键（方向键、确认、播放、暂停、停止等）或关机\n- 光盘信息、弹出或托盘状态\n- 可靠的开/关状态：只要播放器在网络上有响应，就会显示为开机，即使处于网络待机\n\n此模式是新功能，仅在模拟播放器上测试过。如果您使用它，请在 GitHub 上提交 issue，附上型号和软件版本，并告诉我们使用情况。",
+        "data": {
+          "understand": "我了解受限模式的限制"
+        }
       }
     },
     "error": {
@@ -57,7 +64,8 @@
       "device_unavailable": "错误：设备不可用。诊断信息：{diagnostic}。",
       "unsupported_model": "错误：设备目前不受支持。原因：{reason}。请附上此消息和你的播放器型号，提交一个问题（issue）。",
       "unknown_error": "设置失败。原因：{reason}。请附上此消息和你的播放器型号，提交一个问题（issue）。",
-      "wrong_device": "该地址属于另一台播放器。"
+      "wrong_device": "该地址属于另一台播放器。",
+      "limited_confirm": "请勾选复选框以继续，或关闭此窗口并先尝试上面的播放器设置。"
     },
     "abort": {
       "already_configured": "此播放器已经设置过了。",
@@ -124,6 +132,10 @@
           "entry_missing": "此播放器已不再处于设置状态。"
         }
       }
+    },
+    "full_control_available": {
+      "title": "{name} 现在可能可以使用完整控制",
+      "description": "{name} 是以受限模式设置的，但播放器现在已在其控制端口上响应。请删除此播放器并重新添加，以便配对并获得完整控制。"
     }
   },
   "device_automation": {

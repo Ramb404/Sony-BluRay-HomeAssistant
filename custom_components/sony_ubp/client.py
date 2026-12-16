@@ -326,6 +326,27 @@ class SonyBdpClient:
                     result["name"] = el.text.strip()
         return result
 
+    async def get_dial_info(self) -> dict[str, str | None]:
+        """What the app launcher (DIAL) says about the player. Used when the control ports cannot be reached.
+
+        Raises SonyBdpConnectionError if nothing answers and SonyBdpUnsupportedError if what answers is not
+        a Sony BDP video player. The Wake-on-LAN address comes from the player's own ``wolMac`` option.
+        """
+        status, body = await self._request("GET", PORT_DIAL, f"/apps/{VIDEO_APP_ID}")
+        if status != 200:
+            raise SonyBdpUnsupportedError(f"DIAL returned HTTP {status}")
+        try:
+            root = ET.fromstring(body)
+        except ET.ParseError as err:
+            raise SonyBdpUnsupportedError(f"Unparseable DIAL response: {err}") from err
+        if not any(_local(el.tag) == "name" and (el.text or "").strip() == VIDEO_APP_ID for el in root.iter()):
+            raise SonyBdpUnsupportedError("Not a Sony BDP app launcher")
+        mac = None
+        for el in root.iter():
+            if _local(el.tag) == "options" and el.get("wolMac"):
+                mac = normalize_mac(el.get("wolMac"))
+        return {"mac": mac}
+
     async def get_model(self) -> str | None:
         """Model name from the DLNA descriptor, e.g. 'UBP-X700' (best effort)."""
         return (await self.get_descriptor())["model"]

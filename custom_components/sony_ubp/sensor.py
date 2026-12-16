@@ -46,7 +46,12 @@ async def async_setup_entry(
     async_add_entities: AddConfigEntryEntitiesCallback,
 ) -> None:
     coordinator = entry.runtime_data
-    async_add_entities(SonyBdpSensor(coordinator, d) for d in SENSORS)
+    # Limited mode has no disc information.
+    async_add_entities(
+        SonyBdpSensor(coordinator, d)
+        for d in SENSORS
+        if not (coordinator.limited and d.key == "disc_format")
+    )
 
 
 class SonyBdpSensor(SonyBdpEntity, SensorEntity):

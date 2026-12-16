@@ -13,6 +13,30 @@
 3. Choose whether to search for the player automatically (see below) or enter its IP address by hand
    (give it a DHCP reservation). The player shows a **PIN on the TV**; enter it.
 
+## Limited mode
+
+Some models (reported on a **UBP-X800M2**) answer on the network but keep the ports used for pairing, status and the remote buttons **closed**. If the
+app launcher still answers, setup offers **limited mode** instead of failing, after showing the limits and asking you to tick a box.
+
+**First try the player's own settings.** In *Network Settings* turn **Auto Home Network Access Permission** on, open **Home Network Access Control** and allow
+devices, and make sure **Remote Start** is on. Restart the player and add it again. If the control ports open, you get normal, full setup.
+
+What limited mode gives you:
+
+- opening apps (Netflix, YouTube and others) from the source list, and YouTube videos and playlists (`media_player.play_media`, see [remote commands](remote-commands.md#play-a-youtube-video-or-playlist))
+- whether the built-in video player or an app is open, found by asking the player (apps about once a minute, see [Open apps](troubleshooting.md#open-apps-netflix-youtube-prime-video-and-others))
+- turning the player on with Wake-on-LAN (needs Remote Start)
+
+What it does **not** give you:
+
+- remote buttons (arrows, Enter, play, pause, stop and so on) or turning the player off
+- disc information, eject, the tray state, or the Disc format sensor
+- a reliable on/off state: the player shows as **on** whenever it answers on the network, even in network standby. Only a player that answers nothing (off the network or unplugged) shows as off.
+
+The only entities are the media player and the Activity sensor. If the player's control ports start answering later, a Repairs notice (checked when the integration loads) tells
+you to remove the player and add it again for full control. Limited mode is new and has only been tested against simulated players, so please
+report how it goes on [GitHub](https://github.com/Ramb404/Sony-BluRay-HomeAssistant/issues) with the model and software version.
+
 ## Power
 
 - **On:** Wake-on-LAN. Requires **Remote Start** to be enabled in the player's network settings.

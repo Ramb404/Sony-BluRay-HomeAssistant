@@ -9,6 +9,7 @@ CONF_PIN = "pin"
 CONF_MAC = "mac"
 CONF_MODEL = "model"
 CONF_GENERATION = "generation"
+CONF_LIMITED = "limited"  # set up without pairing: only the app launcher (DIAL) is used
 CONF_SCAN_INTERVAL = "scan_interval"  # legacy single option, read as the "on" interval
 CONF_SCAN_INTERVAL_ON = "scan_interval_on"
 CONF_SCAN_INTERVAL_OFF = "scan_interval_off"

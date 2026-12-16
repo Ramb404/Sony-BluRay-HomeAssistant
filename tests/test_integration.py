@@ -29,6 +29,7 @@ from custom_components.sony_ubp.client import (
     youtube_video_id,
 )
 from custom_components.sony_ubp.const import (
+    CONF_LIMITED,
     CONF_AUTO_DISCOVERY,
     CONF_CLIENT_ID,
     CONF_GENERATION,
@@ -1134,8 +1135,8 @@ async def _fail_setup(hass: HomeAssistant, ports: dict[int, str]):
         result["flow_id"], {CONF_AUTO_DISCOVERY: False}
     )
     with patch.object(SonyBdpClient, "get_system_info", down), patch.object(
-        SonyBdpClient, "probe_ports", AsyncMock(return_value=ports)
-    ):
+        SonyBdpClient, "get_dial_info", down  # the app launcher is down too: not limited mode
+    ), patch.object(SonyBdpClient, "probe_ports", AsyncMock(return_value=ports)):
         return await hass.config_entries.flow.async_configure(
             result["flow_id"], {CONF_HOST: "127.0.0.1"}
         )
@@ -1450,3 +1451,126 @@ async def test_diagnostics_show_the_last_connection_failure(
     assert "SonyBdpRefusedError" in failure["error"]
     assert "127.0.0.1" not in failure["error"]
     assert diag["quick_start"] is False
+
+
+# ----------------------------------------------------------------- limited mode
+
+
+async def _limited_entry(hass: HomeAssistant, mock_player: MockPlayer):
+    mock_player.cers_down = True
+    result = await hass.config_entries.flow.async_init(DOMAIN, context={"source": SOURCE_USER})
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"], {CONF_AUTO_DISCOVERY: False}
+    )
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"], {CONF_HOST: "127.0.0.1"}
+    )
+    return result
+
+
+async def test_flow_offers_limited_mode_when_only_the_app_launcher_answers(
+    hass: HomeAssistant, mock_player: MockPlayer
+) -> None:
+    result = await _limited_entry(hass, mock_player)
+    assert result["type"] is FlowResultType.FORM and result["step_id"] == "limited"
+    assert result["description_placeholders"]["host"] == "127.0.0.1"
+
+    # Not ticking the box does not continue.
+    result = await hass.config_entries.flow.async_configure(result["flow_id"], {"understand": False})
+    assert result["step_id"] == "limited" and result["errors"] == {"base": "limited_confirm"}
+
+    result = await hass.config_entries.flow.async_configure(result["flow_id"], {"understand": True})
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    assert result["data"] == {
+        CONF_HOST: "127.0.0.1",
+        CONF_MAC: MAC,  # taken from the player's own DIAL wolMac
+        CONF_MODEL: "UBP-X700",
+        CONF_LIMITED: True,
+    }
+    entry = hass.config_entries.async_entries(DOMAIN)[0]
+    assert entry.unique_id == MAC
+    await hass.async_block_till_done()
+    await hass.config_entries.async_unload(entry.entry_id)
+
+
+async def test_limited_mode_entities_and_commands(hass: HomeAssistant, mock_player: MockPlayer) -> None:
+    result = await _limited_entry(hass, mock_player)
+    await hass.config_entries.flow.async_configure(result["flow_id"], {"understand": True})
+    await hass.async_block_till_done()
+    entry = hass.config_entries.async_entries(DOMAIN)[0]
+    assert entry.state is ConfigEntryState.LOADED
+    registry = er.async_get(hass)
+    platforms = {e.domain for e in er.async_entries_for_config_entry(registry, entry.entry_id)}
+    assert platforms == {"media_player", "sensor"}  # no remote, buttons or binary sensors
+    assert registry.async_get_entity_id("sensor", DOMAIN, f"{MAC}_disc_format") is None
+
+    mp = entity_id(hass, "media_player", "media_player")
+    state = hass.states.get(mp)
+    assert state.state == "idle"
+    assert state.attributes["limited_mode"] is True
+    assert "Netflix" in state.attributes["source_list"]
+    assert hass.states.get(entity_id(hass, "sensor", "state")).state == "home"
+
+    # Apps and YouTube work through the app launcher.
+    await hass.services.async_call(
+        "media_player", "select_source", {"entity_id": mp, "source": "Netflix"}, blocking=True
+    )
+    await hass.services.async_call(
+        "media_player",
+        "play_media",
+        {"entity_id": mp, "media_content_type": "youtube", "media_content_id": "jNQXAC9IVRw"},
+        blocking=True,
+    )
+    assert mock_player.launched == ["com.sony.iptv.type.NRDP", "com.sony.iptv.type.ytleanback"]
+    assert mock_player.ircc == []
+
+    # Buttons and turning off are not available.
+    coordinator = entry.runtime_data
+    with pytest.raises(ServiceValidationError, match="limited mode"):
+        await coordinator.async_send("Home")
+    with pytest.raises(HomeAssistantError, match="limited mode"):
+        await coordinator.async_power_off()
+
+    # The built-in video player shows as playing; an unanswering player shows as off.
+    mock_player.dial = "running"
+    await coordinator.async_refresh()
+    assert hass.states.get(mp).state == "playing"
+    assert hass.states.get(entity_id(hass, "sensor", "state")).state == "content"
+    mock_player.on = False
+    await coordinator.async_refresh()
+    assert hass.states.get(mp).state == "off"
+    await hass.config_entries.async_unload(entry.entry_id)
+
+
+async def test_limited_mode_notices_when_full_control_answers(
+    hass: HomeAssistant, mock_player: MockPlayer
+) -> None:
+    from homeassistant.helpers import issue_registry as ir
+
+    result = await _limited_entry(hass, mock_player)
+    await hass.config_entries.flow.async_configure(result["flow_id"], {"understand": True})
+    await hass.async_block_till_done()
+    entry = hass.config_entries.async_entries(DOMAIN)[0]
+    issue_id = f"full_control_available_{entry.entry_id}"
+    assert ir.async_get(hass).async_get_issue(DOMAIN, issue_id) is None
+
+    mock_player.cers_down = False  # the owner turned Home Network Access Control on
+    await hass.config_entries.async_reload(entry.entry_id)
+    await hass.async_block_till_done()
+    assert ir.async_get(hass).async_get_issue(DOMAIN, issue_id) is not None
+    await hass.config_entries.async_unload(entry.entry_id)
+
+
+async def test_normal_flow_is_unchanged_when_the_control_port_is_not_a_player(
+    hass: HomeAssistant, mock_player: MockPlayer
+) -> None:
+    # A 404 on the control port is "unsupported model", never limited mode.
+    mock_player.not_a_player = True
+    result = await hass.config_entries.flow.async_init(DOMAIN, context={"source": SOURCE_USER})
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"], {CONF_AUTO_DISCOVERY: False}
+    )
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"], {CONF_HOST: "127.0.0.1"}
+    )
+    assert result["errors"] == {"base": "unsupported_model"}

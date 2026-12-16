@@ -38,6 +38,7 @@ from .const import (
     APP_SCAN_GAP,
     BOOST_SECONDS,
     CONF_APP_SCAN_INTERVAL,
+    CONF_LIMITED,
     CONF_MAC,
     CONF_QUICK_START,
     CONF_SCAN_INTERVAL,
@@ -125,6 +126,8 @@ class SonyBdpCoordinator(DataUpdateCoordinator[SonyBdpData]):
             update_interval=self._interval_on,
         )
         self.client = client
+        # Set up without pairing: only the app launcher is used (see _poll_limited).
+        self.limited: bool = bool(entry.data.get(CONF_LIMITED, False))
         self.quick_start: bool = bool(options.get(CONF_QUICK_START, False))
         self.app_scan_interval: float = float(
             options.get(CONF_APP_SCAN_INTERVAL, DEFAULT_APP_SCAN_INTERVAL)
@@ -177,7 +180,33 @@ class SonyBdpCoordinator(DataUpdateCoordinator[SonyBdpData]):
                 EVENT_PLAYER, {CONF_DEVICE_ID: device.id, CONF_TYPE: event_type, **extra}
             )
 
+    async def _poll_limited(self) -> SonyBdpData:
+        """Limited mode: the player's control ports are not usable, so only the app launcher (DIAL) is asked.
+
+        It says whether the built-in video player or an app is open. It cannot tell "on" from "in network
+        standby", so a player that answers is treated as on.
+        """
+        dial = await self.client.dial_state()
+        if dial is None:
+            self._running_app = None
+            self.last_failure = {
+                "time": dt_util.utcnow().isoformat(timespec="seconds"),
+                "kind": "no_answer_or_other",
+                "error": "The app launcher did not answer",
+            }
+            return SonyBdpData(ready=False)
+        self.last_success = dt_util.utcnow().isoformat(timespec="seconds")
+        if not self.apps:
+            try:
+                self.apps = await self.client.list_apps()
+            except SonyBdpError as err:
+                _LOGGER.debug("Could not load the app list yet: %s", err)
+        app = await self._detect_app(False, dial == "running")
+        return SonyBdpData(ready=True, dial_running=dial == "running", app=app)
+
     async def _poll(self) -> SonyBdpData:
+        if self.limited:
+            return await self._poll_limited()
         try:
             status = await self.client.get_status()
         except SonyBdpAuthError as err:
@@ -279,6 +308,11 @@ class SonyBdpCoordinator(DataUpdateCoordinator[SonyBdpData]):
                 f"Not a YouTube video, playlist or link: {err}. Use PlayYouTube:<video id>, "
                 "for example PlayYouTube:jNQXAC9IVRw, or a playlist id or link"
             ) from err
+        if self.limited and any(payload is None for _, payload in steps):
+            raise ServiceValidationError(
+                "This player is in limited mode: remote buttons are not available. "
+                "Only opening apps and PlayYouTube:<video or playlist> work."
+            )
         self.require_ready()
         for index, (command, payload) in enumerate(steps):
             try:
@@ -318,6 +352,8 @@ class SonyBdpCoordinator(DataUpdateCoordinator[SonyBdpData]):
 
     async def async_power_off(self) -> None:
         """Send the Power toggle, but only if the player is up."""
+        if self.limited:
+            raise HomeAssistantError("Turning the player off is not available in limited mode.")
         if self.data is None or not self.data.ready:
             _LOGGER.debug("Ignoring turn-off: the player is not up")
             return
