@@ -38,8 +38,6 @@ Other players may work but are **untested**. A player that is not on this list m
 - **Sony BDP-S470:** setup fails with "could not reach the player". This model is **not currently supported**. Support is being looked into.
 - **Sony UBP-X800M2:** sony disabled the control ports on this model, so it is unable to be paired. It can be added in a **limited mode** (apps, YouTube commands, and Wake-on-LAN only), see [limited mode](docs/setup.md#limited-mode).
 
-The **BDP-S1700** is the same story: a full port scan (TCP and UDP) found only the app launcher, so limited mode is as far as it goes, and no network setting changes that.
-
 Not sure about your model, or it isn't listed? Run the test tool and open an issue with its report. It takes about 10 minutes and is the fastest way to get a model added: see [testing](docs/testing.md).
 
 Using this with a player that is not in this list? Please [open an issue](https://github.com/Ramb404/Sony-BluRay-HomeAssistant/issues/new/choose) with the model number and whether it works.
