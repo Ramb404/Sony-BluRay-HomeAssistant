@@ -45,12 +45,6 @@
           "pin": "PIN"
         }
       },
-      "reconfigure": {
-        "title": "Change the player's address",
-        "data": {
-          "host": "IP address"
-        }
-      },
       "limited": {
         "title": "Limited mode for {name}",
         "description": "Home Assistant can see **{name}** ({host}) but cannot pair with it, because its control ports are closed. Some newer models, such as the UBP-X800M2, do this.\n\n**Before you continue, try this on the player:** in *Network Settings*, turn **Auto Home Network Access Permission** on, check **Home Network Access Control** and allow devices, and make sure **Remote Start** is on. Then restart the player and add it again. This may give you full control.\n\n**If you continue in limited mode you get:**\n- opening apps (Netflix, YouTube and others) and YouTube videos and playlists\n- whether the built-in video player or an app is open (found by asking the player, so it can take a while to notice)\n- turning the player on with Wake-on-LAN (needs Remote Start)\n\n**You do not get:**\n- remote buttons (arrows, Enter, play, pause, stop and so on) or turning the player off\n- disc information, eject or the tray state\n- a reliable on/off state: the player shows as on whenever it answers on the network, even in network standby\n\nThis mode is new. If you use it, please open an issue on GitHub with the model and software version and tell us how it went.",
@@ -63,6 +57,26 @@
         "description": "**Pairing gives you full control. Skipping it means you lose most of it.** In limited mode you can still open apps (Netflix, YouTube and others) and YouTube videos and playlists, see whether an app is open, and turn the player on with Wake-on-LAN. You will **not** have remote buttons (arrows, Enter, play, pause, stop and so on), turning the player off, disc information, eject or the tray state, and the player shows as on whenever it answers on the network.\n\nPairing takes a minute and does not change anything on the player. Go back and enter the PIN unless you are sure.",
         "data": {
           "understand": "I understand and want limited mode for {name}"
+        }
+      },
+      "reconfigure_address": {
+        "title": "Change the player's address",
+        "data": {
+          "host": "IP address"
+        }
+      },
+      "reconfigure_pair": {
+        "title": "Pair for full control",
+        "description": "The player should now be showing a PIN on the TV. Enter it here to switch this player from limited mode to full control.",
+        "data": {
+          "pin": "PIN"
+        }
+      },
+      "reconfigure": {
+        "title": "Reconfigure {name}",
+        "menu_options": {
+          "reconfigure_address": "Change the address",
+          "reconfigure_pair": "Pair for full control"
         }
       }
     },
@@ -86,7 +100,9 @@
       "cannot_connect": "Could not reach the player. Make sure it is on.",
       "not_supported": "That device is not a supported Sony Blu-ray player.",
       "reauth_successful": "Paired again successfully.",
-      "reconfigure_successful": "The player's address was updated."
+      "reconfigure_successful": "The player's address was updated.",
+      "pairing_unavailable": "Could not start pairing: the player's control ports are still closed. On the player, in *Network Settings*, turn on **Auto Home Network Access Permission**, allow devices under **Home Network Access Control**, and make sure **Remote Start** is on, then try again.",
+      "paired_full_control": "Paired. This player now has full control."
     }
   },
   "options": {
@@ -165,7 +181,7 @@
     },
     "full_control_available": {
       "title": "Full control may now be available for {name}",
-      "description": "{name} was set up in limited mode, but the player now answers on its control ports. Remove this player and add it again to pair with it and get full control."
+      "description": "{name} was set up in limited mode, but the player now answers on its control ports. Open the player's menu (the three dots) and choose Reconfigure, then Pair for full control."
     }
   },
   "device_automation": {

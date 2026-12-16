@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- A player set up in limited mode (or with pairing skipped) can be paired later: open the player's menu, choose *Reconfigure*, then *Pair for full control* and enter the PIN. The limited-mode notice that full control may be available now points there instead of asking you to remove and re-add the player. If the control ports are still closed, it tells you which network settings to turn on.
 - The PIN step has a *Skip pairing (not recommended)* box for people who want limited mode on a player that could be paired. It warns first that you lose most control (no remote buttons, no power off, no disc information). A player set up this way does not get the "full control may be available" notice.
 - At every start the integration reads the player's own remote command list. If the player lists commands the integration does not support, one item
   appears under *Settings > Repairs* with their names. Its link opens a GitHub report with your model, the command names and codes already filled in.

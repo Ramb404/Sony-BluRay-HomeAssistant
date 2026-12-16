@@ -45,12 +45,6 @@
           "pin": "PIN 码"
         }
       },
-      "reconfigure": {
-        "title": "更改播放器的地址",
-        "data": {
-          "host": "IP 地址"
-        }
-      },
       "limited": {
         "title": "{name} 的受限模式",
         "description": "Home Assistant 可以看到 **{name}**（{host}），但无法配对，因为它的控制端口是关闭的。部分较新的型号（例如 UBP-X800M2）会这样。\n\n**继续之前，请先在播放器上尝试：** 在*网络设置*中打开 **Auto Home Network Access Permission**，检查 **Home Network Access Control** 并允许设备，并确保 **Remote Start** 已打开。然后重启播放器并重新添加。这样可能就能获得完整控制。\n\n**使用受限模式可以：**\n- 打开应用（Netflix、YouTube 等）以及 YouTube 视频和播放列表\n- 了解内置视频播放器或某个应用是否已打开（通过询问播放器得知，因此可能有延迟）\n- 通过 Wake-on-LAN 开机（需要 Remote Start）\n\n**无法使用：**\n- 遥控器按键（方向键、确认、播放、暂停、停止等）或关机\n- 光盘信息、弹出或托盘状态\n- 可靠的开/关状态：只要播放器在网络上有响应，就会显示为开机，即使处于网络待机\n\n此模式是新功能。如果您使用它，请在 GitHub 上提交 issue，附上型号和软件版本，并告诉我们使用情况。",
@@ -63,6 +57,26 @@
         "description": "**配对可获得完整控制，跳过则会失去大部分控制。** 在受限模式下，你仍可打开应用（Netflix、YouTube 等）以及 YouTube 视频和播放列表，查看是否有应用打开，并通过 Wake-on-LAN 开机。你将**没有**遥控按键（方向键、确认、播放、暂停、停止等）、关机、光盘信息、弹出和托盘状态，并且只要播放器在网络上响应就会显示为开机。\n\n配对只需一分钟，也不会更改播放器上的任何设置。除非你确定，否则请返回并输入 PIN。",
         "data": {
           "understand": "我了解，并要为 {name} 使用受限模式"
+        }
+      },
+      "reconfigure_address": {
+        "title": "更改播放器的地址",
+        "data": {
+          "host": "IP 地址"
+        }
+      },
+      "reconfigure_pair": {
+        "title": "配对以获得完整控制",
+        "description": "播放器此时应在电视上显示 PIN。请在此输入，将此播放器从受限模式切换为完整控制。",
+        "data": {
+          "pin": "PIN 码"
+        }
+      },
+      "reconfigure": {
+        "title": "重新配置 {name}",
+        "menu_options": {
+          "reconfigure_address": "更改地址",
+          "reconfigure_pair": "配对以获得完整控制"
         }
       }
     },
@@ -86,7 +100,9 @@
       "cannot_connect": "无法连接到播放器。请确认它已开机。",
       "not_supported": "该设备不是受支持的 Sony 蓝光播放机。",
       "reauth_successful": "重新配对成功。",
-      "reconfigure_successful": "播放器的地址已更新。"
+      "reconfigure_successful": "播放器的地址已更新。",
+      "pairing_unavailable": "无法开始配对：播放器的控制端口仍然关闭。请在播放器的*网络设置*中开启**自动家庭网络访问许可**，在**家庭网络访问控制**中允许设备，并确认**远程启动**已开启，然后重试。",
+      "paired_full_control": "已配对。此播放器现在拥有完整控制。"
     }
   },
   "options": {
@@ -165,7 +181,7 @@
     },
     "full_control_available": {
       "title": "{name} 现在可能可以使用完整控制",
-      "description": "{name} 是以受限模式设置的，但播放器现在已在其控制端口上响应。请删除此播放器并重新添加，以便配对并获得完整控制。"
+      "description": "{name} 以受限模式设置，但播放器现在已在其控制端口上响应。请打开该播放器的菜单（三个点），选择重新配置，然后选择“配对以获得完整控制”。"
     }
   },
   "device_automation": {

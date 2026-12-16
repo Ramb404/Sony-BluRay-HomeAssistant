@@ -526,6 +526,18 @@ class SonyBdpConfigFlow(ConfigFlow, domain=DOMAIN):
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
         entry = self._get_reconfigure_entry()
+        if entry.data.get(CONF_LIMITED):
+            # A limited player can also be paired now, e.g. after the network settings were fixed.
+            return self.async_show_menu(
+                step_id="reconfigure",
+                menu_options=["reconfigure_address", "reconfigure_pair"],
+            )
+        return await self.async_step_reconfigure_address(user_input)
+
+    async def async_step_reconfigure_address(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        entry = self._get_reconfigure_entry()
         errors: dict[str, str] = {}
         if user_input is not None:
             host = user_input[CONF_HOST].strip()
@@ -555,12 +567,67 @@ class SonyBdpConfigFlow(ConfigFlow, domain=DOMAIN):
                             entry, data_updates={CONF_HOST: host}
                         )
         return self.async_show_form(
-            step_id="reconfigure",
+            step_id="reconfigure_address",
             data_schema=vol.Schema(
                 {vol.Required(CONF_HOST, default=entry.data[CONF_HOST]): str}
             ),
             errors=errors,
             description_placeholders=self._placeholders,
+        )
+
+    async def async_step_reconfigure_pair(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Pair a player that was set up in limited mode and switch it to full control."""
+        entry = self._get_reconfigure_entry()
+        errors: dict[str, str] = {}
+        if self._client is None:
+            self._client = SonyBdpClient(
+                async_get_clientsession(self.hass),
+                entry.data[CONF_HOST],
+                f"homeassistant-{uuid.uuid4().hex[:12]}",
+            )
+        client = self._client
+        if user_input is None:
+            try:
+                needs_pin = await client.begin_pairing(CLIENT_NAME)
+            except SonyBdpBusyError:
+                return self.async_abort(reason="busy")
+            except SonyBdpError:
+                return self.async_abort(reason="pairing_unavailable")
+            if not needs_pin:
+                return self._finish_full_control(entry, None)
+        else:
+            try:
+                paired = await client.complete_pairing(user_input[CONF_PIN].strip(), CLIENT_NAME)
+            except SonyBdpBusyError:
+                errors["base"] = "busy"
+            except SonyBdpError:
+                errors["base"] = "cannot_connect"
+            else:
+                if paired:
+                    return self._finish_full_control(entry, client.pin)
+                errors["base"] = "invalid_auth"
+                try:
+                    await client.begin_pairing(CLIENT_NAME)
+                except SonyBdpError:
+                    errors["base"] = "cannot_connect"
+        return self.async_show_form(
+            step_id="reconfigure_pair",
+            data_schema=PIN_SCHEMA,
+            errors=errors,
+            description_placeholders={"diagnostic": "", "reason": ""},
+        )
+
+    def _finish_full_control(self, entry: ConfigEntry, pin: str | None) -> ConfigFlowResult:
+        assert self._client is not None
+        data = {
+            k: v for k, v in entry.data.items() if k not in (CONF_LIMITED, CONF_SKIPPED)
+        }
+        data[CONF_CLIENT_ID] = self._client.client_id
+        data[CONF_PIN] = pin
+        return self.async_update_reload_and_abort(
+            entry, data=data, reason="paired_full_control"
         )
 
 

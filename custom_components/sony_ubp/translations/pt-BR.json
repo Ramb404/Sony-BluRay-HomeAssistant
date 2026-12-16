@@ -45,12 +45,6 @@
           "pin": "PIN"
         }
       },
-      "reconfigure": {
-        "title": "Alterar o endereço do reprodutor",
-        "data": {
-          "host": "Endereço IP"
-        }
-      },
       "limited": {
         "title": "Modo limitado para {name}",
         "description": "O Home Assistant encontra **{name}** ({host}), mas não consegue emparelhar com ele, porque as portas de controle estão fechadas. Alguns modelos mais novos, como o UBP-X800M2, fazem isso.\n\n**Antes de continuar, tente isto no player:** em *Configurações de rede*, ative **Permissão automática de acesso à rede doméstica**, marque **Controle de acesso à rede doméstica** e permita os dispositivos, e confirme que **Remote Start** está ativado. Depois reinicie o player e adicione-o novamente. Isso pode dar controle total.\n\n**Se continuar no modo limitado, você tem:**\n- abrir aplicativos (Netflix, YouTube e outros) e vídeos e playlists do YouTube\n- saber se o reprodutor de vídeo integrado ou um aplicativo está aberto (consultando o player, então pode demorar para perceber)\n- ligar o player com Wake-on-LAN (requer Remote Start)\n\n**Você não tem:**\n- botões do controle remoto (setas, Enter, play, pause, stop etc.) nem desligar o player\n- informações do disco, ejetar ou estado da bandeja\n- um estado ligado/desligado confiável: o player aparece como ligado sempre que responde na rede, mesmo em espera de rede\n\nEste modo é novo. Se usá-lo, abra uma issue no GitHub com o modelo e a versão do software e conte como foi.",
@@ -63,6 +57,26 @@
         "description": "**O emparelhamento dá controle total. Pulá-lo significa perder a maior parte.** No modo limitado você ainda pode abrir aplicativos (Netflix, YouTube e outros) e vídeos e playlists do YouTube, ver se um aplicativo está aberto e ligar o reprodutor com Wake-on-LAN. Você **não** terá os botões do controle (setas, Enter, play, pause, stop etc.), desligar o reprodutor, informações do disco, ejetar nem o estado da bandeja, e o reprodutor aparece como ligado sempre que responde na rede.\n\nEmparelhar leva um minuto e não altera nada no reprodutor. Volte e digite o PIN, a menos que tenha certeza.",
         "data": {
           "understand": "Entendo e quero o modo limitado para {name}"
+        }
+      },
+      "reconfigure_address": {
+        "title": "Alterar o endereço do reprodutor",
+        "data": {
+          "host": "Endereço IP"
+        }
+      },
+      "reconfigure_pair": {
+        "title": "Emparelhar para controle total",
+        "description": "O reprodutor deve estar mostrando um PIN na TV. Digite-o aqui para mudar este reprodutor do modo limitado para o controle total.",
+        "data": {
+          "pin": "PIN"
+        }
+      },
+      "reconfigure": {
+        "title": "Reconfigurar {name}",
+        "menu_options": {
+          "reconfigure_address": "Alterar o endereço",
+          "reconfigure_pair": "Emparelhar para controle total"
         }
       }
     },
@@ -86,7 +100,9 @@
       "cannot_connect": "Não foi possível acessar o reprodutor. Certifique-se de que ele esteja ligado.",
       "not_supported": "Este dispositivo não é um reprodutor de Blu-ray Sony compatível.",
       "reauth_successful": "Pareamento realizado novamente com sucesso.",
-      "reconfigure_successful": "O endereço do reprodutor foi atualizado."
+      "reconfigure_successful": "O endereço do reprodutor foi atualizado.",
+      "pairing_unavailable": "Não foi possível iniciar o emparelhamento: as portas de controle do reprodutor continuam fechadas. No reprodutor, em *Configurações de rede*, ative **Permissão automática de acesso à rede doméstica**, permita dispositivos em **Controle de acesso à rede doméstica** e confirme que **Remote Start** está ativado; depois tente novamente.",
+      "paired_full_control": "Emparelhado. Este reprodutor agora tem controle total."
     }
   },
   "options": {
@@ -165,7 +181,7 @@
     },
     "full_control_available": {
       "title": "O controle total pode estar disponível para {name}",
-      "description": "{name} foi configurado no modo limitado, mas o player agora responde nas portas de controle. Remova este player e adicione-o novamente para emparelhar e obter controle total."
+      "description": "{name} foi configurado no modo limitado, mas o reprodutor agora responde nas portas de controle. Abra o menu do reprodutor (os três pontos), escolha Reconfigurar e depois Emparelhar para controle total."
     }
   },
   "device_automation": {

@@ -45,12 +45,6 @@
           "pin": "PIN"
         }
       },
-      "reconfigure": {
-        "title": "Cambiar la dirección del reproductor",
-        "data": {
-          "host": "Dirección IP"
-        }
-      },
       "limited": {
         "title": "Modo limitado para {name}",
         "description": "Home Assistant ve **{name}** ({host}) pero no puede emparejarse, porque sus puertos de control están cerrados. Algunos modelos más recientes, como el UBP-X800M2, funcionan así.\n\n**Antes de continuar, pruebe esto en el reproductor:** en *Ajustes de red*, active **Auto Home Network Access Permission**, revise **Home Network Access Control** y permita los dispositivos, y compruebe que **Remote Start** está activado. Reinicie el reproductor y añádalo de nuevo. Puede que así obtenga el control completo.\n\n**En modo limitado obtiene:**\n- abrir aplicaciones (Netflix, YouTube y otras) y vídeos y listas de reproducción de YouTube\n- saber si el reproductor de vídeo integrado o una aplicación está abierta (se consulta al reproductor, por lo que puede tardar en notarse)\n- encender el reproductor con Wake-on-LAN (requiere Remote Start)\n\n**No obtiene:**\n- los botones del mando (flechas, Intro, reproducir, pausa, parar, etc.) ni apagar el reproductor\n- información del disco, expulsar ni el estado de la bandeja\n- un estado de encendido/apagado fiable: el reproductor figura como encendido mientras responda en la red, incluso en espera de red\n\nEste modo es nuevo. Si lo usa, abra una incidencia en GitHub con el modelo y la versión de software y cuéntenos cómo le fue.",
@@ -63,6 +57,26 @@
         "description": "**Emparejar da control total. Omitirlo significa perder la mayor parte.** En modo limitado aún puedes abrir aplicaciones (Netflix, YouTube y otras) y vídeos y listas de YouTube, ver si hay una aplicación abierta y encender el reproductor con Wake-on-LAN. **No** tendrás los botones del mando (flechas, Intro, reproducir, pausa, parar, etc.), apagar el reproductor, información del disco, expulsar ni el estado de la bandeja, y el reproductor aparece encendido siempre que responde en la red.\n\nEmparejar lleva un minuto y no cambia nada en el reproductor. Vuelve y escribe el PIN salvo que estés seguro.",
         "data": {
           "understand": "Lo entiendo y quiero el modo limitado para {name}"
+        }
+      },
+      "reconfigure_address": {
+        "title": "Cambiar la dirección del reproductor",
+        "data": {
+          "host": "Dirección IP"
+        }
+      },
+      "reconfigure_pair": {
+        "title": "Emparejar para control total",
+        "description": "El reproductor debería mostrar ahora un PIN en el televisor. Escríbelo aquí para pasar este reproductor del modo limitado al control total.",
+        "data": {
+          "pin": "PIN"
+        }
+      },
+      "reconfigure": {
+        "title": "Reconfigurar {name}",
+        "menu_options": {
+          "reconfigure_address": "Cambiar la dirección",
+          "reconfigure_pair": "Emparejar para control total"
         }
       }
     },
@@ -86,7 +100,9 @@
       "cannot_connect": "No se pudo conectar con el reproductor. Asegúrate de que esté encendido.",
       "not_supported": "Ese dispositivo no es un reproductor Blu-ray de Sony compatible.",
       "reauth_successful": "Reemparejado correctamente.",
-      "reconfigure_successful": "Se actualizó la dirección del reproductor."
+      "reconfigure_successful": "Se actualizó la dirección del reproductor.",
+      "pairing_unavailable": "No se pudo iniciar el emparejamiento: los puertos de control del reproductor siguen cerrados. En el reproductor, en *Configuración de red*, activa **Permiso automático de acceso a la red doméstica**, permite dispositivos en **Control de acceso a la red doméstica** y comprueba que **Remote Start** esté activado; luego inténtalo de nuevo.",
+      "paired_full_control": "Emparejado. Este reproductor ahora tiene control total."
     }
   },
   "options": {
@@ -165,7 +181,7 @@
     },
     "full_control_available": {
       "title": "Puede que ahora esté disponible el control completo de {name}",
-      "description": "{name} se configuró en modo limitado, pero el reproductor ya responde en sus puertos de control. Elimine este reproductor y añádalo de nuevo para emparejarlo y obtener el control completo."
+      "description": "{name} se configuró en modo limitado, pero el reproductor ahora responde en sus puertos de control. Abre el menú del reproductor (los tres puntos), elige Reconfigurar y luego Emparejar para control total."
     }
   },
   "device_automation": {

@@ -67,6 +67,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: SonyBdpConfigEntry) -> b
         if not entry.data.get(CONF_SKIPPED):  # a chosen skip is not worth a nag
             await _async_sync_full_control_issue(hass, entry, client)
     else:
+        # Paired after limited mode (Reconfigure): the old "full control available" notice is moot.
+        ir.async_delete_issue(hass, DOMAIN, f"full_control_available_{entry.entry_id}")
         await _async_refresh_stored_info(hass, entry, client, coordinator)
         await _async_scan_remote_commands(hass, entry, client, coordinator)
         _async_sync_quick_start_issue(hass, entry)

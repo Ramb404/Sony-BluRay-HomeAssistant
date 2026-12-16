@@ -15,6 +15,8 @@
 
 ## Limited mode
 
+To get full control later, open the player's menu (the three dots) and choose *Reconfigure*, then *Pair for full control*, and enter the PIN shown on the TV. This works once the player's control ports answer, for example after turning on the network settings above. Nothing needs to be removed or added again.
+
 Limited mode also appears when pairing is possible but you choose *Skip pairing (not recommended)* on the PIN step. It shows a warning first. Skipping is not recommended: you lose most control of the player.
 
 Some models (reported on a **UBP-X800M2**) answer on the network but keep the ports used for pairing, status and the remote buttons **closed**. If the

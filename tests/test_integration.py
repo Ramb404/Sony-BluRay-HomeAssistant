@@ -1882,3 +1882,68 @@ async def test_skip_is_refused_when_the_app_launcher_is_down(
             result["flow_id"], {CONF_PIN: "", "skip_pairing": True}
         )
     assert result["step_id"] == "pair" and result["errors"] == {"base": "skip_unavailable"}
+
+
+# ------------------------------------------------------ reconfigure: pair a limited player
+
+
+async def _limited_entry_created(hass: HomeAssistant, mock_player: MockPlayer):
+    result = await _limited_entry(hass, mock_player)
+    await hass.config_entries.flow.async_configure(result["flow_id"], {"understand": True})
+    await hass.async_block_till_done()
+    return hass.config_entries.async_entries(DOMAIN)[0]
+
+
+async def test_reconfigure_can_pair_a_limited_player(
+    hass: HomeAssistant, mock_player: MockPlayer
+) -> None:
+    from homeassistant.helpers import issue_registry as ir
+
+    entry = await _limited_entry_created(hass, mock_player)
+    mock_player.cers_down = False  # the owner fixed the network settings
+    await hass.config_entries.async_reload(entry.entry_id)
+    await hass.async_block_till_done()
+    assert ir.async_get(hass).async_get_issue(DOMAIN, f"full_control_available_{entry.entry_id}")
+
+    result = await hass.config_entries.flow.async_init(
+        DOMAIN, context={"source": "reconfigure", "entry_id": entry.entry_id}
+    )
+    assert result["type"] is FlowResultType.MENU
+    assert result["menu_options"] == ["reconfigure_address", "reconfigure_pair"]
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"], {"next_step_id": "reconfigure_pair"}
+    )
+    assert result["step_id"] == "reconfigure_pair"
+    result = await finish_pairing(hass, result["flow_id"])
+    assert result["type"] is FlowResultType.ABORT and result["reason"] == "paired_full_control"
+    await hass.async_block_till_done()
+
+    assert CONF_LIMITED not in entry.data and "skipped_pairing" not in entry.data
+    assert entry.data[CONF_PIN] == "1234" and entry.data[CONF_CLIENT_ID]
+    assert ir.async_get(hass).async_get_issue(DOMAIN, f"full_control_available_{entry.entry_id}") is None
+    assert not entry.runtime_data.limited
+    await unload_all(hass)
+
+
+async def test_reconfigure_pairing_explains_when_the_control_ports_are_still_closed(
+    hass: HomeAssistant, mock_player: MockPlayer
+) -> None:
+    entry = await _limited_entry_created(hass, mock_player)
+    result = await hass.config_entries.flow.async_init(
+        DOMAIN, context={"source": "reconfigure", "entry_id": entry.entry_id}
+    )
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"], {"next_step_id": "reconfigure_pair"}
+    )
+    assert result["type"] is FlowResultType.ABORT and result["reason"] == "pairing_unavailable"
+    assert entry.data[CONF_LIMITED] is True
+    await unload_all(hass)
+
+
+async def test_reconfigure_of_a_normal_player_goes_straight_to_the_address(
+    hass: HomeAssistant, mock_player: MockPlayer, setup
+) -> None:
+    result = await hass.config_entries.flow.async_init(
+        DOMAIN, context={"source": "reconfigure", "entry_id": setup.entry_id}
+    )
+    assert result["type"] is FlowResultType.FORM and result["step_id"] == "reconfigure_address"
