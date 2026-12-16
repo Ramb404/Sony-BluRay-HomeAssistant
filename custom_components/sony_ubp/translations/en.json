@@ -110,7 +110,7 @@
             "name": "Advanced",
             "description": "Settings most people never need to change.",
             "data": {
-              "show_diagnostic_sensors": "Show diagnostic sensors",
+              "show_diagnostic_sensors": "Show Diagnostic Sensors",
               "app_scan_interval": "Look for an open app every (seconds, 0 = never)",
               "scan_commands": "Scan for unused commands now"
             },

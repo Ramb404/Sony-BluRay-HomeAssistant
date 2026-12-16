@@ -66,7 +66,7 @@ The item stays, also after a restart, until you ignore it. It goes away by itsel
 - *Turn on does nothing:* enable **Remote Start**, and make sure Home Assistant is on the same LAN segment as the player.
 - **Three diagnostic sensors are hidden by default:** *Power*, *CERS viewing* and *DIAL video player running*. They show the raw signals the integration
   combines into the *Activity* sensor, and are only useful when something looks wrong. To add them, open *Settings > Devices & services*, choose
-  the player's integration entry, *Configure*, and open **Advanced** and tick **Show diagnostic sensors**. Untick it to remove them again. Until it is ticked they
+  the player's integration entry, *Configure*, and open **Advanced** and tick **Show Diagnostic Sensors**. Untick it to remove them again. Until it is ticked they
   do not exist, so the device page shows no Diagnostic section. Players set up earlier lose them when the integration updates, and get
   them back the same way.
 - Download diagnostics from the device page when reporting a problem; the PIN, IP and MAC are redacted.
