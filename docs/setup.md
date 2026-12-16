@@ -19,7 +19,7 @@ To get full control later, open the player's menu (the three dots) and choose *R
 
 Limited mode also appears when pairing is possible but you choose *Skip pairing (not recommended)* on the PIN step. It shows a warning first. Skipping is not recommended: you lose most control of the player.
 
-Some models (reported on a **UBP-X800M2**) answer on the network but keep the ports used for pairing, status and the remote buttons **closed**. The **BDP-S1700** goes further: a full TCP scan found only the two app-launcher ports (50201 and 50202), and the UDP scan only the usual discovery port, and it has no *Home Network Access Control* menu item. It has no control interface at all, so limited mode is the most it offers. It works there (confirmed on a real player). If the
+Some models (reported on a **UBP-X800M2**) answer on the network but keep the ports used for pairing, status and the remote buttons **closed**. The **BDP-S1700** goes further: a full TCP scan found only the two app-launcher ports (50201 and 50202), and the UDP scan only the usual discovery port, and it has no *Home Network Access Control* menu item. It has no control interface at all, so limited mode is the most it offers. It works there (confirmed on a real player, including turning it on with Wake-on-LAN with *Remote Start* on; turning it off is not possible). If the
 app launcher still answers, setup offers **limited mode** instead of failing, after showing the limits and asking you to tick a box.
 
 **First try the player's own settings** (not every model has them, the BDP-S1700 does not). In *Network Settings* turn **Auto Home Network Access Permission** on, open **Home Network Access Control** and allow
