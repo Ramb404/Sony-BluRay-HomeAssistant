@@ -54,7 +54,6 @@ from .const import (
     CONF_SCAN_INTERVAL_OFF,
     CONF_SCAN_INTERVAL_ON,
     CONF_SHOW_DIAGNOSTICS,
-    CONF_WAKE_BUTTON,
     DEFAULT_SCAN_INTERVAL_OFF,
     DEFAULT_APP_SCAN_INTERVAL,
     DEFAULT_SCAN_INTERVAL_ON,
@@ -710,10 +709,6 @@ class SonyBdpOptionsFlow(OptionsFlow):
                                 vol.Required(
                                     CONF_SHOW_DIAGNOSTICS,
                                     default=options.get(CONF_SHOW_DIAGNOSTICS, False),
-                                ): bool,
-                                vol.Required(
-                                    CONF_WAKE_BUTTON,
-                                    default=options.get(CONF_WAKE_BUTTON, False),
                                 ): bool,
                                 vol.Required(
                                     CONF_APP_SCAN_INTERVAL,

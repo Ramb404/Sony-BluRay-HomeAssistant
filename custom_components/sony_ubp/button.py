@@ -9,7 +9,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
-from .const import CONF_WAKE_BUTTON
+from .const import CONF_QUICK_START
 from .coordinator import SonyBdpConfigEntry, SonyBdpCoordinator
 from .entity import SonyBdpEntity
 
@@ -40,14 +40,14 @@ async def async_setup_entry(
     async_add_entities: AddConfigEntryEntitiesCallback,
 ) -> None:
     coordinator = entry.runtime_data
-    wake = entry.options.get(CONF_WAKE_BUTTON, False)
+    # A limited-mode player has no remote buttons, only a Wake button, and only when the player's
+    # Quick Start (Remote Start) is declared on in the options. Anywhere else the Wake button is removed.
+    wake = coordinator.limited and entry.options.get(CONF_QUICK_START, False)
     if not wake:
-        # The option is off: drop the button from the entity registry (it would show as unavailable).
         registry = er.async_get(hass)
         for entity in er.async_entries_for_config_entry(registry, entry.entry_id):
             if entity.domain == "button" and entity.unique_id.endswith("_wake"):
                 registry.async_remove(entity.entity_id)
-    # Limited players have no remote buttons, only the optional Wake button.
     descriptions = [] if coordinator.limited else list(BUTTONS)
     if wake:
         descriptions.append(WAKE_BUTTON)

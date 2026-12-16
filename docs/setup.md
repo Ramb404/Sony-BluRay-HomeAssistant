@@ -29,7 +29,7 @@ What limited mode gives you:
 
 - opening apps (Netflix, YouTube and others) from the source list, and YouTube videos and playlists (`media_player.play_media`, see [remote commands](remote-commands.md#play-a-youtube-video-or-playlist))
 - whether the built-in video player or an app is open, found by asking the player (apps about once a minute, see [Open apps](troubleshooting.md#open-apps-netflix-youtube-prime-video-and-others))
-- turning the player on with Wake-on-LAN (needs Remote Start). The `media_player.turn_on` action always sends it, even if the player still shows as on. Home Assistant's own power button only appears while the player is shown as off. For a button that is always there, tick *Wake-on-LAN button* under *Advanced* in the player's options.
+- turning the player on with Wake-on-LAN (needs Remote Start). The `media_player.turn_on` action always sends it, even if the player still shows as on. Home Assistant's own power button only appears while the player is shown as off. For a button that is always there, tick *Quick Start* in the player's options: a **Wake** button then appears (limited mode only).
 
 What it does **not** give you:
 

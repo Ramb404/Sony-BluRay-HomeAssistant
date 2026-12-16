@@ -128,14 +128,12 @@
             "data": {
               "show_diagnostic_sensors": "Exibir sensores de diagnóstico",
               "app_scan_interval": "Procurar um aplicativo aberto a cada (segundos, 0 = nunca)",
-              "scan_commands": "Procurar comandos não usados agora",
-              "wake_button": "Botão Wake-on-LAN"
+              "scan_commands": "Procurar comandos não usados agora"
             },
             "data_description": {
               "show_diagnostic_sensors": "Adiciona três sensores — Energia, CERS em exibição e reprodutor de vídeo DIAL em execução — que mostram os sinais brutos por trás de Atividade. Só são necessários para solucionar problemas.",
               "app_scan_interval": "Quando nenhum disco está sendo reproduzido, a integração procura um aplicativo aberto (Netflix, YouTube, Prime Video e outros), perguntando ao reprodutor sobre cada aplicativo — cerca de dez solicitações — uma vez a cada intervalo definido em segundos. Quando um aplicativo é encontrado, somente ele é verificado em cada consulta normal. Desvantagens: a pilha de rede do reprodutor é instável e isso gera tráfego adicional; um aplicativo lento pode atrasar uma atualização em alguns segundos; e um aplicativo recém-aberto pode levar até esse intervalo para ser detectado. Defina como 0 para desativar: nesse caso, os aplicativos não serão detectados e o reprodutor será exibido como ocioso enquanto um deles estiver aberto. Recomendado: 60 ou mais.",
-              "scan_commands": "Pede ao reprodutor a lista de comandos e informa em Reparos os que esta integração ainda não usa (nada aparece se não houver). Faz o mesmo que a verificação a cada inicialização e traz de volta um aviso ignorado. O reprodutor precisa estar ligado.",
-              "wake_button": "Adiciona um botão Despertar que sempre envia Wake-on-LAN, seja qual for o estado mostrado. Útil em reprodutores que continuam respondendo na rede em espera, pois o Home Assistant só mostra o botão de ligar enquanto o reprodutor está desligado. Requer Remote Start no reprodutor."
+              "scan_commands": "Pede ao reprodutor a lista de comandos e informa em Reparos os que esta integração ainda não usa (nada aparece se não houver). Faz o mesmo que a verificação a cada inicialização e traz de volta um aviso ignorado. O reprodutor precisa estar ligado."
             }
           }
         }
