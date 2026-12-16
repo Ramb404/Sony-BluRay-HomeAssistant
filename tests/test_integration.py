@@ -1592,12 +1592,35 @@ async def test_scan_option_rescans_and_is_not_stored(
             "advanced": {CONF_APP_SCAN_INTERVAL: 60, "scan_commands": True},
         },
     )
+    assert result["type"] is FlowResultType.FORM and result["step_id"] == "scan_found"
+    result = await hass.config_entries.options.async_configure(result["flow_id"], {})
     assert result["type"] is FlowResultType.CREATE_ENTRY
     await hass.async_block_till_done()
     assert "scan_commands" not in entry.options
     [issue] = _unsupported_issues(hass)
     assert issue.dismissed_version is None  # an ignored notice comes back
     await hass.config_entries.async_unload(entry.entry_id)
+
+
+async def test_scan_option_says_when_nothing_new_was_found(
+    hass: HomeAssistant, mock_player: MockPlayer, setup
+) -> None:
+    result = await hass.config_entries.options.async_init(setup.entry_id)
+    result = await hass.config_entries.options.async_configure(
+        result["flow_id"],
+        {
+            CONF_SCAN_INTERVAL_ON: 20,
+            CONF_SCAN_INTERVAL_OFF: 60,
+            CONF_AUTO_DISCOVERY: True,
+            CONF_QUICK_START: False,
+            "advanced": {CONF_APP_SCAN_INTERVAL: 60, "scan_commands": True},
+        },
+    )
+    assert result["type"] is FlowResultType.FORM and result["step_id"] == "scan_none"
+    result = await hass.config_entries.options.async_configure(result["flow_id"], {})
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    assert "scan_commands" not in result["data"]
+    await hass.async_block_till_done()
 
 
 async def test_scan_option_says_so_when_the_player_cannot_be_asked(

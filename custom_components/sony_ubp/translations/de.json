@@ -108,6 +108,14 @@
             }
           }
         }
+      },
+      "scan_none": {
+        "title": "Keine neuen Befehle gefunden",
+        "description": "Jeder Befehl, den der Player auflistet, wird von dieser Integration bereits unterstützt. Es gibt nichts zu melden."
+      },
+      "scan_found": {
+        "title": "Nicht unterstützte Befehle gefunden",
+        "description": "Der Player listet {count} Fernbedienungsbefehl(e), die diese Integration noch nicht unterstützt. Namen und einen Link zum Melden findest du unter *Einstellungen > Reparaturen*."
       }
     },
     "error": {

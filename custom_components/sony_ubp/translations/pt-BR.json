@@ -108,6 +108,14 @@
             }
           }
         }
+      },
+      "scan_none": {
+        "title": "Nenhum comando novo encontrado",
+        "description": "Todos os comandos que o reprodutor lista já são suportados por esta integração. Nada a reportar."
+      },
+      "scan_found": {
+        "title": "Comandos não suportados encontrados",
+        "description": "O reprodutor lista {count} comando(s) de controle remoto que esta integração ainda não suporta. Veja os nomes e um link para reportar em *Configurações > Reparos*."
       }
     },
     "error": {

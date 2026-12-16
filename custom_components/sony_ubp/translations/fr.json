@@ -108,6 +108,14 @@
             }
           }
         }
+      },
+      "scan_none": {
+        "title": "Aucune nouvelle commande trouvée",
+        "description": "Toutes les commandes indiquées par le lecteur sont déjà prises en charge par cette intégration. Rien à signaler."
+      },
+      "scan_found": {
+        "title": "Commandes non prises en charge trouvées",
+        "description": "Le lecteur indique {count} commande(s) de télécommande que cette intégration ne prend pas encore en charge. Les noms et un lien pour les signaler sont dans *Paramètres > Réparations*."
       }
     },
     "error": {

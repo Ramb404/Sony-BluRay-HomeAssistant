@@ -158,7 +158,7 @@ async def _async_scan_remote_commands(
     coordinator: SonyBdpCoordinator,
     *,
     force: bool = False,
-) -> bool:
+) -> int | None:
     """Ask the player for its remote command list and report commands we lack.
 
     Runs once at start and on request (the Advanced option). One Repairs item per
@@ -166,15 +166,15 @@ async def _async_scan_remote_commands(
     unknown names, so a new command (for example after a firmware update) raises a
     fresh item even if the old one was ignored. With force=True an ignored item
     comes back. A failed scan never stops setup, and nothing is blocked.
-    Returns False when the player could not be asked.
+    Returns how many unsupported commands were found, or None when the player could not be asked.
     """
     if coordinator.data is None or not coordinator.data.ready:
-        return False
+        return None
     try:
         commands = await client.get_remote_commands()
     except SonyBdpError as err:
         _LOGGER.debug("Could not scan remote commands for %s: %s", entry.title, err)
-        return False
+        return None
 
     supported = {name.casefold() for name in IRCC_CODES}
     unknown = {n: c for n, c in sorted(commands.items(), key=lambda i: i[0].casefold())
@@ -189,7 +189,7 @@ async def _async_scan_remote_commands(
             if not unknown or existing.issue_id != issue_id or force:
                 ir.async_delete_issue(hass, DOMAIN, existing.issue_id)
     if not unknown:
-        return True
+        return 0
 
     model = entry.data.get(CONF_MODEL) or "unknown"
     listing = "\n".join(f"{name}: {code}" for name, code in unknown.items())
@@ -218,10 +218,10 @@ async def _async_scan_remote_commands(
             "commands": "\n".join(f"- `{n}`" for n in unknown),
         },
     )
-    return True
+    return len(unknown)
 
 
-async def async_scan_remote_commands(hass: HomeAssistant, entry: SonyBdpConfigEntry) -> bool:
+async def async_scan_remote_commands(hass: HomeAssistant, entry: SonyBdpConfigEntry) -> int | None:
     """The Advanced option 'Scan for unused commands now'."""
     coordinator = entry.runtime_data
     return await _async_scan_remote_commands(

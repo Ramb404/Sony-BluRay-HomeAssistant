@@ -108,6 +108,14 @@
             }
           }
         }
+      },
+      "scan_none": {
+        "title": "No se encontraron comandos nuevos",
+        "description": "Todos los comandos que indica el reproductor ya son compatibles con esta integración. No hay nada que informar."
+      },
+      "scan_found": {
+        "title": "Se encontraron comandos no admitidos",
+        "description": "El reproductor indica {count} comando(s) de mando que esta integración aún no admite. Los nombres y un enlace para informarlos están en *Ajustes > Reparaciones*."
       }
     },
     "error": {

@@ -108,6 +108,14 @@
             }
           }
         }
+      },
+      "scan_none": {
+        "title": "No new commands found",
+        "description": "Every command the player lists is already supported by this integration. Nothing to report."
+      },
+      "scan_found": {
+        "title": "Unsupported commands found",
+        "description": "The player lists {count} remote command(s) this integration does not support yet. See *Settings > Repairs* for the names and a link to report them."
       }
     },
     "error": {
