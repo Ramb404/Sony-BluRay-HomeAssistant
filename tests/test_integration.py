@@ -1947,3 +1947,19 @@ async def test_reconfigure_of_a_normal_player_goes_straight_to_the_address(
         DOMAIN, context={"source": "reconfigure", "entry_id": setup.entry_id}
     )
     assert result["type"] is FlowResultType.FORM and result["step_id"] == "reconfigure_address"
+
+
+async def test_limited_turn_on_sends_wake_on_lan_even_when_the_launcher_answers(
+    hass: HomeAssistant, mock_player: MockPlayer
+) -> None:
+    result = await _limited_entry(hass, mock_player)
+    await hass.config_entries.flow.async_configure(result["flow_id"], {"understand": True})
+    await hass.async_block_till_done()
+    mp = entity_id(hass, "media_player", "media_player")
+    assert hass.states.get(mp).state == "idle"  # the launcher answers, as in some standby modes
+    with patch(
+        "custom_components.sony_ubp.coordinator.async_send_magic_packet", new=AsyncMock()
+    ) as wake:
+        await hass.services.async_call("media_player", "turn_on", {"entity_id": mp}, blocking=True)
+        wake.assert_awaited_once_with(MAC, "127.0.0.1")
+    await unload_all(hass)
