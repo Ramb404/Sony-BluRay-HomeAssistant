@@ -57,7 +57,7 @@ At every start the integration asks the player for its list of remote commands (
 commands it supports. If the player lists commands the integration does not know, one item appears under *Settings > Repairs* with their names. Use its
 link: it opens a GitHub report with your model, the command names and codes already filled in, so you only need to submit it. Nothing is blocked or changed meanwhile.
 
-The item stays, also after a restart, until you ignore it. It goes away by itself once the integration supports every command in it. Limited-mode players are not scanned.
+The item stays, also after a restart, until you ignore it. It goes away by itself once the integration supports every command in it. A command that shows up later, for example after a firmware update, raises a new item even if you ignored the old one. To check without restarting, tick *Scan for unused commands now* under *Advanced* in the player's options (the player must be on); it also brings back an ignored item. Limited-mode players are not scanned.
 
 ## Common problems
 

@@ -1546,6 +1546,82 @@ async def test_remote_command_issue_goes_when_the_integration_supports_it(
     await hass.config_entries.async_unload(entry.entry_id)
 
 
+async def test_a_new_command_after_ignoring_raises_a_fresh_item(
+    hass: HomeAssistant, mock_player: MockPlayer
+) -> None:
+    from homeassistant.helpers import issue_registry as ir
+
+    mock_player.remote_commands["Foo"] = "AAA="
+    entry = make_entry()
+    entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    [first] = _unsupported_issues(hass)
+    ir.async_ignore_issue(hass, DOMAIN, first.issue_id, True)
+
+    mock_player.remote_commands["Baz"] = "CCC="  # new firmware
+    await _reload(hass, entry)
+    [second] = _unsupported_issues(hass)
+    assert second.issue_id != first.issue_id
+    assert second.dismissed_version is None
+    assert "`Baz`" in second.translation_placeholders["commands"]
+    await hass.config_entries.async_unload(entry.entry_id)
+
+
+async def test_scan_option_rescans_and_is_not_stored(
+    hass: HomeAssistant, mock_player: MockPlayer
+) -> None:
+    from homeassistant.helpers import issue_registry as ir
+
+    mock_player.remote_commands["Foo"] = "AAA="
+    entry = make_entry()
+    entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    [issue] = _unsupported_issues(hass)
+    ir.async_ignore_issue(hass, DOMAIN, issue.issue_id, True)
+
+    result = await hass.config_entries.options.async_init(entry.entry_id)
+    result = await hass.config_entries.options.async_configure(
+        result["flow_id"],
+        {
+            CONF_SCAN_INTERVAL_ON: 20,
+            CONF_SCAN_INTERVAL_OFF: 60,
+            CONF_AUTO_DISCOVERY: True,
+            CONF_QUICK_START: False,
+            "advanced": {CONF_APP_SCAN_INTERVAL: 60, "scan_commands": True},
+        },
+    )
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    await hass.async_block_till_done()
+    assert "scan_commands" not in entry.options
+    [issue] = _unsupported_issues(hass)
+    assert issue.dismissed_version is None  # an ignored notice comes back
+    await hass.config_entries.async_unload(entry.entry_id)
+
+
+async def test_scan_option_says_so_when_the_player_cannot_be_asked(
+    hass: HomeAssistant, mock_player: MockPlayer, setup
+) -> None:
+    with patch(
+        "custom_components.sony_ubp.SonyBdpClient.get_remote_commands",
+        side_effect=SonyBdpConnectionError("off"),
+    ):
+        result = await hass.config_entries.options.async_init(setup.entry_id)
+        result = await hass.config_entries.options.async_configure(
+            result["flow_id"],
+            {
+                CONF_SCAN_INTERVAL_ON: 20,
+                CONF_SCAN_INTERVAL_OFF: 60,
+                CONF_AUTO_DISCOVERY: True,
+                CONF_QUICK_START: False,
+                "advanced": {CONF_APP_SCAN_INTERVAL: 60, "scan_commands": True},
+            },
+        )
+    assert result["type"] is FlowResultType.FORM
+    assert result["errors"] == {"base": "scan_failed"}
+
+
 async def test_failed_remote_command_scan_does_not_stop_setup(
     hass: HomeAssistant, mock_player: MockPlayer
 ) -> None:

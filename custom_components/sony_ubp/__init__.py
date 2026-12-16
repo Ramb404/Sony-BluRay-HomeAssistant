@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import logging
 from urllib.parse import urlencode
 
@@ -74,7 +75,10 @@ async def async_setup_entry(hass: HomeAssistant, entry: SonyBdpConfigEntry) -> b
 
 
 async def async_remove_entry(hass: HomeAssistant, entry: SonyBdpConfigEntry) -> None:
-    ir.async_delete_issue(hass, DOMAIN, _commands_issue_id(entry))
+    prefix = _commands_issue_prefix(entry)
+    for issue in list(ir.async_get(hass).issues.values()):
+        if issue.domain == DOMAIN and issue.issue_id.startswith(prefix):
+            ir.async_delete_issue(hass, DOMAIN, issue.issue_id)
 
 
 async def async_unload_entry(hass: HomeAssistant, entry: SonyBdpConfigEntry) -> bool:
@@ -143,7 +147,7 @@ def _mac_belongs_to_other_entry(
     )
 
 
-def _commands_issue_id(entry: SonyBdpConfigEntry) -> str:
+def _commands_issue_prefix(entry: SonyBdpConfigEntry) -> str:
     return f"unsupported_commands_{entry.entry_id}"
 
 
@@ -152,27 +156,40 @@ async def _async_scan_remote_commands(
     entry: SonyBdpConfigEntry,
     client: SonyBdpClient,
     coordinator: SonyBdpCoordinator,
-) -> None:
-    """Ask the player for its remote command list once at start and report commands we lack.
+    *,
+    force: bool = False,
+) -> bool:
+    """Ask the player for its remote command list and report commands we lack.
 
-    One Repairs item per player. It is persistent (survives restarts), and ignoring it
-    sticks. A failed scan never stops setup, and nothing is blocked.
+    Runs once at start and on request (the Advanced option). One Repairs item per
+    player, persistent across restarts. The item's id carries a fingerprint of the
+    unknown names, so a new command (for example after a firmware update) raises a
+    fresh item even if the old one was ignored. With force=True an ignored item
+    comes back. A failed scan never stops setup, and nothing is blocked.
+    Returns False when the player could not be asked.
     """
     if coordinator.data is None or not coordinator.data.ready:
-        return
-    issue_id = _commands_issue_id(entry)
+        return False
     try:
         commands = await client.get_remote_commands()
     except SonyBdpError as err:
         _LOGGER.debug("Could not scan remote commands for %s: %s", entry.title, err)
-        return
+        return False
 
     supported = {name.casefold() for name in IRCC_CODES}
     unknown = {n: c for n, c in sorted(commands.items(), key=lambda i: i[0].casefold())
                if n.casefold() not in supported}
+    prefix = _commands_issue_prefix(entry)
+    fingerprint = hashlib.sha256(
+        "\n".join(n.casefold() for n in unknown).encode()
+    ).hexdigest()[:10]
+    issue_id = f"{prefix}_{fingerprint}"
+    for existing in list(ir.async_get(hass).issues.values()):
+        if existing.domain == DOMAIN and existing.issue_id.startswith(prefix):
+            if not unknown or existing.issue_id != issue_id or force:
+                ir.async_delete_issue(hass, DOMAIN, existing.issue_id)
     if not unknown:
-        ir.async_delete_issue(hass, DOMAIN, issue_id)
-        return
+        return True
 
     model = entry.data.get(CONF_MODEL) or "unknown"
     listing = "\n".join(f"{name}: {code}" for name, code in unknown.items())
@@ -200,6 +217,15 @@ async def _async_scan_remote_commands(
             "model": model,
             "commands": "\n".join(f"- `{n}`" for n in unknown),
         },
+    )
+    return True
+
+
+async def async_scan_remote_commands(hass: HomeAssistant, entry: SonyBdpConfigEntry) -> bool:
+    """The Advanced option 'Scan for unused commands now'."""
+    coordinator = entry.runtime_data
+    return await _async_scan_remote_commands(
+        hass, entry, coordinator.client, coordinator, force=True
     )
 
 

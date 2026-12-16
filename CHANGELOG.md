@@ -4,7 +4,7 @@
 
 - At every start the integration reads the player's own remote command list. If the player lists commands the integration does not support, one item
   appears under *Settings > Repairs* with their names. Its link opens a GitHub report with your model, the command names and codes already filled in.
-  Nothing is blocked. The item stays across restarts until you ignore it, and goes away once the integration supports every command. See [troubleshooting](docs/troubleshooting.md).
+  Nothing is blocked. The item stays across restarts until you ignore it, and goes away once the integration supports every command. A command that appears later (for example after a firmware update) raises a fresh item. *Advanced > Scan for unused commands now* checks right away. See [troubleshooting](docs/troubleshooting.md).
 - The integration now notices when an app (Netflix, YouTube, Prime Video and others) is open. The player does not report this, so it asks about each app
   about once a minute, only while the player is on and no disc is playing, and only checks the open app on normal polls. The media player then shows
   `playing` with the app as its source, and the content started and stopped triggers fire for apps too. The interval is an option under *Advanced*

@@ -27,6 +27,7 @@ from homeassistant.helpers.service_info.ssdp import (
     SsdpServiceInfo,
 )
 
+from . import async_scan_remote_commands
 from .client import (
     SonyBdpBusyError,
     SonyBdpClient,
@@ -533,12 +534,22 @@ class SonyBdpOptionsFlow(OptionsFlow):
         if user_input is not None:
             # The advanced settings are shown in a collapsible section but stored flat, like the others.
             flat = {k: v for k, v in user_input.items() if k != "advanced"}
-            flat.update(user_input.get("advanced", {}))
+            advanced = dict(user_input.get("advanced", {}))
+            scan = advanced.pop("scan_commands", False)  # a one-shot action, never stored
+            flat.update(advanced)
+            if scan and not await async_scan_remote_commands(self.hass, self.config_entry):
+                return self.async_show_form(
+                    step_id="init",
+                    data_schema=self._schema(),
+                    errors={"base": "scan_failed"},
+                )
             return self.async_create_entry(data=flat)
+        return self.async_show_form(step_id="init", data_schema=self._schema())
+
+    def _schema(self) -> vol.Schema:
         options = self.config_entry.options
-        return self.async_show_form(
-            step_id="init",
-            data_schema=vol.Schema(
+        options_limited = bool(self.config_entry.data.get(CONF_LIMITED))
+        return vol.Schema(
                 {
                     vol.Required(
                         CONF_SCAN_INTERVAL_ON,
@@ -574,10 +585,14 @@ class SonyBdpOptionsFlow(OptionsFlow):
                                         CONF_APP_SCAN_INTERVAL, DEFAULT_APP_SCAN_INTERVAL
                                     ),
                                 ): vol.All(vol.Coerce(int), vol.Range(min=0, max=3600)),
+                                **(
+                                    {}
+                                    if options_limited
+                                    else {vol.Required("scan_commands", default=False): bool}
+                                ),
                             }
                         ),
                         {"collapsed": True},
                     ),
                 }
-            ),
         )

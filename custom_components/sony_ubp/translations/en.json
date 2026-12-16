@@ -98,15 +98,20 @@
             "description": "Settings most people never need to change.",
             "data": {
               "show_diagnostic_sensors": "Show diagnostic sensors",
-              "app_scan_interval": "Look for an open app every (seconds, 0 = never)"
+              "app_scan_interval": "Look for an open app every (seconds, 0 = never)",
+              "scan_commands": "Scan for unused commands now"
             },
             "data_description": {
               "show_diagnostic_sensors": "Adds three sensors, Power, CERS viewing and DIAL video player running, that show the raw signals behind Activity. Only needed when troubleshooting.",
-              "app_scan_interval": "While no disc is playing, the integration looks for an open app (Netflix, YouTube, Prime Video and others) by asking the player about each app, about ten requests, once per this many seconds. When an app is found, only that app is checked on each normal poll. Drawbacks: the player's network stack is fragile and this is extra traffic; one slow app can delay an update by a few seconds; and a newly opened app can take up to this long to be noticed. Set 0 to turn it off: apps are then not detected and the player shows as idle while one is open. Recommended: 60 or more."
+              "app_scan_interval": "While no disc is playing, the integration looks for an open app (Netflix, YouTube, Prime Video and others) by asking the player about each app, about ten requests, once per this many seconds. When an app is found, only that app is checked on each normal poll. Drawbacks: the player's network stack is fragile and this is extra traffic; one slow app can delay an update by a few seconds; and a newly opened app can take up to this long to be noticed. Set 0 to turn it off: apps are then not detected and the player shows as idle while one is open. Recommended: 60 or more.",
+              "scan_commands": "Asks the player for its list of remote commands and reports any this integration does not use yet under Repairs (nothing appears if there are none). Does the same as the check at every start, and also brings back a notice you ignored. The player must be on."
             }
           }
         }
       }
+    },
+    "error": {
+      "scan_failed": "Could not ask the player for its commands. Turn it on and try again."
     }
   },
   "services": {
