@@ -1480,9 +1480,11 @@ async def test_supported_remote_commands_raise_no_issue(
     assert _unsupported_issues(hass) == []
 
 
-async def test_new_remote_commands_are_reported_once_in_one_issue(
+async def test_new_remote_commands_make_one_persistent_issue_with_a_prefilled_report(
     hass: HomeAssistant, mock_player: MockPlayer
 ) -> None:
+    from urllib.parse import parse_qs, urlparse
+
     mock_player.remote_commands["Foo"] = "AAA="
     mock_player.remote_commands["Bar"] = "BBB="
     entry = make_entry()
@@ -1490,25 +1492,26 @@ async def test_new_remote_commands_are_reported_once_in_one_issue(
     assert await hass.config_entries.async_setup(entry.entry_id)
     await hass.async_block_till_done()
 
-    issues = _unsupported_issues(hass)
-    assert len(issues) == 1
-    issue = issues[0]
+    [issue] = _unsupported_issues(hass)
     assert issue.is_persistent
     assert not issue.is_fixable
-    assert "`Bar`: `BBB=`" in issue.translation_placeholders["commands"]
-    assert "`Foo`: `AAA=`" in issue.translation_placeholders["commands"]
+    assert "`Bar`" in issue.translation_placeholders["commands"]
+    url = urlparse(issue.learn_more_url)
+    assert url.path.endswith("/issues/new")
+    query = parse_qs(url.query)
+    assert query["template"] == ["new_commands.yml"]
+    assert query["commands"] == ["Bar: BBB=\nFoo: AAA="]
+    assert query["model"][0]
 
-    # Every startup scans again, but the same commands are not reported again.
+    # A restart scans again and keeps the same single item.
     await _reload(hass, entry)
-    assert [i.issue_id for i in _unsupported_issues(hass)] == [issue.issue_id]
-
+    assert len(_unsupported_issues(hass)) == 1
     await hass.config_entries.async_unload(entry.entry_id)
 
 
-async def test_remote_command_issue_survives_restart_until_ignored(
+async def test_ignoring_the_remote_command_issue_sticks(
     hass: HomeAssistant, mock_player: MockPlayer
 ) -> None:
-    """A restart drops non-persistent issues; this one must not be among them."""
     from homeassistant.helpers import issue_registry as ir
 
     mock_player.remote_commands["Foo"] = "AAA="
@@ -1516,38 +1519,11 @@ async def test_remote_command_issue_survives_restart_until_ignored(
     entry.add_to_hass(hass)
     assert await hass.config_entries.async_setup(entry.entry_id)
     await hass.async_block_till_done()
-
-    registry = ir.async_get(hass)
     [issue] = _unsupported_issues(hass)
-    assert issue.is_persistent
-    # Ignoring (acknowledging) keeps it recorded as ignored and does not recreate it.
     ir.async_ignore_issue(hass, DOMAIN, issue.issue_id, True)
     await _reload(hass, entry)
     [issue] = _unsupported_issues(hass)
-    assert registry.async_get_issue(DOMAIN, issue.issue_id).dismissed_version is not None
-
-    await hass.config_entries.async_unload(entry.entry_id)
-
-
-async def test_a_later_new_command_is_reported_again(
-    hass: HomeAssistant, mock_player: MockPlayer
-) -> None:
-    mock_player.remote_commands["Foo"] = "AAA="
-    entry = make_entry()
-    entry.add_to_hass(hass)
-    assert await hass.config_entries.async_setup(entry.entry_id)
-    await hass.async_block_till_done()
-    [first] = _unsupported_issues(hass)
-
-    mock_player.remote_commands["Baz"] = "CCC="  # e.g. a firmware update added one
-    await _reload(hass, entry)
-
-    issues = _unsupported_issues(hass)
-    assert len(issues) == 2
-    second = next(i for i in issues if i.issue_id != first.issue_id)
-    assert "Baz" in second.translation_placeholders["commands"]
-    assert "Foo" not in second.translation_placeholders["commands"]
-
+    assert issue.dismissed_version is not None
     await hass.config_entries.async_unload(entry.entry_id)
 
 
@@ -1588,7 +1564,7 @@ async def test_failed_remote_command_scan_does_not_stop_setup(
 
 
 async def test_removing_the_player_clears_its_remote_command_issues(
-    hass: HomeAssistant, mock_player: MockPlayer, hass_storage
+    hass: HomeAssistant, mock_player: MockPlayer
 ) -> None:
     mock_player.remote_commands["Foo"] = "AAA="
     entry = make_entry()
@@ -1600,7 +1576,6 @@ async def test_removing_the_player_clears_its_remote_command_issues(
     await hass.config_entries.async_remove(entry.entry_id)
     await hass.async_block_till_done()
     assert _unsupported_issues(hass) == []
-    assert not [k for k in hass_storage if k.endswith("_remote_commands")]
 
 
 def test_translations_have_the_same_keys() -> None:

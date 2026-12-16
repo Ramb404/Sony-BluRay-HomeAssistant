@@ -135,7 +135,7 @@
     },
     "unsupported_remote_commands": {
       "title": "Neue Fernbedienungsbefehle auf {name} gefunden",
-      "description": "Der Player ({model}) meldet Fernbedienungsbefehle, die diese Integration noch nicht unterstützt. Sie wurden beim Start automatisch erkannt. Bitte öffne über den Link dieser Reparaturmeldung das GitHub-Repository und melde das Modell und die Befehlsliste unten. Die Befehlswerte helfen dabei, die Unterstützung hinzuzufügen.\n\n{commands}\n\nJeder neu entdeckte Befehl wird nur einmal gemeldet. Die Meldung bleibt bestehen, bis du sie ignorierst."
+      "description": "Der Player ({model}) listet Fernbedienungsbefehle auf, die diese Integration noch nicht unterstützt:\n\n{commands}\n\nBitte melde sie über den Link bei diesem Eintrag auf GitHub. Modell, Befehlsnamen und Codes sind bereits ausgefüllt, du musst nur absenden. Nichts wird blockiert. Die Meldung bleibt bestehen, bis du sie ignorierst."
     },
     "full_control_available": {
       "title": "Für {name} ist jetzt womöglich die volle Steuerung verfügbar",

@@ -135,7 +135,7 @@
     },
     "unsupported_remote_commands": {
       "title": "Nouvelles commandes de télécommande trouvées sur {name}",
-      "description": "Le lecteur ({model}) annonce des commandes de télécommande que cette intégration ne prend pas encore en charge. Elles ont été détectées automatiquement au démarrage. Utilisez le lien de ce problème de réparation pour ouvrir le dépôt GitHub et signaler le modèle ainsi que la liste de commandes ci-dessous. Les valeurs des commandes sont incluses pour aider à ajouter la prise en charge.\n\n{commands}\n\nChaque nouvelle commande n'est signalée qu'une seule fois. Ce message reste affiché jusqu'à ce que vous l'ignoriez."
+      "description": "Le lecteur ({model}) indique des commandes de télécommande que cette intégration ne prend pas encore en charge :\n\n{commands}\n\nUtilisez le lien de cet élément pour les signaler sur GitHub. Le modèle, les noms et les codes sont déjà remplis, il suffit d'envoyer. Rien n'est bloqué. Ce message reste affiché jusqu'à ce que vous l'ignoriez."
     },
     "full_control_available": {
       "title": "Le contrôle complet est peut-être maintenant disponible pour {name}",

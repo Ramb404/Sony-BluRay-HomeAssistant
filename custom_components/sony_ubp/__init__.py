@@ -2,14 +2,14 @@
 
 from __future__ import annotations
 
-import hashlib
 import logging
+from urllib.parse import urlencode
 
 from homeassistant.const import CONF_HOST, Platform
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import issue_registry as ir
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
-from homeassistant.helpers.storage import Store
+from homeassistant.loader import async_get_integration
 
 from .client import SonyBdpClient, SonyBdpError, normalize_mac
 from .const import (
@@ -25,6 +25,7 @@ from .const import (
 )
 from .coordinator import SonyBdpConfigEntry, SonyBdpCoordinator
 
+REPORT_URL = "https://github.com/Ramb404/Sony-BluRay-HomeAssistant/issues/new"
 _LOGGER = logging.getLogger(__name__)
 
 PLATFORMS: list[Platform] = [
@@ -73,16 +74,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: SonyBdpConfigEntry) -> b
 
 
 async def async_remove_entry(hass: HomeAssistant, entry: SonyBdpConfigEntry) -> None:
-    """Forget the reported-command history and its Repairs items with the player."""
-    store = Store(hass, 1, f"{DOMAIN}_{entry.entry_id}_remote_commands")
-    try:
-        stored = await store.async_load()
-    except Exception:  # noqa: BLE001 - removal must always finish
-        stored = None
-    if isinstance(stored, dict) and isinstance(stored.get("issues"), dict):
-        for issue_id in stored["issues"]:
-            ir.async_delete_issue(hass, DOMAIN, issue_id)
-    await store.async_remove()
+    ir.async_delete_issue(hass, DOMAIN, _commands_issue_id(entry))
 
 
 async def async_unload_entry(hass: HomeAssistant, entry: SonyBdpConfigEntry) -> bool:
@@ -151,39 +143,24 @@ def _mac_belongs_to_other_entry(
     )
 
 
+def _commands_issue_id(entry: SonyBdpConfigEntry) -> str:
+    return f"unsupported_commands_{entry.entry_id}"
+
+
 async def _async_scan_remote_commands(
     hass: HomeAssistant,
     entry: SonyBdpConfigEntry,
     client: SonyBdpClient,
     coordinator: SonyBdpCoordinator,
 ) -> None:
-    """Find newly advertised IRCC commands once per player and report them in Repairs.
+    """Ask the player for its remote command list once at start and report commands we lack.
 
-    This is deliberately a one-shot startup scan, not part of normal polling. A failed
-    or unsupported endpoint must never prevent the integration from loading.
+    One Repairs item per player. It is persistent (survives restarts), and ignoring it
+    sticks. A failed scan never stops setup, and nothing is blocked.
     """
     if coordinator.data is None or not coordinator.data.ready:
         return
-
-    store = Store(hass, 1, f"{DOMAIN}_{entry.entry_id}_remote_commands")
-    try:
-        stored = await store.async_load()
-    except Exception:  # noqa: BLE001 - discovery must not prevent setup
-        _LOGGER.warning("Could not load the reported-command history for %s", entry.title)
-        return
-
-    if not isinstance(stored, dict):
-        stored = {}
-    reported_names = stored.get("reported", [])
-    if not isinstance(reported_names, list):
-        reported_names = []
-    reported = {
-        name.casefold() for name in reported_names if isinstance(name, str)
-    }
-    issue_batches = stored.get("issues", {})
-    if not isinstance(issue_batches, dict):
-        issue_batches = {}
-
+    issue_id = _commands_issue_id(entry)
     try:
         commands = await client.get_remote_commands()
     except SonyBdpError as err:
@@ -191,60 +168,39 @@ async def _async_scan_remote_commands(
         return
 
     supported = {name.casefold() for name in IRCC_CODES}
-    # Retire old Repairs items once every command in that reported batch is supported.
-    for issue_id, names in list(issue_batches.items()):
-        if isinstance(names, list) and all(
-            isinstance(name, str) and name.casefold() in supported for name in names
-        ):
-            ir.async_delete_issue(hass, DOMAIN, issue_id)
-            issue_batches.pop(issue_id, None)
-
-    unknown = {
-        name: code
-        for name, code in commands.items()
-        if name.casefold() not in supported and name.casefold() not in reported
-    }
+    unknown = {n: c for n, c in sorted(commands.items(), key=lambda i: i[0].casefold())
+               if n.casefold() not in supported}
     if not unknown:
-        try:
-            await store.async_save(
-                {"reported": sorted(reported), "issues": issue_batches}
-            )
-        except Exception:  # noqa: BLE001 - keep setup working if storage is unavailable
-            _LOGGER.exception("Could not save the reported-command history for %s", entry.title)
+        ir.async_delete_issue(hass, DOMAIN, issue_id)
         return
 
-    new_names = sorted(unknown, key=str.casefold)
-    # One Repairs item per scan, even when many new commands are discovered together.
-    fingerprint = hashlib.sha256(
-        "\n".join(name.casefold() for name in new_names).encode()
-    ).hexdigest()[:12]
-    issue_id = f"unsupported_ircc_{entry.entry_id}_{fingerprint}"
-    command_details = "\n".join(f"- `{name}`: `{unknown[name]}`" for name in new_names)
+    model = entry.data.get(CONF_MODEL) or "unknown"
+    listing = "\n".join(f"{name}: {code}" for name, code in unknown.items())
+    integration = await async_get_integration(hass, DOMAIN)
+    report_url = REPORT_URL + "?" + urlencode(
+        {
+            "template": "new_commands.yml",
+            "title": f"[Commands] {model}: {', '.join(unknown)}"[:200],
+            "model": model,
+            "commands": listing,
+            "version": str(integration.version),
+        }
+    )
     ir.async_create_issue(
         hass,
         DOMAIN,
         issue_id,
         is_fixable=False,
-        # Persistent: it must survive restarts and only go away when the user ignores it.
         is_persistent=True,
         severity=ir.IssueSeverity.WARNING,
         translation_key="unsupported_remote_commands",
-        learn_more_url="https://github.com/Ramb404/Sony-BluRay-HomeAssistant/issues",
+        learn_more_url=report_url,
         translation_placeholders={
             "name": entry.title,
-            "model": entry.data.get(CONF_MODEL) or "unknown",
-            "commands": command_details,
+            "model": model,
+            "commands": "\n".join(f"- `{n}`" for n in unknown),
         },
-        data={"entry_id": entry.entry_id, "commands": new_names},
     )
-    reported.update(name.casefold() for name in new_names)
-    issue_batches[issue_id] = new_names
-    try:
-        await store.async_save(
-            {"reported": sorted(reported), "issues": issue_batches}
-        )
-    except Exception:  # noqa: BLE001 - keep setup working if storage is unavailable
-        _LOGGER.exception("Could not save the reported-command history for %s", entry.title)
 
 
 async def _async_sync_full_control_issue(

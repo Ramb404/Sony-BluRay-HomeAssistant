@@ -135,7 +135,7 @@
     },
     "unsupported_remote_commands": {
       "title": "在 {name} 上发现新的遥控命令",
-      "description": "播放器（{model}）公布了此集成尚不支持的遥控命令，它们是在启动时自动发现的。请通过此修复问题提供的链接打开 GitHub 仓库，并报告型号和下方的命令列表。命令值有助于添加支持。\n\n{commands}\n\n每个新发现的命令只会报告一次。此提示会一直保留，直到你忽略它。"
+      "description": "播放器（{model}）列出了此集成尚不支持的遥控命令：\n\n{commands}\n\n请使用此项上的链接在 GitHub 上报告。型号、命令名称和代码已自动填写，只需提交即可。期间不会阻止任何操作。此提示会一直保留，直到你忽略它。"
     },
     "full_control_available": {
       "title": "{name} 现在可能可以使用完整控制",

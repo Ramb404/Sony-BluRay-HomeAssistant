@@ -54,12 +54,10 @@ item under *Settings > Repairs* that asks the question; answering it saves the o
 ### New remote commands found
 
 At every start the integration asks the player for its list of remote commands (the same list the `cmds` test tool prints) and compares it with the
-commands it supports. If the player lists commands the integration does not know, an item appears under *Settings > Repairs* with their names and
-codes. Please open an issue on GitHub with your player model and that list, so support can be added. Nothing is blocked or changed meanwhile.
+commands it supports. If the player lists commands the integration does not know, one item appears under *Settings > Repairs* with their names. Use its
+link: it opens a GitHub report with your model, the command names and codes already filled in, so you only need to submit it. Nothing is blocked or changed meanwhile.
 
-Each new command is reported once, together with any others found at the same time. The item stays, also after a restart, until you ignore it. If a later
-update to the player or the integration adds another new command, a new item appears. The item goes away by itself once the integration supports every
-command in it.
+The item stays, also after a restart, until you ignore it. It goes away by itself once the integration supports every command in it. Limited-mode players are not scanned.
 
 ## Common problems
 
