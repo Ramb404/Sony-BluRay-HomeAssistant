@@ -25,7 +25,7 @@ import (
 	"time"
 )
 
-const toolVersion = "16 (full report)"
+const toolVersion = "17 (full report)"
 
 // hc3 is a quicker client for probing ports that may not speak HTTP at all.
 var hc3 = &http.Client{Timeout: 3 * time.Second}
@@ -370,25 +370,82 @@ func coreSummary() string {
 	return strings.Join(parts, " ")
 }
 
-var jsonProbes = []struct{ path, body string }{
-	{"/sony/system", `{"method":"getSystemInformation","id":1,"params":[],"version":"1.0"}`},
-	{"/sony/system", `{"method":"getPowerStatus","id":1,"params":[],"version":"1.0"}`},
-	{"/sony/system", `{"method":"getInterfaceInformation","id":1,"params":[],"version":"1.0"}`},
-	{"/sony/guide", `{"method":"getSupportedApiInfo","id":1,"params":[{"services":["system","avContent","guide","audio"]}],"version":"1.0"}`},
-	{"/sony/avContent", `{"method":"getPlayingContentInfo","id":1,"params":[],"version":"1.0"}`},
-	{"/sony/avContent", `{"method":"getSchemeList","id":1,"params":[],"version":"1.0"}`},
+type jsonProbe struct{ path, method, params string }
+
+func rpc(service, method, params string) jsonProbe {
+	return jsonProbe{"/sony/" + service, method, params}
 }
+
+// Every request here only reads. The method names follow Sony's JSON-RPC style (Bravia and
+// Songpal devices) and are a guess for these players: "method not found" and errors are expected.
+var jsonProbes = func() []jsonProbe {
+	var p []jsonProbe
+	services := []string{"guide", "system", "avContent", "audio", "appControl", "videoScreen", "accessControl"}
+	for _, s := range services {
+		p = append(p, rpc(s, "getVersions", "[]"), rpc(s, "getMethodTypes", `[""]`))
+	}
+	p = append(p, rpc("guide", "getSupportedApiInfo", `[{"services":["system","avContent","guide","audio","appControl","videoScreen","accessControl"]}]`))
+	for _, s := range services {
+		p = append(p, rpc(s, "getSupportedApiInfo", `[{"services":["`+s+`"]}]`))
+	}
+	p = append(p,
+		rpc("system", "getSystemInformation", "[]"),
+		rpc("system", "getPowerStatus", "[]"),
+		rpc("system", "getInterfaceInformation", "[]"),
+		rpc("system", "getSystemSupportedFunction", "[]"),
+		rpc("system", "getRemoteControllerInfo", "[]"),
+		rpc("system", "getNetworkSettings", `[{"netif":""}]`),
+		rpc("system", "getWolMode", "[]"),
+		rpc("system", "getPowerSettings", "[]"),
+		rpc("system", "getCurrentTime", "[]"),
+		rpc("avContent", "getPlayingContentInfo", "[]"),
+		rpc("avContent", "getSchemeList", "[]"),
+		rpc("avContent", "getSourceList", `[{"scheme":"storage"}]`),
+		rpc("avContent", "getSourceList", `[{"scheme":"extInput"}]`),
+		rpc("avContent", "getContentCount", `[{"source":"storage:","type":"","target":"all","view":"flat"}]`),
+		rpc("avContent", "getContentList", `[{"uri":"storage:","stIdx":0,"cnt":5,"view":"flat","sort":""}]`),
+		rpc("avContent", "getCurrentExternalInputsStatus", "[]"),
+		rpc("appControl", "getApplicationList", "[]"),
+		rpc("appControl", "getApplicationStatusList", "[]"),
+		rpc("appControl", "getWebAppStatus", "[]"),
+		rpc("audio", "getVolumeInformation", "[]"),
+		rpc("audio", "getSoundSettings", `[{"target":""}]`),
+	)
+	return p
+}()
 
 func probeJSON(port int) {
 	fmt.Printf("  -- read-only JSON requests on port %d (a guess at the API shape; errors are expected on players without it)\n", port)
+	// A fragile network stack: go slowly, and stop after a run of failures to connect.
+	failures := 0
 	for _, p := range jsonProbes {
-		code, _, body, err := httpProbe("POST", port, p.path, p.body, map[string]string{"Content-Type": "application/json"})
+		body := fmt.Sprintf(`{"method":%q,"id":1,"params":%s,"version":"1.0"}`, p.method, p.params)
+		code, _, resp, err := httpProbe("POST", port, p.path, body, map[string]string{"Content-Type": "application/json"})
 		if err != nil {
-			fmt.Printf("  POST %-16s %s -> error: %v\n", p.path, clip(p.body, 40), err)
+			fmt.Printf("  POST %-20s %s -> error: %v\n", p.path, p.method, err)
+			if failures++; failures >= 4 {
+				fmt.Println("  four requests in a row failed, so the rest of the JSON requests are skipped")
+				return
+			}
 		} else {
-			fmt.Printf("  POST %-16s %s -> HTTP %d  %s\n", p.path, clip(p.body, 40), code, clip(body, 300))
+			failures = 0
+			limit := 300
+			if strings.HasPrefix(p.method, "get") && (strings.Contains(p.method, "Supported") || strings.Contains(p.method, "MethodTypes") || strings.Contains(p.method, "Versions") || strings.Contains(p.method, "List") || p.method == "getRemoteControllerInfo") {
+				limit = 2500
+			}
+			fmt.Printf("  POST %-20s %s -> HTTP %d  %s\n", p.path, p.method, code, clip(resp, limit))
 		}
-		time.Sleep(300 * time.Millisecond)
+		time.Sleep(400 * time.Millisecond)
+	}
+	// Plain GETs, to see whether anything answers without a request body.
+	for _, path := range []string{"/", "/sony", "/sony/system", "/dd.xml", "/description.xml"} {
+		code, _, resp, err := httpProbe("GET", port, path, "", nil)
+		if err != nil {
+			fmt.Printf("  GET  %-20s -> error: %v\n", path, err)
+		} else {
+			fmt.Printf("  GET  %-20s -> HTTP %d  %s\n", path, code, clip(resp, 300))
+		}
+		time.Sleep(400 * time.Millisecond)
 	}
 }
 
