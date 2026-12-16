@@ -124,6 +124,10 @@
           "entry_missing": "Este reproductor ya no está configurado."
         }
       }
+    },
+    "unsupported_remote_commands": {
+      "title": "Nuevos comandos de mando encontrados en {name}",
+      "description": "El reproductor ({model}) anuncia comandos de mando a distancia que esta integración aún no admite. Se detectaron automáticamente al iniciar. Usa el enlace de este problema de reparación para abrir el repositorio de GitHub e informar del modelo y de la lista de comandos de abajo. Los valores de los comandos se incluyen para ayudar a añadir la compatibilidad.\n\n{commands}\n\nCada comando nuevo se notifica una sola vez. El aviso permanece hasta que lo ignores."
     }
   },
   "device_automation": {

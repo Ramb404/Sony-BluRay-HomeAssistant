@@ -127,7 +127,7 @@
     },
     "unsupported_remote_commands": {
       "title": "New remote commands found on {name}",
-      "description": "The player ({model}) advertises remote commands that this integration does not support yet. They were discovered automatically at startup. Use the link provided with this Repair issue to open the GitHub repository and report the model and command list below. The command values are included to help add support.\n\n{commands}\n\nEach newly discovered command is reported only once."
+      "description": "The player ({model}) advertises remote commands that this integration does not support yet. They were discovered automatically at startup. Use the link provided with this Repair issue to open the GitHub repository and report the model and command list below. The command values are included to help add support.\n\n{commands}\n\nEach newly discovered command is reported only once. The notice stays until you ignore it."
     }
   },
   "device_automation": {

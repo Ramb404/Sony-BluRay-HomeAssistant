@@ -24,6 +24,7 @@ from homeassistant.helpers.service_info.ssdp import SsdpServiceInfo
 from custom_components.sony_ubp.config_flow import MANUAL_CHOICE
 from custom_components.sony_ubp.client import (
     InvalidVideoError,
+    SonyBdpConnectionError,
     parse_youtube_command,
     youtube_payload,
     youtube_video_id,
@@ -1450,3 +1451,170 @@ async def test_diagnostics_show_the_last_connection_failure(
     assert "SonyBdpRefusedError" in failure["error"]
     assert "127.0.0.1" not in failure["error"]
     assert diag["quick_start"] is False
+
+
+# ------------------------------------------------------------ remote command discovery
+
+
+def _unsupported_issues(hass: HomeAssistant):
+    from homeassistant.helpers import issue_registry as ir
+
+    return [
+        i
+        for i in ir.async_get(hass).issues.values()
+        if i.domain == DOMAIN and i.translation_key == "unsupported_remote_commands"
+    ]
+
+
+async def _reload(hass: HomeAssistant, entry) -> None:
+    await hass.config_entries.async_unload(entry.entry_id)
+    await hass.async_block_till_done()
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+
+
+async def test_supported_remote_commands_raise_no_issue(
+    hass: HomeAssistant, mock_player: MockPlayer, setup
+) -> None:
+    assert _unsupported_issues(hass) == []
+
+
+async def test_new_remote_commands_are_reported_once_in_one_issue(
+    hass: HomeAssistant, mock_player: MockPlayer
+) -> None:
+    mock_player.remote_commands["Foo"] = "AAA="
+    mock_player.remote_commands["Bar"] = "BBB="
+    entry = make_entry()
+    entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+
+    issues = _unsupported_issues(hass)
+    assert len(issues) == 1
+    issue = issues[0]
+    assert issue.is_persistent
+    assert not issue.is_fixable
+    assert "`Bar`: `BBB=`" in issue.translation_placeholders["commands"]
+    assert "`Foo`: `AAA=`" in issue.translation_placeholders["commands"]
+
+    # Every startup scans again, but the same commands are not reported again.
+    await _reload(hass, entry)
+    assert [i.issue_id for i in _unsupported_issues(hass)] == [issue.issue_id]
+
+    await hass.config_entries.async_unload(entry.entry_id)
+
+
+async def test_remote_command_issue_survives_restart_until_ignored(
+    hass: HomeAssistant, mock_player: MockPlayer
+) -> None:
+    """A restart drops non-persistent issues; this one must not be among them."""
+    from homeassistant.helpers import issue_registry as ir
+
+    mock_player.remote_commands["Foo"] = "AAA="
+    entry = make_entry()
+    entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+
+    registry = ir.async_get(hass)
+    [issue] = _unsupported_issues(hass)
+    assert issue.is_persistent
+    # Ignoring (acknowledging) keeps it recorded as ignored and does not recreate it.
+    ir.async_ignore_issue(hass, DOMAIN, issue.issue_id, True)
+    await _reload(hass, entry)
+    [issue] = _unsupported_issues(hass)
+    assert registry.async_get_issue(DOMAIN, issue.issue_id).dismissed_version is not None
+
+    await hass.config_entries.async_unload(entry.entry_id)
+
+
+async def test_a_later_new_command_is_reported_again(
+    hass: HomeAssistant, mock_player: MockPlayer
+) -> None:
+    mock_player.remote_commands["Foo"] = "AAA="
+    entry = make_entry()
+    entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    [first] = _unsupported_issues(hass)
+
+    mock_player.remote_commands["Baz"] = "CCC="  # e.g. a firmware update added one
+    await _reload(hass, entry)
+
+    issues = _unsupported_issues(hass)
+    assert len(issues) == 2
+    second = next(i for i in issues if i.issue_id != first.issue_id)
+    assert "Baz" in second.translation_placeholders["commands"]
+    assert "Foo" not in second.translation_placeholders["commands"]
+
+    await hass.config_entries.async_unload(entry.entry_id)
+
+
+async def test_remote_command_issue_goes_when_the_integration_supports_it(
+    hass: HomeAssistant, mock_player: MockPlayer, monkeypatch
+) -> None:
+    from custom_components.sony_ubp import IRCC_CODES
+
+    mock_player.remote_commands["Foo"] = "AAA="
+    entry = make_entry()
+    entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    assert len(_unsupported_issues(hass)) == 1
+
+    monkeypatch.setitem(IRCC_CODES, "Foo", "AAA=")  # a release that adds it
+    await _reload(hass, entry)
+    assert _unsupported_issues(hass) == []
+
+    await hass.config_entries.async_unload(entry.entry_id)
+
+
+async def test_failed_remote_command_scan_does_not_stop_setup(
+    hass: HomeAssistant, mock_player: MockPlayer
+) -> None:
+    entry = make_entry()
+    entry.add_to_hass(hass)
+    with patch(
+        "custom_components.sony_ubp.SonyBdpClient.get_remote_commands",
+        side_effect=SonyBdpConnectionError("boom"),
+    ):
+        assert await hass.config_entries.async_setup(entry.entry_id)
+        await hass.async_block_till_done()
+    assert entry.state is ConfigEntryState.LOADED
+    assert _unsupported_issues(hass) == []
+
+    await hass.config_entries.async_unload(entry.entry_id)
+
+
+async def test_removing_the_player_clears_its_remote_command_issues(
+    hass: HomeAssistant, mock_player: MockPlayer, hass_storage
+) -> None:
+    mock_player.remote_commands["Foo"] = "AAA="
+    entry = make_entry()
+    entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    assert len(_unsupported_issues(hass)) == 1
+
+    await hass.config_entries.async_remove(entry.entry_id)
+    await hass.async_block_till_done()
+    assert _unsupported_issues(hass) == []
+    assert not [k for k in hass_storage if k.endswith("_remote_commands")]
+
+
+def test_translations_have_the_same_keys() -> None:
+    import json
+    from pathlib import Path
+
+    def keys(node, prefix=""):
+        out = set()
+        for key, value in node.items():
+            path = f"{prefix}{key}."
+            out |= keys(value, path) if isinstance(value, dict) else {path}
+        return out
+
+    folder = Path(__file__).parent.parent / "custom_components" / "sony_ubp" / "translations"
+    reference = keys(json.loads((folder / "en.json").read_text(encoding="utf-8")))
+    for file in folder.glob("*.json"):
+        found = keys(json.loads(file.read_text(encoding="utf-8")))
+        assert found == reference, f"{file.name} differs: {sorted(found ^ reference)}"

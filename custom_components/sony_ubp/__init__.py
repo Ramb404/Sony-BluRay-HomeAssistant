@@ -62,6 +62,19 @@ async def async_setup_entry(hass: HomeAssistant, entry: SonyBdpConfigEntry) -> b
     return True
 
 
+async def async_remove_entry(hass: HomeAssistant, entry: SonyBdpConfigEntry) -> None:
+    """Forget the reported-command history and its Repairs items with the player."""
+    store = Store(hass, 1, f"{DOMAIN}_{entry.entry_id}_remote_commands")
+    try:
+        stored = await store.async_load()
+    except Exception:  # noqa: BLE001 - removal must always finish
+        stored = None
+    if isinstance(stored, dict) and isinstance(stored.get("issues"), dict):
+        for issue_id in stored["issues"]:
+            ir.async_delete_issue(hass, DOMAIN, issue_id)
+    await store.async_remove()
+
+
 async def async_unload_entry(hass: HomeAssistant, entry: SonyBdpConfigEntry) -> bool:
     return await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
 
@@ -196,12 +209,14 @@ async def _async_scan_remote_commands(
         "\n".join(name.casefold() for name in new_names).encode()
     ).hexdigest()[:12]
     issue_id = f"unsupported_ircc_{entry.entry_id}_{fingerprint}"
-    command_details = "\n".join(f"{name}: {unknown[name]}" for name in new_names)
+    command_details = "\n".join(f"- `{name}`: `{unknown[name]}`" for name in new_names)
     ir.async_create_issue(
         hass,
         DOMAIN,
         issue_id,
         is_fixable=False,
+        # Persistent: it must survive restarts and only go away when the user ignores it.
+        is_persistent=True,
         severity=ir.IssueSeverity.WARNING,
         translation_key="unsupported_remote_commands",
         learn_more_url="https://github.com/Ramb404/Sony-BluRay-HomeAssistant/issues",

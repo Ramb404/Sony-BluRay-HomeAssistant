@@ -124,6 +124,10 @@
           "entry_missing": "Dieser Player ist nicht mehr eingerichtet."
         }
       }
+    },
+    "unsupported_remote_commands": {
+      "title": "Neue Fernbedienungsbefehle auf {name} gefunden",
+      "description": "Der Player ({model}) meldet Fernbedienungsbefehle, die diese Integration noch nicht unterstützt. Sie wurden beim Start automatisch erkannt. Bitte öffne über den Link dieser Reparaturmeldung das GitHub-Repository und melde das Modell und die Befehlsliste unten. Die Befehlswerte helfen dabei, die Unterstützung hinzuzufügen.\n\n{commands}\n\nJeder neu entdeckte Befehl wird nur einmal gemeldet. Die Meldung bleibt bestehen, bis du sie ignorierst."
     }
   },
   "device_automation": {
