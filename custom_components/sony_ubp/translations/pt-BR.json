@@ -31,7 +31,11 @@
         "title": "Parear com o reprodutor",
         "description": "O reprodutor deve estar exibindo um PIN na TV. Insira-o aqui.",
         "data": {
-          "pin": "PIN"
+          "pin": "PIN",
+          "skip_pairing": "Pular o emparelhamento (não recomendado)"
+        },
+        "data_description": {
+          "skip_pairing": "Configura o reprodutor em modo limitado sem PIN. Você perde a maior parte do controle."
         }
       },
       "reauth_confirm": {
@@ -53,6 +57,13 @@
         "data": {
           "understand": "Entendo as limitações do modo limitado"
         }
+      },
+      "skip_pairing": {
+        "title": "Pular o emparelhamento não é recomendado",
+        "description": "**O emparelhamento dá controle total. Pulá-lo significa perder a maior parte.** No modo limitado você ainda pode abrir aplicativos (Netflix, YouTube e outros) e vídeos e playlists do YouTube, ver se um aplicativo está aberto e ligar o reprodutor com Wake-on-LAN. Você **não** terá os botões do controle (setas, Enter, play, pause, stop etc.), desligar o reprodutor, informações do disco, ejetar nem o estado da bandeja, e o reprodutor aparece como ligado sempre que responde na rede.\n\nEmparelhar leva um minuto e não altera nada no reprodutor. Volte e digite o PIN, a menos que tenha certeza.",
+        "data": {
+          "understand": "Entendo e quero o modo limitado para {name}"
+        }
       }
     },
     "error": {
@@ -65,7 +76,9 @@
       "unsupported_model": "Erro: dispositivo não é compatível no momento. Motivo: {reason}. Abra uma solicitação de problema com esta mensagem e o modelo do seu reprodutor.",
       "unknown_error": "Falha na configuração. Motivo: {reason}. Abra uma solicitação de problema com esta mensagem e o modelo do seu reprodutor.",
       "wrong_device": "Esse endereço pertence a outro reprodutor.",
-      "limited_confirm": "Marque a caixa para continuar, ou feche esta janela e tente primeiro as configurações do player acima."
+      "limited_confirm": "Marque a caixa para continuar, ou feche esta janela e tente primeiro as configurações do player acima.",
+      "skip_unavailable": "O modo limitado não está disponível para este reprodutor, não é possível pular o emparelhamento.",
+      "pin_required": "Digite o PIN ou marque a caixa para pular."
     },
     "abort": {
       "already_configured": "Este reprodutor já está configurado.",

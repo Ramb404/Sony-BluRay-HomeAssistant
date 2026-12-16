@@ -31,7 +31,11 @@
         "title": "与播放器配对",
         "description": "播放器此时应在电视上显示一个 PIN 码。请在此处输入。",
         "data": {
-          "pin": "PIN 码"
+          "pin": "PIN 码",
+          "skip_pairing": "跳过配对（不推荐）"
+        },
+        "data_description": {
+          "skip_pairing": "不使用 PIN，以受限模式设置播放器。你将失去大部分控制能力。"
         }
       },
       "reauth_confirm": {
@@ -53,6 +57,13 @@
         "data": {
           "understand": "我了解受限模式的限制"
         }
+      },
+      "skip_pairing": {
+        "title": "不建议跳过配对",
+        "description": "**配对可获得完整控制，跳过则会失去大部分控制。** 在受限模式下，你仍可打开应用（Netflix、YouTube 等）以及 YouTube 视频和播放列表，查看是否有应用打开，并通过 Wake-on-LAN 开机。你将**没有**遥控按键（方向键、确认、播放、暂停、停止等）、关机、光盘信息、弹出和托盘状态，并且只要播放器在网络上响应就会显示为开机。\n\n配对只需一分钟，也不会更改播放器上的任何设置。除非你确定，否则请返回并输入 PIN。",
+        "data": {
+          "understand": "我了解，并要为 {name} 使用受限模式"
+        }
       }
     },
     "error": {
@@ -65,7 +76,9 @@
       "unsupported_model": "错误：设备目前不受支持。原因：{reason}。请附上此消息和你的播放器型号，提交一个问题（issue）。",
       "unknown_error": "设置失败。原因：{reason}。请附上此消息和你的播放器型号，提交一个问题（issue）。",
       "wrong_device": "该地址属于另一台播放器。",
-      "limited_confirm": "请勾选复选框以继续，或关闭此窗口并先尝试上面的播放器设置。"
+      "limited_confirm": "请勾选复选框以继续，或关闭此窗口并先尝试上面的播放器设置。",
+      "skip_unavailable": "此播放器不支持受限模式，无法跳过配对。",
+      "pin_required": "请输入 PIN，或勾选跳过。"
     },
     "abort": {
       "already_configured": "此播放器已经设置过了。",

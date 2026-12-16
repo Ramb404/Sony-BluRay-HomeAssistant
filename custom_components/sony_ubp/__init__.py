@@ -20,6 +20,7 @@ from .const import (
     CONF_MAC,
     CONF_MODEL,
     CONF_PIN,
+    CONF_SKIPPED,
     CONF_QUICK_START,
     DOMAIN,
     IRCC_CODES,
@@ -63,7 +64,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: SonyBdpConfigEntry) -> b
     await coordinator.async_config_entry_first_refresh()
     entry.runtime_data = coordinator
     if coordinator.limited:
-        await _async_sync_full_control_issue(hass, entry, client)
+        if not entry.data.get(CONF_SKIPPED):  # a chosen skip is not worth a nag
+            await _async_sync_full_control_issue(hass, entry, client)
     else:
         await _async_refresh_stored_info(hass, entry, client, coordinator)
         await _async_scan_remote_commands(hass, entry, client, coordinator)

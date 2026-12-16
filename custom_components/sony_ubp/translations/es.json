@@ -31,7 +31,11 @@
         "title": "Emparejar con el reproductor",
         "description": "El reproductor debería mostrar ahora un PIN en el televisor. Introdúcelo aquí.",
         "data": {
-          "pin": "PIN"
+          "pin": "PIN",
+          "skip_pairing": "Omitir el emparejamiento (no recomendado)"
+        },
+        "data_description": {
+          "skip_pairing": "Configura el reproductor en modo limitado sin PIN. Pierdes la mayor parte del control."
         }
       },
       "reauth_confirm": {
@@ -53,6 +57,13 @@
         "data": {
           "understand": "Entiendo las limitaciones del modo limitado"
         }
+      },
+      "skip_pairing": {
+        "title": "No se recomienda omitir el emparejamiento",
+        "description": "**Emparejar da control total. Omitirlo significa perder la mayor parte.** En modo limitado aún puedes abrir aplicaciones (Netflix, YouTube y otras) y vídeos y listas de YouTube, ver si hay una aplicación abierta y encender el reproductor con Wake-on-LAN. **No** tendrás los botones del mando (flechas, Intro, reproducir, pausa, parar, etc.), apagar el reproductor, información del disco, expulsar ni el estado de la bandeja, y el reproductor aparece encendido siempre que responde en la red.\n\nEmparejar lleva un minuto y no cambia nada en el reproductor. Vuelve y escribe el PIN salvo que estés seguro.",
+        "data": {
+          "understand": "Lo entiendo y quiero el modo limitado para {name}"
+        }
       }
     },
     "error": {
@@ -65,7 +76,9 @@
       "unsupported_model": "Error: el dispositivo no es compatible por ahora. Motivo: {reason}. Abre un problema en GitHub con este mensaje y el modelo de tu reproductor.",
       "unknown_error": "La configuración ha fallado. Motivo: {reason}. Abre un problema en GitHub con este mensaje y el modelo de tu reproductor.",
       "wrong_device": "Esa dirección pertenece a otro reproductor.",
-      "limited_confirm": "Marque la casilla para continuar, o cierre esta ventana y pruebe primero los ajustes del reproductor indicados arriba."
+      "limited_confirm": "Marque la casilla para continuar, o cierre esta ventana y pruebe primero los ajustes del reproductor indicados arriba.",
+      "skip_unavailable": "El modo limitado no está disponible para este reproductor, no se puede omitir el emparejamiento.",
+      "pin_required": "Escribe el PIN o marca la casilla para omitir."
     },
     "abort": {
       "already_configured": "Este reproductor ya está configurado.",

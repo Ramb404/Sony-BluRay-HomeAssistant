@@ -15,6 +15,8 @@
 
 ## Limited mode
 
+Limited mode also appears when pairing is possible but you choose *Skip pairing (not recommended)* on the PIN step. It shows a warning first. Skipping is not recommended: you lose most control of the player.
+
 Some models (reported on a **UBP-X800M2**) answer on the network but keep the ports used for pairing, status and the remote buttons **closed**. If the
 app launcher still answers, setup offers **limited mode** instead of failing, after showing the limits and asking you to tick a box.
 

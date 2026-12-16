@@ -31,7 +31,11 @@
         "title": "Pair with the player",
         "description": "The player should now be showing a PIN on the TV. Enter it here.",
         "data": {
-          "pin": "PIN"
+          "pin": "PIN",
+          "skip_pairing": "Skip pairing (not recommended)"
+        },
+        "data_description": {
+          "skip_pairing": "Set the player up in limited mode without a PIN. You lose most control of it."
         }
       },
       "reauth_confirm": {
@@ -53,6 +57,13 @@
         "data": {
           "understand": "I understand the limits of limited mode"
         }
+      },
+      "skip_pairing": {
+        "title": "Skipping pairing is not recommended",
+        "description": "**Pairing gives you full control. Skipping it means you lose most of it.** In limited mode you can still open apps (Netflix, YouTube and others) and YouTube videos and playlists, see whether an app is open, and turn the player on with Wake-on-LAN. You will **not** have remote buttons (arrows, Enter, play, pause, stop and so on), turning the player off, disc information, eject or the tray state, and the player shows as on whenever it answers on the network.\n\nPairing takes a minute and does not change anything on the player. Go back and enter the PIN unless you are sure.",
+        "data": {
+          "understand": "I understand and want limited mode for {name}"
+        }
       }
     },
     "error": {
@@ -65,7 +76,9 @@
       "unsupported_model": "Error: Device is not currently supported. Reason: {reason}. Please open an issue with this message and the model of your player.",
       "unknown_error": "Setup failed. Reason: {reason}. Please open an issue with this message and the model of your player.",
       "wrong_device": "That address belongs to a different player.",
-      "limited_confirm": "Tick the box to continue, or close this window and try the player settings above first."
+      "limited_confirm": "Tick the box to continue, or close this window and try the player settings above first.",
+      "skip_unavailable": "Limited mode is not available for this player, so pairing cannot be skipped.",
+      "pin_required": "Enter the PIN, or tick the skip box."
     },
     "abort": {
       "already_configured": "This player is already set up.",

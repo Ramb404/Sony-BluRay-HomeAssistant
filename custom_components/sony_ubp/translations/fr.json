@@ -31,7 +31,11 @@
         "title": "Associer le lecteur",
         "description": "Le lecteur devrait maintenant afficher un code PIN sur le téléviseur. Saisissez-le ici.",
         "data": {
-          "pin": "Code PIN"
+          "pin": "Code PIN",
+          "skip_pairing": "Ignorer l'appairage (déconseillé)"
+        },
+        "data_description": {
+          "skip_pairing": "Configure le lecteur en mode limité sans PIN. Vous perdez l'essentiel du contrôle."
         }
       },
       "reauth_confirm": {
@@ -53,6 +57,13 @@
         "data": {
           "understand": "Je comprends les limites du mode limité"
         }
+      },
+      "skip_pairing": {
+        "title": "Ignorer l'appairage est déconseillé",
+        "description": "**L'appairage donne le contrôle complet. L'ignorer vous fait en perdre l'essentiel.** En mode limité, vous pouvez encore ouvrir des applications (Netflix, YouTube et d'autres) et des vidéos et playlists YouTube, voir si une application est ouverte et allumer le lecteur par Wake-on-LAN. Vous n'aurez **pas** les touches de télécommande (flèches, Entrée, lecture, pause, arrêt, etc.), l'extinction, les informations de disque, l'éjection ni l'état du tiroir, et le lecteur apparaît allumé dès qu'il répond sur le réseau.\n\nL'appairage prend une minute et ne modifie rien sur le lecteur. Revenez en arrière et saisissez le PIN sauf si vous êtes sûr.",
+        "data": {
+          "understand": "Je comprends et je veux le mode limité pour {name}"
+        }
       }
     },
     "error": {
@@ -65,7 +76,9 @@
       "unsupported_model": "Erreur : appareil actuellement non pris en charge. Raison : {reason}. Veuillez ouvrir une issue sur GitHub avec ce message et le modèle de votre lecteur.",
       "unknown_error": "Échec de la configuration. Raison : {reason}. Veuillez ouvrir une issue sur GitHub avec ce message et le modèle de votre lecteur.",
       "wrong_device": "Cette adresse appartient à un autre lecteur.",
-      "limited_confirm": "Cochez la case pour continuer, ou fermez cette fenêtre et essayez d'abord les réglages du lecteur ci-dessus."
+      "limited_confirm": "Cochez la case pour continuer, ou fermez cette fenêtre et essayez d'abord les réglages du lecteur ci-dessus.",
+      "skip_unavailable": "Le mode limité n'est pas disponible pour ce lecteur, l'appairage ne peut pas être ignoré.",
+      "pin_required": "Saisissez le PIN ou cochez la case pour ignorer."
     },
     "abort": {
       "already_configured": "Ce lecteur est déjà configuré.",

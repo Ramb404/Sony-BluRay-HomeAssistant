@@ -1816,3 +1816,69 @@ async def test_normal_flow_is_unchanged_when_the_control_port_is_not_a_player(
         result["flow_id"], {CONF_HOST: "127.0.0.1"}
     )
     assert result["errors"] == {"base": "unsupported_model"}
+
+
+# ------------------------------------------------------------- skipping pairing
+
+
+async def _pair_step(hass: HomeAssistant):
+    result = await hass.config_entries.flow.async_init(DOMAIN, context={"source": SOURCE_USER})
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"], {CONF_AUTO_DISCOVERY: False}
+    )
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"], {CONF_HOST: "127.0.0.1"}
+    )
+    assert result["step_id"] == "pair"
+    return result
+
+
+async def test_pairing_can_be_skipped_after_a_warning(
+    hass: HomeAssistant, mock_player: MockPlayer
+) -> None:
+    result = await _pair_step(hass)
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"], {CONF_PIN: "", "skip_pairing": True}
+    )
+    assert result["type"] is FlowResultType.FORM and result["step_id"] == "skip_pairing"
+    result = await hass.config_entries.flow.async_configure(result["flow_id"], {"understand": False})
+    assert result["errors"] == {"base": "limited_confirm"}
+    result = await hass.config_entries.flow.async_configure(result["flow_id"], {"understand": True})
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    assert result["data"]["limited"] is True and result["data"]["skipped_pairing"] is True
+    assert CONF_PIN not in result["data"] or result["data"][CONF_PIN] is None
+    await hass.async_block_till_done()
+
+    # A chosen skip does not nag about full control being available.
+    from homeassistant.helpers import issue_registry as ir
+
+    assert not [i for i in ir.async_get(hass).issues.values() if i.translation_key == "full_control_available"]
+    await unload_all(hass)
+
+
+async def test_empty_pin_without_skip_asks_for_the_pin(
+    hass: HomeAssistant, mock_player: MockPlayer
+) -> None:
+    result = await _pair_step(hass)
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"], {CONF_PIN: "", "skip_pairing": False}
+    )
+    assert result["step_id"] == "pair" and result["errors"] == {"base": "pin_required"}
+    result = await finish_pairing(hass, result["flow_id"])
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    assert "limited" not in result["data"]
+    await unload_all(hass)
+
+
+async def test_skip_is_refused_when_the_app_launcher_is_down(
+    hass: HomeAssistant, mock_player: MockPlayer
+) -> None:
+    result = await _pair_step(hass)
+    with patch(
+        "custom_components.sony_ubp.config_flow.SonyBdpClient.get_dial_info",
+        side_effect=SonyBdpConnectionError("down"),
+    ):
+        result = await hass.config_entries.flow.async_configure(
+            result["flow_id"], {CONF_PIN: "", "skip_pairing": True}
+        )
+    assert result["step_id"] == "pair" and result["errors"] == {"base": "skip_unavailable"}

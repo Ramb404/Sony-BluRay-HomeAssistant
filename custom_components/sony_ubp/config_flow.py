@@ -45,6 +45,7 @@ from .const import (
     CONF_MAC,
     CONF_GENERATION,
     CONF_LIMITED,
+    CONF_SKIPPED,
     CONF_MODEL,
     CONF_PIN,
     CONF_QUICK_START,
@@ -69,6 +70,9 @@ PROBE_ATTEMPTS = 3
 PROBE_RETRY_DELAY = 3.0
 
 PIN_SCHEMA = vol.Schema({vol.Required(CONF_PIN): str})
+PAIR_SCHEMA = vol.Schema(
+    {vol.Optional(CONF_PIN, default=""): str, vol.Required("skip_pairing", default=False): bool}
+)
 MANUAL_CHOICE = "__manual__"
 
 
@@ -92,6 +96,7 @@ class SonyBdpConfigFlow(ConfigFlow, domain=DOMAIN):
         self._found_name: str | None = None
         self._auto_discovery = True
         self._limited = False
+        self._skipped = False
         self._placeholders = {"diagnostic": "", "reason": ""}
 
     @staticmethod
@@ -353,6 +358,10 @@ class SonyBdpConfigFlow(ConfigFlow, domain=DOMAIN):
                 return self.async_abort(reason="cannot_connect")
             if not needs_pin:
                 return self._create_entry(None)
+        elif user_input.get("skip_pairing"):
+            return await self.async_step_skip_pairing()
+        elif not user_input.get(CONF_PIN, "").strip():
+            errors["base"] = "pin_required"
         else:
             try:
                 paired = await self._client.complete_pairing(
@@ -373,9 +382,42 @@ class SonyBdpConfigFlow(ConfigFlow, domain=DOMAIN):
                     errors["base"] = "cannot_connect"
         return self.async_show_form(
             step_id="pair",
-            data_schema=PIN_SCHEMA,
+            data_schema=PAIR_SCHEMA,
             errors=errors,
             description_placeholders={"diagnostic": "", "reason": ""},
+        )
+
+    async def async_step_skip_pairing(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """The person chose not to pair: warn clearly, then set up limited mode."""
+        assert self._client is not None
+        errors: dict[str, str] = {}
+        if user_input is None:
+            try:
+                dial = await self._client.get_dial_info()
+            except SonyBdpError:
+                dial = None
+            if dial is None:
+                return self.async_show_form(
+                    step_id="pair",
+                    data_schema=PAIR_SCHEMA,
+                    errors={"base": "skip_unavailable"},
+                    description_placeholders={"diagnostic": "", "reason": ""},
+                )
+            self._limited = True
+            self._skipped = True
+        elif user_input.get("understand"):
+            return self._create_entry(None)
+        else:
+            errors["base"] = "limited_confirm"
+        return self.async_show_form(
+            step_id="skip_pairing",
+            data_schema=vol.Schema({vol.Required("understand", default=False): bool}),
+            errors=errors,
+            description_placeholders={
+                "name": self._player_name or self._model or DEFAULT_NAME,
+            },
         )
 
     async def async_step_limited(
@@ -414,6 +456,8 @@ class SonyBdpConfigFlow(ConfigFlow, domain=DOMAIN):
                 CONF_MODEL: self._model,
                 CONF_LIMITED: True,
             }
+            if self._skipped:
+                data[CONF_SKIPPED] = True
         return self.async_create_entry(
             title=self._player_name or self._model or DEFAULT_NAME,
             data=data,

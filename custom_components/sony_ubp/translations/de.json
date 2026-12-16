@@ -31,7 +31,11 @@
         "title": "Mit dem Player koppeln",
         "description": "Der Player sollte jetzt eine PIN auf dem Fernseher anzeigen. Gib sie hier ein.",
         "data": {
-          "pin": "PIN"
+          "pin": "PIN",
+          "skip_pairing": "Kopplung überspringen (nicht empfohlen)"
+        },
+        "data_description": {
+          "skip_pairing": "Richtet den Player ohne PIN im eingeschränkten Modus ein. Du verlierst den größten Teil der Steuerung."
         }
       },
       "reauth_confirm": {
@@ -53,6 +57,13 @@
         "data": {
           "understand": "Ich verstehe die Einschränkungen des eingeschränkten Modus"
         }
+      },
+      "skip_pairing": {
+        "title": "Kopplung überspringen wird nicht empfohlen",
+        "description": "**Die Kopplung gibt dir volle Kontrolle. Wenn du sie überspringst, verlierst du das meiste davon.** Im eingeschränkten Modus kannst du weiterhin Apps (Netflix, YouTube und andere) sowie YouTube-Videos und -Playlists öffnen, sehen ob eine App offen ist und den Player per Wake-on-LAN einschalten. Du hast **keine** Fernbedienungstasten (Pfeile, Enter, Wiedergabe, Pause, Stopp usw.), kein Ausschalten, keine Disc-Informationen, kein Auswerfen und keinen Fachstatus, und der Player gilt als an, sobald er im Netzwerk antwortet.\n\nDie Kopplung dauert eine Minute und ändert nichts am Player. Gehe zurück und gib die PIN ein, außer du bist sicher.",
+        "data": {
+          "understand": "Ich verstehe das und möchte den eingeschränkten Modus für {name}"
+        }
       }
     },
     "error": {
@@ -65,7 +76,9 @@
       "unsupported_model": "Fehler: Gerät wird derzeit nicht unterstützt. Grund: {reason}. Bitte eröffne ein Issue mit dieser Meldung und dem Modell deines Players.",
       "unknown_error": "Einrichtung fehlgeschlagen. Grund: {reason}. Bitte eröffne ein Issue mit dieser Meldung und dem Modell deines Players.",
       "wrong_device": "Diese Adresse gehört zu einem anderen Player.",
-      "limited_confirm": "Setzen Sie den Haken, um fortzufahren, oder schließen Sie dieses Fenster und probieren Sie zuerst die Einstellungen am Player."
+      "limited_confirm": "Setzen Sie den Haken, um fortzufahren, oder schließen Sie dieses Fenster und probieren Sie zuerst die Einstellungen am Player.",
+      "skip_unavailable": "Für diesen Player ist der eingeschränkte Modus nicht verfügbar, die Kopplung kann nicht übersprungen werden.",
+      "pin_required": "Gib die PIN ein oder setze das Häkchen zum Überspringen."
     },
     "abort": {
       "already_configured": "Dieser Player ist bereits eingerichtet.",

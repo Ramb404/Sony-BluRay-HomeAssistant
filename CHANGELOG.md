@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- The PIN step has a *Skip pairing (not recommended)* box for people who want limited mode on a player that could be paired. It warns first that you lose most control (no remote buttons, no power off, no disc information). A player set up this way does not get the "full control may be available" notice.
 - At every start the integration reads the player's own remote command list. If the player lists commands the integration does not support, one item
   appears under *Settings > Repairs* with their names. Its link opens a GitHub report with your model, the command names and codes already filled in.
   Nothing is blocked. The item stays across restarts until you ignore it, and goes away once the integration supports every command. A command that appears later (for example after a firmware update) raises a fresh item. *Advanced > Scan for unused commands now* checks right away and tells you whether it found anything. See [troubleshooting](docs/troubleshooting.md).
