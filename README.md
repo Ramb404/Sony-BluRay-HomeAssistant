@@ -29,14 +29,14 @@ This integration has been on the following models. **Only these models are confi
 | Sony UBP-X700 | Works. Everything tested. |
 | Sony BDP-S3700 | Works. Everything tested. |
 | Sony BDP-S6700 | Works. |
+| Sony UBP-X800M2 | **Limited mode only** (apps, youtube commands and Wake-on-LAN only). Sony dosabled control ports on this model. |
 | Sony BDP-S1700 | **Limited mode only** (apps, YouTube commands, and Wake-on-LAN only). It has no control ports to pair with.|
 
 Other players may work but are **untested**. A player that is not on this list may fail to set up. Players released around the same time are expected to function properly.
 
 ### Currently not working
 
-- **Sony BDP-S470:** setup fails with "could not reach the player". This model is **not currently supported**. Support is being looked into.
-- **Sony UBP-X800M2:** sony disabled the control ports on this model, so it is unable to be paired. It can be added in a **limited mode** (apps, YouTube commands, and Wake-on-LAN only), see [limited mode](docs/setup.md#limited-mode).
+- **Sony BDP-S470:** setup fails with "could not reach the player". This model is **not currently supported**. Support is being looked into. It may work in limited mode ([limited mode](docs/setup.md#limited-mode)).
 
 Not sure about your model, or it isn't listed? Run the test tool and open an issue with its report. It takes about 10 minutes and is the fastest way to get a model added: see [testing](docs/testing.md). If you own an X800 (non-M2), better support than other players have is likely possible. Please run the testing tool and make an issue with its results.
 
