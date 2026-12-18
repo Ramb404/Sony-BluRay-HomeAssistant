@@ -11,6 +11,7 @@ body:
     id: model
     attributes:
       label: Player model
+      description: Some players report only "Blu-ray Disc Player". If so, please replace it with the model number on the label (for example BDP-S3100).
     validations:
       required: true
   - type: textarea
