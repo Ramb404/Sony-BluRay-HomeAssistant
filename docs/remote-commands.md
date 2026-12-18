@@ -5,6 +5,8 @@
 
 Use these names with `remote.send_command` (case-insensitive). Raw base64 IRCC codes are also accepted.
 
+**Which buttons exist depends on your player.** The [list below](#commands) is the set known so far. Your player may have more, and some of these may do nothing on it. See [Commands only your player has](#commands-only-your-player-has) to find out what yours reports.
+
 ```yaml
 action: remote.send_command
 target:
@@ -80,9 +82,13 @@ The same thing works from the media player: `media_player.play_media` with `medi
 | Audio / video | `Audio`, `SubTitle`, `Angle`, `Mode3D`, `Karaoke` |
 | Other | `Netflix`, `Favorites`, `Power` |
 
-That is all 43 commands. The player's own command list matched this table exactly, and every button has been tested on a
-real UBP-X700. A BDP-S3700 reports the same 43 commands with identical codes. `Power` is a toggle; prefer the media player's turn on / turn off.
+These are the 43 commands known so far. The UBP-X700 and BDP-S3700 each report exactly this list with identical codes, and every button has been tested on a
+real UBP-X700. `Power` is a toggle; prefer the media player's turn on / turn off.
+
+The integration sends any name in this table whether or not your player lists it, so a button your player does not have may simply do nothing. Other models can have fewer or more buttons.
 
 ## Commands only your player has
+
+Players can report buttons that are not in the table above. For example, a BDP-S3100 user reported `BrowserBack`, `BrowserForward`, `BrowserBookmarkList`, `PartyOn`, `PartyOff`, `SEN`, `ZoomIn` and `ZoomOut`. What they do has not been checked, and they are not tested on other models.
 
 If your player lists remote commands that are not in the table above, the integration adds them automatically when it reads the player's own command list (at start, or the first time the player is seen on). They work with `remote.send_command` by the name the player gives them, in any capitalisation, using the player's own code. To see everything your player reports, open the player's options, expand *Advanced*, tick *List the player's remote commands* and submit (the player must be on). The notice under *Settings > Repairs* also names them. Please report them with the notice's link so we learn what they do.

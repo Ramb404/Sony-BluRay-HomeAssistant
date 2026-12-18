@@ -87,7 +87,7 @@ See [Polling](docs/polling.md) for more on the intervals.
 All details are in the [docs](docs/README.md) folder:
 
 - [Setup](docs/setup.md): install, pairing, power, auto discovery
-- [Remote commands](docs/remote-commands.md): a list of all 43 buttons
+- [Remote commands](docs/remote-commands.md): the known buttons (43 so far; your player may have more or fewer)
 - [Polling](docs/polling.md): on and off intervals
 - [Troubleshooting](docs/troubleshooting.md): known limits, Quick Start, common problems
 - [Protocol notes](docs/protocol.md): what was observed on the player
