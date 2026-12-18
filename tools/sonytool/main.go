@@ -1070,6 +1070,8 @@ const help = `Commands
   whichapp                 guided test: does the player name the app that is open? needs pairing, saves a file
   tray                     guided test: can the tray position (open / closed) be read? presses Eject for you,
                            needs pairing, saves a file to Downloads
+  oldplayer                guided check for older players (e.g. BDP-S470) that answer 403 to everything: tries other
+                           address shapes, with and without the player's registration screen open; saves a file
   dlna                     read-only look at the network-playback side, plus an optional test video; saves a file
   tcp <port> [text]        raw TCP poke, e.g. tcp 50004
   paths <port>             gently GET a list of common paths on a port, one at a time
@@ -1144,6 +1146,8 @@ func dispatch(cmd string, a []string) bool {
 		cmdDlna(a)
 	case "tray":
 		cmdTray(a)
+	case "oldplayer":
+		cmdOldPlayer(a)
 	case "tcp":
 		cmdTCP(a)
 	case "paths":
