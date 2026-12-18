@@ -186,6 +186,7 @@ async def _async_scan_remote_commands(
     supported = {name.casefold() for name in IRCC_CODES}
     unknown = {n: c for n, c in sorted(commands.items(), key=lambda i: i[0].casefold())
                if n.casefold() not in supported}
+    coordinator.player_commands = dict(commands)
     coordinator.extra_commands = {n.casefold(): code for n, code in unknown.items()}
     coordinator.commands_scanned = True
     prefix = _commands_issue_prefix(entry)

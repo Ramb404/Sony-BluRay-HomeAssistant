@@ -128,12 +128,14 @@
             "data": {
               "show_diagnostic_sensors": "Diagnosesensoren anzeigen",
               "app_scan_interval": "Nach einer geöffneten App suchen alle (Sekunden, 0 = nie)",
-              "scan_commands": "Jetzt nach nicht genutzten Befehlen suchen"
+              "scan_commands": "Jetzt nach nicht genutzten Befehlen suchen",
+              "list_commands": "Fernbedienungsbefehle des Players anzeigen"
             },
             "data_description": {
               "show_diagnostic_sensors": "Fügt drei Sensoren hinzu, „Stromversorgung“, „CERS viewing“ und „DIAL video player running“, die die Rohsignale hinter „Aktivität“ zeigen. Nur zur Fehlersuche nötig.",
               "app_scan_interval": "Solange keine Disc läuft, sucht die Integration nach einer geöffneten App (Netflix, YouTube, Prime Video und andere), indem sie den Player zu jeder App befragt, etwa zehn Anfragen, einmal pro angegebener Zeit. Wird eine App gefunden, wird bei jeder normalen Abfrage nur noch diese App geprüft. Nachteile: Der Netzwerkstack des Players ist empfindlich und das ist zusätzlicher Datenverkehr; eine langsame App kann eine Aktualisierung um einige Sekunden verzögern; und eine neu geöffnete App wird erst nach bis zu dieser Zeit bemerkt. Mit 0 ist die Suche aus: Apps werden dann nicht erkannt und der Player erscheint im Leerlauf, während eine App offen ist. Empfohlen: 60 oder mehr.",
-              "scan_commands": "Fragt den Player nach seiner Befehlsliste und meldet unter Reparaturen alle, die diese Integration noch nicht nutzt (ohne Befund erscheint nichts). Macht dasselbe wie die Prüfung bei jedem Start und holt auch eine ignorierte Meldung zurück. Der Player muss eingeschaltet sein."
+              "scan_commands": "Fragt den Player nach seiner Befehlsliste und meldet unter Reparaturen alle, die diese Integration noch nicht nutzt (ohne Befund erscheint nichts). Macht dasselbe wie die Prüfung bei jedem Start und holt auch eine ignorierte Meldung zurück. Der Player muss eingeschaltet sein.",
+              "list_commands": "Zeigt alle Fernbedienungsbefehle, die der Player meldet. Du kannst sie mit remote.send_command per Namen senden. Der Player muss eingeschaltet sein."
             }
           }
         }
@@ -145,6 +147,10 @@
       "scan_found": {
         "title": "Nicht unterstützte Befehle gefunden",
         "description": "Der Player listet {count} Fernbedienungsbefehl(e), die diese Integration noch nicht unterstützt. Namen und einen Link zum Melden findest du unter *Einstellungen > Reparaturen*."
+      },
+      "list_commands": {
+        "title": "Fernbedienungsbefehle des Players",
+        "description": "Der Player meldet {count} Fernbedienungsbefehle. Sende sie mit `remote.send_command` per Namen (Groß- und Kleinschreibung egal):\n\n{commands}\n\nAus deinem Player hinzugefügt, weil diese Integration keinen eingebauten Namen dafür hatte: {added}\n\nDie eigene Liste der Integration (siehe Dokumentation) funktioniert ebenfalls, auch für Tasten, die dein Player nicht meldet."
       }
     },
     "error": {

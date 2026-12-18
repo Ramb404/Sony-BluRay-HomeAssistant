@@ -144,6 +144,7 @@ class SonyBdpCoordinator(DataUpdateCoordinator[SonyBdpData]):
         # Commands the player itself lists that the built-in table lacks: {lower-case name: its own code}.
         self.extra_commands: dict[str, str] = {}
         self.commands_scanned = False
+        self.player_commands: dict[str, str] = {}  # everything the player listed, {name: code}
         self.command_scan: Callable[[], Awaitable[Any]] | None = None
         self._was_ready = False
         self._boost_until = 0.0

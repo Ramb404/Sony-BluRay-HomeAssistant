@@ -128,12 +128,14 @@
             "data": {
               "show_diagnostic_sensors": "Afficher les capteurs de diagnostic",
               "app_scan_interval": "Chercher une application ouverte toutes les (secondes, 0 = jamais)",
-              "scan_commands": "Rechercher maintenant les commandes inutilisées"
+              "scan_commands": "Rechercher maintenant les commandes inutilisées",
+              "list_commands": "Lister les commandes du lecteur"
             },
             "data_description": {
               "show_diagnostic_sensors": "Ajoute trois capteurs, « Alimentation », « CERS viewing » et « DIAL video player running », qui montrent les signaux bruts derrière « Activité ». Utile uniquement pour le dépannage.",
               "app_scan_interval": "Tant qu'aucun disque n'est en lecture, l'intégration cherche une application ouverte (Netflix, YouTube, Prime Video et d'autres) en interrogeant le lecteur sur chaque application, soit une dizaine de requêtes, une fois par ce nombre de secondes. Quand une application est trouvée, seule celle-ci est vérifiée à chaque interrogation normale. Inconvénients : la pile réseau du lecteur est fragile et cela représente du trafic en plus ; une application lente peut retarder une mise à jour de quelques secondes ; et une application qui vient de s'ouvrir peut mettre jusqu'à ce délai à être détectée. Mettez 0 pour désactiver : les applications ne sont alors pas détectées et le lecteur apparaît inactif pendant qu'une application est ouverte. Recommandé : 60 ou plus.",
-              "scan_commands": "Demande au lecteur sa liste de commandes et signale dans Réparations celles que cette intégration n'utilise pas encore (rien n'apparaît s'il n'y en a pas). Fait la même vérification qu'à chaque démarrage et fait revenir un avis ignoré. Le lecteur doit être allumé."
+              "scan_commands": "Demande au lecteur sa liste de commandes et signale dans Réparations celles que cette intégration n'utilise pas encore (rien n'apparaît s'il n'y en a pas). Fait la même vérification qu'à chaque démarrage et fait revenir un avis ignoré. Le lecteur doit être allumé.",
+              "list_commands": "Affiche toutes les commandes de télécommande que le lecteur indique, utilisables avec remote.send_command par leur nom. Le lecteur doit être allumé."
             }
           }
         }
@@ -145,6 +147,10 @@
       "scan_found": {
         "title": "Commandes non prises en charge trouvées",
         "description": "Le lecteur indique {count} commande(s) de télécommande que cette intégration ne prend pas encore en charge. Les noms et un lien pour les signaler sont dans *Paramètres > Réparations*."
+      },
+      "list_commands": {
+        "title": "Commandes de télécommande du lecteur",
+        "description": "Le lecteur indique {count} commandes de télécommande. Envoyez-les avec `remote.send_command` par leur nom (la casse n'importe pas) :\n\n{commands}\n\nAjoutées depuis votre lecteur car cette intégration n'avait pas de nom intégré pour elles : {added}\n\nLa liste propre à l'intégration (voir la documentation) fonctionne aussi, même pour des touches que votre lecteur n'indique pas."
       }
     },
     "error": {

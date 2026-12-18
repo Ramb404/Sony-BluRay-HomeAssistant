@@ -2045,3 +2045,35 @@ async def test_command_list_is_learned_when_the_player_comes_on_later(
     await hass.async_block_till_done(wait_background_tasks=True)
     assert coordinator.extra_commands == {"partyon": "AAAAAgAAAJcAAAAYAw=="}
     await hass.config_entries.async_unload(entry.entry_id)
+
+
+async def test_options_can_list_the_commands_the_player_reports(
+    hass: HomeAssistant, mock_player: MockPlayer
+) -> None:
+    mock_player.remote_commands["PartyOn"] = "AAAAAgAAAJcAAAAYAw=="
+    entry = make_entry()
+    entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+
+    result = await hass.config_entries.options.async_init(entry.entry_id)
+    result = await hass.config_entries.options.async_configure(
+        result["flow_id"],
+        {
+            CONF_SCAN_INTERVAL_ON: 20,
+            CONF_SCAN_INTERVAL_OFF: 60,
+            CONF_AUTO_DISCOVERY: True,
+            CONF_QUICK_START: False,
+            "advanced": {CONF_APP_SCAN_INTERVAL: 60, "list_commands": True},
+        },
+    )
+    assert result["type"] is FlowResultType.FORM and result["step_id"] == "list_commands"
+    placeholders = result["description_placeholders"]
+    assert "PartyOn" in placeholders["commands"] and "Play" in placeholders["commands"]
+    assert placeholders["added"] == "PartyOn"
+    assert int(placeholders["count"]) == len(entry.runtime_data.player_commands)
+    result = await hass.config_entries.options.async_configure(result["flow_id"], {})
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    assert "list_commands" not in result["data"]
+    await hass.async_block_till_done()
+    await hass.config_entries.async_unload(entry.entry_id)

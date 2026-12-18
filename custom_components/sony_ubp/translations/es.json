@@ -128,12 +128,14 @@
             "data": {
               "show_diagnostic_sensors": "Mostrar sensores de diagnóstico",
               "app_scan_interval": "Buscar una aplicación abierta cada (segundos, 0 = nunca)",
-              "scan_commands": "Buscar ahora comandos sin usar"
+              "scan_commands": "Buscar ahora comandos sin usar",
+              "list_commands": "Listar los comandos del reproductor"
             },
             "data_description": {
               "show_diagnostic_sensors": "Añade tres sensores, «Encendido», «CERS viewing» y «DIAL video player running», que muestran las señales sin procesar detrás de «Actividad». Solo se necesita para solucionar problemas.",
               "app_scan_interval": "Mientras no se reproduzca ningún disco, la integración busca una aplicación abierta (Netflix, YouTube, Prime Video y otras) preguntando al reproductor por cada aplicación, unas diez peticiones, una vez cada este número de segundos. Cuando se encuentra una aplicación, en cada consulta normal solo se comprueba esa aplicación. Inconvenientes: la pila de red del reproductor es frágil y esto es tráfico adicional; una aplicación lenta puede retrasar una actualización unos segundos; y una aplicación recién abierta puede tardar hasta este tiempo en detectarse. Pon 0 para desactivarlo: entonces no se detectan las aplicaciones y el reproductor aparece inactivo mientras hay una abierta. Recomendado: 60 o más.",
-              "scan_commands": "Pide al reproductor su lista de comandos e informa en Reparaciones de los que esta integración aún no usa (no aparece nada si no hay). Hace lo mismo que la comprobación de cada inicio y recupera un aviso ignorado. El reproductor debe estar encendido."
+              "scan_commands": "Pide al reproductor su lista de comandos e informa en Reparaciones de los que esta integración aún no usa (no aparece nada si no hay). Hace lo mismo que la comprobación de cada inicio y recupera un aviso ignorado. El reproductor debe estar encendido.",
+              "list_commands": "Muestra todos los comandos de mando que informa el reproductor, que puedes enviar con remote.send_command por su nombre. El reproductor debe estar encendido."
             }
           }
         }
@@ -145,6 +147,10 @@
       "scan_found": {
         "title": "Se encontraron comandos no admitidos",
         "description": "El reproductor indica {count} comando(s) de mando que esta integración aún no admite. Los nombres y un enlace para informarlos están en *Ajustes > Reparaciones*."
+      },
+      "list_commands": {
+        "title": "Comandos de mando del reproductor",
+        "description": "El reproductor informa de {count} comandos de mando. Envíalos con `remote.send_command` por su nombre (las mayúsculas no importan):\n\n{commands}\n\nAñadidos desde tu reproductor porque esta integración no tenía un nombre integrado para ellos: {added}\n\nLa lista propia de la integración (consulta la documentación) también funciona, incluso para botones que tu reproductor no informa."
       }
     },
     "error": {

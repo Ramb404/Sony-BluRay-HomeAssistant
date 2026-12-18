@@ -648,9 +648,10 @@ class SonyBdpOptionsFlow(OptionsFlow):
             # The advanced settings are shown in a collapsible section but stored flat, like the others.
             flat = {k: v for k, v in user_input.items() if k != "advanced"}
             advanced = dict(user_input.get("advanced", {}))
-            scan = advanced.pop("scan_commands", False)  # a one-shot action, never stored
+            scan = advanced.pop("scan_commands", False)  # one-shot actions, never stored
+            listing = advanced.pop("list_commands", False)
             flat.update(advanced)
-            if not scan:
+            if not (scan or listing):
                 return self.async_create_entry(data=flat)
             found = await async_scan_remote_commands(self.hass, self.config_entry)
             if found is None:
@@ -660,12 +661,30 @@ class SonyBdpOptionsFlow(OptionsFlow):
                     errors={"base": "scan_failed"},
                 )
             self._flat = flat
+            if listing:
+                coordinator = self.config_entry.runtime_data
+                names = sorted(coordinator.player_commands, key=str.casefold)
+                added = [n for n in names if n.casefold() in coordinator.extra_commands]
+                return self.async_show_form(
+                    step_id="list_commands",
+                    data_schema=vol.Schema({}),
+                    description_placeholders={
+                        "count": str(len(names)),
+                        "commands": ", ".join(names) or "-",
+                        "added": ", ".join(added) or "-",
+                    },
+                )
             return self.async_show_form(
                 step_id="scan_found" if found else "scan_none",
                 data_schema=vol.Schema({}),
                 description_placeholders={"count": str(found)},
             )
         return self.async_show_form(step_id="init", data_schema=self._schema())
+
+    async def async_step_list_commands(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        return self.async_create_entry(data=self._flat)
 
     async def async_step_scan_none(
         self, user_input: dict[str, Any] | None = None
@@ -719,7 +738,10 @@ class SonyBdpOptionsFlow(OptionsFlow):
                                 **(
                                     {}
                                     if options_limited
-                                    else {vol.Required("scan_commands", default=False): bool}
+                                    else {
+                                        vol.Required("scan_commands", default=False): bool,
+                                        vol.Required("list_commands", default=False): bool,
+                                    }
                                 ),
                             }
                         ),

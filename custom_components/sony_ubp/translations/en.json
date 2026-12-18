@@ -128,12 +128,14 @@
             "data": {
               "show_diagnostic_sensors": "Show diagnostic sensors",
               "app_scan_interval": "Look for an open app every (seconds, 0 = never)",
-              "scan_commands": "Scan for unused commands now"
+              "scan_commands": "Scan for unused commands now",
+              "list_commands": "List the player's remote commands"
             },
             "data_description": {
               "show_diagnostic_sensors": "Adds three sensors, Power, CERS viewing and DIAL video player running, that show the raw signals behind Activity. Only needed when troubleshooting.",
               "app_scan_interval": "While no disc is playing, the integration looks for an open app (Netflix, YouTube, Prime Video and others) by asking the player about each app, about ten requests, once per this many seconds. When an app is found, only that app is checked on each normal poll. Drawbacks: the player's network stack is fragile and this is extra traffic; one slow app can delay an update by a few seconds; and a newly opened app can take up to this long to be noticed. Set 0 to turn it off: apps are then not detected and the player shows as idle while one is open. Recommended: 60 or more.",
-              "scan_commands": "Asks the player for its list of remote commands and reports any this integration does not use yet under Repairs (nothing appears if there are none). Does the same as the check at every start, and also brings back a notice you ignored. The player must be on."
+              "scan_commands": "Asks the player for its list of remote commands and reports any this integration does not use yet under Repairs (nothing appears if there are none). Does the same as the check at every start, and also brings back a notice you ignored. The player must be on.",
+              "list_commands": "Shows every remote command the player reports, which you can send with remote.send_command by name. The player must be on."
             }
           }
         }
@@ -145,6 +147,10 @@
       "scan_found": {
         "title": "Unsupported commands found",
         "description": "The player lists {count} remote command(s) this integration does not support yet. See *Settings > Repairs* for the names and a link to report them."
+      },
+      "list_commands": {
+        "title": "The player's remote commands",
+        "description": "The player reports {count} remote commands. Send any of them with `remote.send_command` by name (capital letters do not matter):\n\n{commands}\n\nAdded from your player because this integration had no built-in name for them: {added}\n\nThe integration's own list (see the documentation) also works, even for buttons your player does not report."
       }
     },
     "error": {
