@@ -30,7 +30,7 @@ This integration has been on the following models. **Only these models are confi
 | Sony BDP-S3700 | Works. Everything tested. |
 | Sony BDP-S6700 | Works. |
 | Sony BDP-S3100 | Works, automatic pairing may not work. Basic commands tested. |
-| Sony UBP-X800M2 | **Limited mode only** (apps, youtube commands and Wake-on-LAN only). Sony dosabled control ports on this model. |
+| Sony UBP-X800M2 | **Limited mode only** (apps, youtube commands and Wake-on-LAN only). Sony disabled control ports on this model. |
 | Sony BDP-S1700 | **Limited mode only** (apps, YouTube commands, and Wake-on-LAN only). It has no control ports to pair with.|
 
 Other players may work but are **untested**. A player that is not on this list may fail to set up. Players released around the same time are expected to function properly.
