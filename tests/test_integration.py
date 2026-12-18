@@ -2042,6 +2042,6 @@ async def test_command_list_is_learned_when_the_player_comes_on_later(
     coordinator.commands_scanned = False
     coordinator._was_ready = False
     await coordinator.async_refresh()
-    await hass.async_block_till_done()
+    await hass.async_block_till_done(wait_background_tasks=True)
     assert coordinator.extra_commands == {"partyon": "AAAAAgAAAJcAAAAYAw=="}
     await hass.config_entries.async_unload(entry.entry_id)
