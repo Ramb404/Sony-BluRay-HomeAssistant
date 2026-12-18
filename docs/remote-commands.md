@@ -82,3 +82,7 @@ The same thing works from the media player: `media_player.play_media` with `medi
 
 That is all 43 commands. The player's own command list matched this table exactly, and every button has been tested on a
 real UBP-X700. A BDP-S3700 reports the same 43 commands with identical codes. `Power` is a toggle; prefer the media player's turn on / turn off.
+
+## Commands only your player has
+
+If your player lists remote commands that are not in the table above, the integration adds them automatically when it reads the player's own command list (at start, or the first time the player is seen on). They work with `remote.send_command` by the name the player gives them, in any capitalisation, using the player's own code. They are not in any list in Home Assistant, so check the *Settings > Repairs* notice (or the integration's diagnostics) for their names. Please report them with the notice's link so we learn what they do.

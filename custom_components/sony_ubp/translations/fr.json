@@ -177,7 +177,7 @@
     },
     "unsupported_remote_commands": {
       "title": "Nouvelles commandes de télécommande trouvées sur {name}",
-      "description": "Le lecteur ({model}) indique des commandes de télécommande que cette intégration ne prend pas encore en charge :\n\n{commands}\n\nUtilisez le lien de cet élément pour les signaler sur GitHub. Le modèle, les noms et les codes sont déjà remplis, il suffit d'envoyer. Rien n'est bloqué. Ce message reste affiché jusqu'à ce que vous l'ignoriez."
+      "description": "Le lecteur ({model}) indique des commandes de télécommande pour lesquelles cette intégration n'a pas de nom intégré :\n\n{commands}\n\nElles ont été ajoutées automatiquement : `remote.send_command` les accepte par leur nom avec les codes propres au lecteur. Utilisez tout de même le lien de cet élément pour les signaler sur GitHub (le modèle, les noms et les codes sont remplis), afin que nous sachions ce qu'elles font et puissions les ajouter correctement. Ce message reste affiché jusqu'à ce que vous l'ignoriez."
     },
     "full_control_available": {
       "title": "Le contrôle complet est peut-être maintenant disponible pour {name}",

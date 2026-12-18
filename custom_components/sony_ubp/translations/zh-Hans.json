@@ -177,7 +177,7 @@
     },
     "unsupported_remote_commands": {
       "title": "在 {name} 上发现新的遥控命令",
-      "description": "播放器（{model}）列出了此集成尚不支持的遥控命令：\n\n{commands}\n\n请使用此项上的链接在 GitHub 上报告。型号、命令名称和代码已自动填写，只需提交即可。期间不会阻止任何操作。此提示会一直保留，直到你忽略它。"
+      "description": "播放器（{model}）列出了此集成没有内置名称的遥控命令：\n\n{commands}\n\n它们已被自动添加，因此 `remote.send_command` 可以按名称并使用播放器自己的代码来发送。请仍然使用此项上的链接在 GitHub 上报告（型号、名称和代码已填写），以便我们了解每个命令的作用并正确添加。此提示会一直保留，直到你忽略它。"
     },
     "full_control_available": {
       "title": "{name} 现在可能可以使用完整控制",

@@ -5,8 +5,10 @@ from __future__ import annotations
 import asyncio
 import logging
 import time
+from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
 from datetime import timedelta
+from typing import Any
 
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import CONF_DEVICE_ID, CONF_TYPE
@@ -139,6 +141,11 @@ class SonyBdpCoordinator(DataUpdateCoordinator[SonyBdpData]):
         self.last_success: str | None = None
         self.mac: str | None = entry.data.get(CONF_MAC)
         self.apps: dict[str, str] = {}
+        # Commands the player itself lists that the built-in table lacks: {lower-case name: its own code}.
+        self.extra_commands: dict[str, str] = {}
+        self.commands_scanned = False
+        self.command_scan: Callable[[], Awaitable[Any]] | None = None
+        self._was_ready = False
         self._boost_until = 0.0
         self._last_wake: float | None = None
 
@@ -161,6 +168,18 @@ class SonyBdpCoordinator(DataUpdateCoordinator[SonyBdpData]):
     async def _async_update_data(self) -> SonyBdpData:
         data = await self._poll()
         self._tune(data.ready)
+        if (
+            data.ready
+            and not self._was_ready
+            and not self.commands_scanned
+            and not self.limited
+            and self.command_scan is not None
+        ):
+            # The player was off when the integration started: learn its command list now.
+            self.config_entry.async_create_background_task(
+                self.hass, self.command_scan(), "sony_ubp command scan"
+            )
+        self._was_ready = data.ready
         if self.data is not None:
             self._fire_events(self.data, data)
         return data
@@ -298,7 +317,7 @@ class SonyBdpCoordinator(DataUpdateCoordinator[SonyBdpData]):
         try:
             for command in commands:
                 payload = parse_youtube_command(command)
-                if payload is None:
+                if payload is None and command.strip().casefold() not in self.extra_commands:
                     resolve_ircc(command)
                 steps.append((command, payload))
         except UnknownCommandError as err:
@@ -317,7 +336,10 @@ class SonyBdpCoordinator(DataUpdateCoordinator[SonyBdpData]):
         for index, (command, payload) in enumerate(steps):
             try:
                 if payload is None:
-                    await self.client.send_ircc(command)
+                    # The player's own code for a command we had no name for, else our table.
+                    await self.client.send_ircc(
+                        self.extra_commands.get(command.strip().casefold(), command)
+                    )
                 else:
                     await self.client.launch_app(
                         self.apps.get(YOUTUBE_APP_NAME, YOUTUBE_APP_ID), payload

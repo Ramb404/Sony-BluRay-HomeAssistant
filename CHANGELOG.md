@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Remote commands the player itself lists, but the integration has no built-in name for, are now added automatically: `remote.send_command` accepts them by name (any capitalisation) and sends the player's own code. If the player was off at start, they are learned the first time it is seen on. Names the player does not list are still rejected before anything is sent. The Repairs notice stays, now saying they were added, so we can still learn what they do.
 - A limited-mode player gets a **Wake** button that always sends Wake-on-LAN, whatever state the player is shown in. It appears only when *Quick Start* is ticked in the options (your statement that Remote Start is on). Full-control players do not get it.
 - Limited mode: *turn on* now always sends Wake-on-LAN. Before, it did nothing when the app launcher was answering, which some players keep doing in standby (seen on a BDP-S1700). Home Assistant only shows its power button while the player is shown as off, so use the `media_player.turn_on` action if the button is missing.
 - Confirmed on a real **BDP-S1700**: setup offers limited mode and it works. A full port scan shows the player only runs the app launcher, so limited mode is all it can do. Turning it on with Wake-on-LAN works there (Remote Start on); turning it off is not possible.

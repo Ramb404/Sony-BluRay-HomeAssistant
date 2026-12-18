@@ -71,6 +71,9 @@ async def async_setup_entry(hass: HomeAssistant, entry: SonyBdpConfigEntry) -> b
         ir.async_delete_issue(hass, DOMAIN, f"full_control_available_{entry.entry_id}")
         await _async_refresh_stored_info(hass, entry, client, coordinator)
         await _async_scan_remote_commands(hass, entry, client, coordinator)
+        coordinator.command_scan = lambda: _async_scan_remote_commands(
+            hass, entry, client, coordinator
+        )
         _async_sync_quick_start_issue(hass, entry)
 
     await hass.config_entries.async_forward_entry_setups(entry, _platforms(entry))
@@ -183,6 +186,8 @@ async def _async_scan_remote_commands(
     supported = {name.casefold() for name in IRCC_CODES}
     unknown = {n: c for n, c in sorted(commands.items(), key=lambda i: i[0].casefold())
                if n.casefold() not in supported}
+    coordinator.extra_commands = {n.casefold(): code for n, code in unknown.items()}
+    coordinator.commands_scanned = True
     prefix = _commands_issue_prefix(entry)
     fingerprint = hashlib.sha256(
         "\n".join(n.casefold() for n in unknown).encode()

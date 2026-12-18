@@ -1995,3 +1995,53 @@ async def test_limited_players_get_a_wake_button_only_with_quick_start(
     await hass.async_block_till_done()
     assert buttons() == []
     await unload_all(hass)
+
+
+async def test_commands_the_player_lists_are_added_automatically(
+    hass: HomeAssistant, mock_player: MockPlayer
+) -> None:
+    mock_player.remote_commands["PartyOn"] = "AAAAAgAAAJcAAAAYAw=="
+    entry = make_entry()
+    entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    remote = entity_id(hass, "remote", "remote")
+
+    await hass.services.async_call(
+        "remote",
+        "send_command",
+        {"entity_id": remote, "command": ["partyon", "Down"], "delay_secs": 0},
+        blocking=True,
+    )
+    assert mock_player.ircc == ["AAAAAgAAAJcAAAAYAw==", IRCC_CODES["Down"]]  # the player's own code, then ours
+
+    # A name nobody lists is still rejected before anything is sent.
+    mock_player.ircc.clear()
+    with pytest.raises(ServiceValidationError):
+        await hass.services.async_call(
+            "remote",
+            "send_command",
+            {"entity_id": remote, "command": ["Down", "PartyUp"]},
+            blocking=True,
+        )
+    assert mock_player.ircc == []
+    await hass.config_entries.async_unload(entry.entry_id)
+
+
+async def test_command_list_is_learned_when_the_player_comes_on_later(
+    hass: HomeAssistant, mock_player: MockPlayer
+) -> None:
+    mock_player.remote_commands["PartyOn"] = "AAAAAgAAAJcAAAAYAw=="
+    entry = make_entry()
+    entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    coordinator = entry.runtime_data
+    # As if the player had been off at start and was now seen on for the first time.
+    coordinator.extra_commands = {}
+    coordinator.commands_scanned = False
+    coordinator._was_ready = False
+    await coordinator.async_refresh()
+    await hass.async_block_till_done()
+    assert coordinator.extra_commands == {"partyon": "AAAAAgAAAJcAAAAYAw=="}
+    await hass.config_entries.async_unload(entry.entry_id)

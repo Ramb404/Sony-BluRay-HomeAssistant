@@ -177,7 +177,7 @@
     },
     "unsupported_remote_commands": {
       "title": "New remote commands found on {name}",
-      "description": "The player ({model}) lists remote commands that this integration does not support yet:\n\n{commands}\n\nPlease use the link on this item to report them on GitHub. The model, command names and codes are filled in for you, so you only need to submit. Nothing is blocked meanwhile. The notice stays until you ignore it."
+      "description": "The player ({model}) lists remote commands that this integration has no built-in name for:\n\n{commands}\n\nThey were added automatically, so `remote.send_command` accepts them by name with the player's own codes. Please still use the link on this item to report them on GitHub (the model, names and codes are filled in), so we learn what each one does and can add it properly. The notice stays until you ignore it."
     },
     "full_control_available": {
       "title": "Full control may now be available for {name}",

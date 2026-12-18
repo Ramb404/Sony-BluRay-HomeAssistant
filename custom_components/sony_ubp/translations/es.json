@@ -177,7 +177,7 @@
     },
     "unsupported_remote_commands": {
       "title": "Nuevos comandos de mando encontrados en {name}",
-      "description": "El reproductor ({model}) indica comandos de mando que esta integración aún no admite:\n\n{commands}\n\nUsa el enlace de este elemento para informarlos en GitHub. El modelo, los nombres y los códigos ya están rellenados, solo tienes que enviar. No se bloquea nada. El aviso permanece hasta que lo ignores."
+      "description": "El reproductor ({model}) indica comandos de mando para los que esta integración no tiene un nombre integrado:\n\n{commands}\n\nSe añadieron automáticamente, así que `remote.send_command` los acepta por nombre con los códigos propios del reproductor. Aun así, usa el enlace de este elemento para informarlos en GitHub (el modelo, los nombres y los códigos ya están rellenados), para saber qué hace cada uno y poder añadirlos bien. El aviso permanece hasta que lo ignores."
     },
     "full_control_available": {
       "title": "Puede que ahora esté disponible el control completo de {name}",
