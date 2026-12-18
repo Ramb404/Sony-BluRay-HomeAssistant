@@ -82,10 +82,9 @@ The same thing works from the media player: `media_player.play_media` with `medi
 | Audio / video | `Audio`, `SubTitle`, `Angle`, `Mode3D`, `Karaoke` |
 | Other | `Netflix`, `Favorites`, `Power` |
 
-These are the 43 commands known so far. The UBP-X700 and BDP-S3700 each report exactly this list with identical codes, and every button has been tested on a
-real UBP-X700. `Power` is a toggle; prefer the media player's turn on / turn off.
+These are the 43 commands known so far. The UBP-X700 and BDP-S3700 each report exactly this list with identical codes, and every button has been tested on a UBP-X700. `Power` is a toggle; prefer the media player's turn on / turn off.
 
-The integration sends any name in this table whether or not your player lists it, so a button your player does not have may simply do nothing. Other models can have fewer or more buttons.
+The integration sends any name in this table whether or not your player lists it, so a button your player does not have will simply do nothing. Other models can have fewer or more buttons.
 
 ## Commands only your player has
 
