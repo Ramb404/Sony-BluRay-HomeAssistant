@@ -51,7 +51,7 @@ Using this with a player that is not in this list? Please [open an issue](https:
    [![Open your Home Assistant instance and start setting up a new integration.](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=sony_ubp)
 3. Pick the player (or enter its IP address) and enter the **PIN shown on the TV**.
 
-Setting a static IP address is recommended. Requires Home Assistant **2025.3.0** or newer.
+Setting a static IP address for the player is recommended. Requires Home Assistant **2025.3.0** or newer.
 
 ## Manual install
 
