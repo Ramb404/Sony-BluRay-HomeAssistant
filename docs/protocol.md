@@ -55,6 +55,14 @@ pairing. The integration stores a generated client ID and the PIN.
 
 All of this comes from manual testing on one player. Other models may differ.
 
+## Dropped: Gracenote and the playback history list
+
+Older Sony players (the BDP-S470 manual lists them) have *Gracenote Settings* (Auto or Manual) that download disc information, and a *Playback History List* in the options menu.
+The player's action list also has `getHistoryList`, which returned an empty list for every content class on the UBP-X700, even right after a DVD played.
+
+The idea was that the history might carry disc titles once Gracenote information had been downloaded. It is not being pursued: Sony has reportedly shut the Gracenote service down (the project owner's report; not checked independently), so there is
+nothing for the players to download, and the two copies of the UBP-X700 manual that could be read do not mention Gracenote or a history list at all. No integration feature depends on this.
+
 ## Ideas not yet investigated
 
 ### Push updates ("Notification")
