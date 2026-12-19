@@ -78,7 +78,7 @@ See [Polling](docs/polling.md) for more on the intervals.
 
 ## Limitations
 
-- This integration views top menu, play, and pause states as one state. This is a limitation with the player.
+- This integration views top menu, play, and pause states as one state. This is a limitation with the player's protocol.
 - If the player is in the settings menu when attempting to pair, it will be unsuccessful.
 - Power on control requires **Remote Start** and **Quick Start Mode** to be enabled on the player.
 
