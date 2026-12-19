@@ -7,7 +7,7 @@
 - Remote commands the player itself lists, but the integration has no built-in name for, are now added automatically: `remote.send_command` accepts them by name (any capitalisation) and sends the player's own code. If the player was off at start, they are learned the first time it is seen on. Names the player does not list are still rejected before anything is sent. The Repairs notice stays, now saying they were added, so we can still learn what they do.
 - A limited-mode player gets a **Wake** button that always sends Wake-on-LAN, whatever state the player is shown in. It appears only when *Quick Start* is ticked in the options (your statement that Remote Start is on). Full-control players do not get it.
 - Limited mode: *turn on* now always sends Wake-on-LAN. Before, it did nothing when the app launcher was answering, which some players keep doing in standby (seen on a BDP-S1700). Home Assistant only shows its power button while the player is shown as off, so use the `media_player.turn_on` action if the button is missing.
-- Confirmed on a real **BDP-S1700**: setup offers limited mode and it works. A full port scan shows the player only runs the app launcher, so limited mode is all it can do. Turning it on with Wake-on-LAN works there (Remote Start on); turning it off is not possible.
+- Confirmed on a **BDP-S1700**: setup offers limited mode and it works. A full port scan shows the player only runs the app launcher, so limited mode is all it can do. Turning it on with Wake-on-LAN works there (Remote Start on); turning it off is not possible.
 - A player set up in limited mode (or with pairing skipped) can be paired later: open the player's menu, choose *Reconfigure*, then *Pair for full control* and enter the PIN. The limited-mode notice that full control may be available now points there instead of asking you to remove and re-add the player. If the control ports are still closed, it tells you which network settings to turn on.
 - The PIN step has a *Skip pairing (not recommended)* box for people who want limited mode on a player that could be paired. It warns first that you lose most control (no remote buttons, no power off, no disc information). A player set up this way does not get the "full control may be available" notice.
 - At every start the integration reads the player's own remote command list. If the player lists commands the integration does not support, one item
@@ -117,15 +117,15 @@ This release collects everything since v0.1.2: clearer setup errors, a wake fix,
 
 ## v0.1.2
 
-Tested on a real UBP-X700. This is the release published as v0.1.2. Its manifest still said 0.1.1; that is fixed after it.
+Tested on a UBP-X700. This is the release published as v0.1.2. Its manifest still said 0.1.1; that is fixed after it.
 
 - The `docs/` folder, a shorter README with status badges, and separate `hassfest.yml`, `hacs.yml` and `tests.yml` workflows.
 - Tests now install `async-upnp-client` (`requirements_test.txt`).
-- Alpha labelling removed; the docs state that the integration and every remote button were tested on a real UBP-X700.
+- Alpha labelling removed; the docs state that the integration and every remote button were tested on a UBP-X700.
 
 ## v0.1.1
 
-Tested on a real UBP-X700.
+Tested on a UBP-X700.
 
 ### What's new since v0.1.0
 
@@ -141,7 +141,7 @@ Tested on a real UBP-X700.
 
 ## v0.1.0 - initial release
 
-Tested on a real UBP-X700 in Home Assistant, including every remote button. The automated tests (simulated player) and
+Tested on a UBP-X700 in Home Assistant, including every remote button. The automated tests (simulated player) and
 the `tools/sonytool` program were used along the way.
 
 ### Added

@@ -35,7 +35,7 @@ data:
   delay_secs: 0.5
 ```
 
-That moves down five items, half a second apart. Both settings were tested on a real UBP-X700. A very small delay (or `0`) can drop presses
+That moves down five items, half a second apart. Both settings were tested on a UBP-X700. A very small delay (or `0`) can drop presses
 when a menu is slow to respond, so raise it if presses go missing.
 
 ## Play a YouTube video or playlist
