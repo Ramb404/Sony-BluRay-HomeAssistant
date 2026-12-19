@@ -14,6 +14,7 @@ from homeassistant.loader import async_get_integration
 
 from .client import SonyBdpClient, SonyBdpError, normalize_mac
 from .const import (
+    KNOWN_PLAYER_ONLY_FOLDED,
     CONF_CLIENT_ID,
     CONF_GENERATION,
     CONF_LIMITED,
@@ -184,10 +185,12 @@ async def _async_scan_remote_commands(
         return None
 
     supported = {name.casefold() for name in IRCC_CODES}
-    unknown = {n: c for n, c in sorted(commands.items(), key=lambda i: i[0].casefold())
-               if n.casefold() not in supported}
+    extras = {n: c for n, c in sorted(commands.items(), key=lambda i: i[0].casefold())
+              if n.casefold() not in supported}
+    # Everything the player lists is accepted by name; only names we have never seen raise the notice.
+    unknown = {n: c for n, c in extras.items() if n.casefold() not in KNOWN_PLAYER_ONLY_FOLDED}
     coordinator.player_commands = dict(commands)
-    coordinator.extra_commands = {n.casefold(): code for n, code in unknown.items()}
+    coordinator.extra_commands = {n.casefold(): code for n, code in extras.items()}
     coordinator.commands_scanned = True
     prefix = _commands_issue_prefix(entry)
     fingerprint = hashlib.sha256(

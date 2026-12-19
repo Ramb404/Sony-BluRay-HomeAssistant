@@ -88,6 +88,15 @@ The integration sends any name in this table whether or not your player lists it
 
 ## Commands only your player has
 
-Players can report buttons that are not in the table above. For example, a BDP-S3100 user reported `BrowserBack`, `BrowserForward`, `BrowserBookmarkList`, `PartyOn`, `PartyOff`, `SEN`, `ZoomIn` and `ZoomOut`. What they do has not been checked, and they are not tested on other models.
+Players can report buttons that are not in the table above. A BDP-S3100 (from 2013) reports eight, which its owner looked up. They are accepted by name like any other, using the player's own code, but they are known, so they raise no notice:
 
-If your player lists remote commands that are not in the table above, the integration adds them automatically when it reads the player's own command list (at start, or the first time the player is seen on). They work with `remote.send_command` by the name the player gives them, in any capitalisation, using the player's own code. To see everything your player reports, open the player's options, expand *Advanced*, tick *List the player's remote commands* and submit (the player must be on). The notice under *Settings > Repairs* also names them. Please report them with the notice's link so we learn what they do.
+| Command | What it is for |
+| --- | --- |
+| `BrowserBack`, `BrowserForward`, `BrowserBookmarkList` | The player's web browser, which belongs to streaming services Sony has discontinued on this generation. |
+| `PartyOn`, `PartyOff` | Party Streaming: playing the same music in several rooms. |
+| `SEN` | Sony Entertainment Network, discontinued. |
+| `ZoomIn`, `ZoomOut` | Probably for browser content. Not checked. |
+
+None of these has been tested here, and they may do nothing on newer players.
+
+If your player lists other remote commands that are in neither table, the integration adds them automatically when it reads the player's own command list (at start, or the first time the player is seen on). They work with `remote.send_command` by the name the player gives them, in any capitalisation, using the player's own code. To see everything your player reports, open the player's options, expand *Advanced*, tick *List the player's remote commands* and submit (the player must be on). The notice under *Settings > Repairs* also names them. Please report them with the notice's link so we learn what they do.

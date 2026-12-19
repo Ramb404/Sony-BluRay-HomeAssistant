@@ -2077,3 +2077,23 @@ async def test_options_can_list_the_commands_the_player_reports(
     assert "list_commands" not in result["data"]
     await hass.async_block_till_done()
     await hass.config_entries.async_unload(entry.entry_id)
+
+
+async def test_known_player_only_commands_raise_no_notice_but_still_work(
+    hass: HomeAssistant, mock_player: MockPlayer
+) -> None:
+    mock_player.remote_commands["PartyOn"] = "AAAAAgAAAJcAAAAYAw=="
+    mock_player.remote_commands["ZoomIn"] = "AAAAAgAAAJcAAAAZAw=="
+    entry = make_entry()
+    entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    assert _unsupported_issues(hass) == []  # both are known, so no notice
+    assert set(entry.runtime_data.extra_commands) == {"partyon", "zoomin"}  # but they are accepted
+
+    mock_player.remote_commands["Foo"] = "AAAAAgAAAJcAAAAaAw=="  # a name nobody has reported
+    await _reload(hass, entry)
+    [issue] = _unsupported_issues(hass)
+    assert "`Foo`" in issue.translation_placeholders["commands"]
+    assert "PartyOn" not in issue.translation_placeholders["commands"]
+    await hass.config_entries.async_unload(entry.entry_id)

@@ -46,6 +46,21 @@ BOOST_INTERVAL = 5
 WAKE_COOLDOWN = 60
 
 # Confirmed against a UBP-X700; the player's own command table matched this list.
+# Buttons some players report that the integration does not give a built-in name or code. They are
+# still accepted by name (the player's own code is used), but they raise no "unknown commands" notice:
+# reported by a BDP-S3100 owner, they belong to features that are discontinued or of little use.
+KNOWN_PLAYER_ONLY_COMMANDS: dict[str, str] = {
+    "BrowserBack": "web browser: back (the browser and its streaming services are discontinued)",
+    "BrowserForward": "web browser: forward",
+    "BrowserBookmarkList": "web browser: bookmarks",
+    "PartyOn": "start Party Streaming (play the same music in several rooms)",
+    "PartyOff": "stop Party Streaming",
+    "SEN": "Sony Entertainment Network (discontinued)",
+    "ZoomIn": "zoom in (probably for browser content; not checked)",
+    "ZoomOut": "zoom out (probably for browser content; not checked)",
+}
+KNOWN_PLAYER_ONLY_FOLDED = {name.casefold() for name in KNOWN_PLAYER_ONLY_COMMANDS}
+
 IRCC_CODES: dict[str, str] = {
     "Confirm": "AAAAAwAAHFoAAAA9Aw==",
     "Up": "AAAAAwAAHFoAAAA5Aw==",
