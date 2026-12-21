@@ -221,6 +221,10 @@ class SonyBdpCoordinator(DataUpdateCoordinator[SonyBdpData]):
                 self.apps = await self.client.list_apps()
             except SonyBdpError as err:
                 _LOGGER.debug("Could not load the app list yet: %s", err)
+            if self.apps and self._last_app_scan is None:
+                # Loading the app list is cheap; probing every app is not. Start the
+                # scan interval now so startup does not trigger a full DIAL scan.
+                self._last_app_scan = time.monotonic()
         app = await self._detect_app(False, dial == "running")
         return SonyBdpData(ready=True, dial_running=dial == "running", app=app)
 
@@ -250,6 +254,10 @@ class SonyBdpCoordinator(DataUpdateCoordinator[SonyBdpData]):
                 self.apps = await self.client.list_apps()
             except SonyBdpError as err:
                 _LOGGER.debug("Could not load the app list yet: %s", err)
+            if self.apps and self._last_app_scan is None:
+                # Loading the app list is cheap; probing every app is not. Start the
+                # scan interval now so startup does not trigger a full DIAL scan.
+                self._last_app_scan = time.monotonic()
         app = await self._detect_app(status["viewing"], dial == "running")
         return SonyBdpData(
             ready=True,
