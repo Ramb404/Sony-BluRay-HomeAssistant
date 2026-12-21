@@ -1,0 +1,228 @@
+{
+  "config": {
+    "flow_title": "{name}",
+    "step": {
+      "user": {
+        "title": "Sony Blu-rayspeler",
+        "description": "Home Assistant kan je netwerk doorzoeken naar de speler. Schakel dit uit om het adres zelf in te voeren. Zolang dit is ingeschakeld, wordt het opgeslagen adres ook bijgewerkt als het adres van de speler verandert. Zet de speler eerst aan.",
+        "data": {
+          "auto_discovery": "De speler automatisch zoeken"
+        }
+      },
+      "discover": {
+        "title": "Kies je speler",
+        "data": {
+          "host": "Speler"
+        }
+      },
+      "manual": {
+        "title": "Voer het adres van de speler in",
+        "description": "Zet de speler aan en voer daarna het IP-adres in (een DHCP-reservering wordt aanbevolen). 'Remote Start' op de speler is alleen nodig om hem vanuit Home Assistant aan te zetten.",
+        "data": {
+          "host": "IP-adres",
+          "mac": "MAC-adres (alleen als dit niet automatisch wordt gevonden)"
+        }
+      },
+      "confirm": {
+        "title": "{name} instellen?",
+        "description": "Er is een Sony Blu-rayspeler gevonden op {host}. Controleer of hij aanstaat; hierna koppel je hem met een pincode die op de tv wordt weergegeven."
+      },
+      "pair": {
+        "title": "De speler koppelen",
+        "description": "De speler zou nu een pincode op de tv moeten tonen. Voer deze hier in.",
+        "data": {
+          "pin": "Pincode",
+          "skip_pairing": "Koppelen overslaan (niet aanbevolen)"
+        },
+        "data_description": {
+          "skip_pairing": "Stel de speler zonder pincode in de beperkte modus in. Je verliest dan het grootste deel van de bediening."
+        }
+      },
+      "reauth_confirm": {
+        "title": "Opnieuw koppelen",
+        "description": "De speler herkent Home Assistant niet meer. Controleer of hij aanstaat en voer daarna de pincode in die op de tv wordt weergegeven.",
+        "data": {
+          "pin": "Pincode"
+        }
+      },
+      "limited": {
+        "title": "Beperkte modus voor {name}",
+        "description": "Home Assistant kan **{name}** ({host}) vinden, maar kan er geen koppeling mee maken omdat de besturingspoorten gesloten zijn. Sommige nieuwere modellen, zoals de UBP-X800M2, doen dit.\\n\\n**Probeer het volgende op de speler voordat je doorgaat:** schakel bij *Netwerkinstellingen* **Auto Home Network Access Permission** in, controleer **Home Network Access Control** en sta apparaten toe, en zorg ervoor dat **Remote Start** is ingeschakeld. Start daarna de speler opnieuw op en voeg hem opnieuw toe. Mogelijk krijg je dan volledige bediening.\\n\\n**In de beperkte modus kun je:**\\n- apps openen (Netflix, YouTube en andere), evenals YouTube-video's en afspeellijsten\\n- zien of de ingebouwde videospeler of een app geopend is (dit wordt opgevraagd bij de speler en kan daarom enige tijd duren)\\n- de speler inschakelen met Wake-on-LAN (hiervoor is Remote Start vereist)\\n\\n**Je kunt niet:**\\n- de afstandsbedieningsknoppen gebruiken (pijltjes, Enter, afspelen, pauzeren, stoppen enzovoort) of de speler uitschakelen\\n- schijfinformatie bekijken, de schijflade openen of de status van de lade zien\\n- vertrouwen op een nauwkeurige aan/uit-status: zolang de speler op het netwerk reageert, wordt hij als ingeschakeld weergegeven, ook in netwerkstand-by\\n\\nDeze modus is nieuw. Als je hem gebruikt, open dan een issue op GitHub met het model en de softwareversie en laat weten hoe het werkt.",
+        "data": {
+          "understand": "Ik begrijp de beperkingen van de beperkte modus"
+        }
+      },
+      "skip_pairing": {
+        "title": "Koppelen overslaan wordt niet aanbevolen",
+        "description": "**Met koppelen krijg je volledige bediening. Als je dit overslaat, verlies je het grootste deel daarvan.** In de beperkte modus kun je nog steeds apps (Netflix, YouTube en andere), YouTube-video's en afspeellijsten openen, zien of een app geopend is en de speler inschakelen met Wake-on-LAN. Je hebt **geen** afstandsbedieningsknoppen (pijltjes, Enter, afspelen, pauzeren, stoppen enzovoort), kunt de speler niet uitschakelen, krijgt geen schijfinformatie en kunt de lade niet openen of de status ervan zien. Bovendien wordt de speler als ingeschakeld weergegeven zodra hij op het netwerk reageert.\\n\\nKoppelen duurt maar een minuut en verandert niets aan de speler. Ga terug en voer de pincode in, tenzij je zeker weet dat je dit niet wilt.",
+        "data": {
+          "understand": "Ik begrijp het en wil de beperkte modus voor {name} gebruiken"
+        }
+      },
+      "reconfigure_address": {
+        "title": "Het adres van de speler wijzigen",
+        "data": {
+          "host": "IP-adres"
+        }
+      },
+      "reconfigure_pair": {
+        "title": "Koppelen voor volledige bediening",
+        "description": "De speler zou nu een pincode op de tv moeten tonen. Voer deze hier in om deze speler van de beperkte modus naar volledige bediening over te schakelen.",
+        "data": {
+          "pin": "Pincode"
+        }
+      },
+      "reconfigure": {
+        "title": "{name} opnieuw configureren",
+        "menu_options": {
+          "reconfigure_address": "Het adres wijzigen",
+          "reconfigure_pair": "Koppelen voor volledige bediening"
+        }
+      }
+    },
+    "error": {
+      "busy": "De speler is bezig of is nog aan het opstarten. Wacht een minuut en probeer het opnieuw.",
+      "cannot_connect": "Fout: apparaat is niet bereikbaar. Controleer het IP-adres en zorg ervoor dat het apparaat aanstaat.",
+      "invalid_auth": "Deze pincode is niet geaccepteerd. Er wordt nu een nieuwe pincode op de tv weergegeven.",
+      "mac_required": "De speler heeft zijn MAC-adres niet doorgegeven. Voer het adres in zodat de speler via het netwerk kan worden ingeschakeld.",
+      "none_found": "Er zijn geen spelers gevonden. Zorg ervoor dat de speler aanstaat of voer het adres hier in.",
+      "device_unavailable": "Fout: apparaat is niet bereikbaar. Diagnose: {diagnostic}.",
+      "unsupported_model": "Fout: dit apparaat wordt momenteel niet ondersteund. Reden: {reason}. Open een issue met deze melding en het model van je speler.",
+      "unknown_error": "Instellen mislukt. Reden: {reason}. Open een issue met deze melding en het model van je speler.",
+      "wrong_device": "Dit adres hoort bij een andere speler.",
+      "limited_confirm": "Vink het vakje aan om door te gaan, of sluit dit venster en probeer eerst de bovenstaande instellingen op de speler.",
+      "skip_unavailable": "De beperkte modus is niet beschikbaar voor deze speler. Het koppelen kan daarom niet worden overgeslagen.",
+      "pin_required": "Voer de pincode in of vink het vakje aan om koppelen over te slaan."
+    },
+    "abort": {
+      "already_configured": "Deze speler is al ingesteld.",
+      "busy": "De speler is bezig of is nog aan het opstarten. Wacht een minuut terwijl hij op het beginscherm staat en probeer het daarna opnieuw.",
+      "cannot_connect": "Kan geen verbinding maken met de speler. Controleer of hij aanstaat.",
+      "not_supported": "Dit apparaat is geen ondersteunde Sony Blu-rayspeler.",
+      "reauth_successful": "Opnieuw koppelen is gelukt.",
+      "reconfigure_successful": "Het adres van de speler is bijgewerkt.",
+      "pairing_unavailable": "Koppelen kan niet worden gestart: de besturingspoorten van de speler zijn nog steeds gesloten. Schakel op de speler bij *Netwerkinstellingen* **Auto Home Network Access Permission** in, sta apparaten toe via **Home Network Access Control** en zorg ervoor dat **Remote Start** is ingeschakeld. Probeer het daarna opnieuw.",
+      "paired_full_control": "Gekoppeld. Deze speler kan nu volledig worden bediend."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Opties voor de Sony Blu-rayspeler",
+        "data": {
+          "scan_interval_on": "Controle-interval wanneer de speler aanstaat (seconden)",
+          "scan_interval_off": "Controle-interval wanneer de speler uitstaat (seconden)",
+          "auto_discovery": "Het adres automatisch actueel houden",
+          "quick_start": "Ik heb Quick Start op de speler ingeschakeld"
+        },
+        "data_description": {
+          "scan_interval_on": "Aanbevolen: 5 of hoger. De netwerkstack van de speler is kwetsbaar en kan niet meer reageren als er te vaak gegevens worden opgevraagd. Lagere waarden zijn op eigen risico toegestaan.",
+          "scan_interval_off": "Aanbevolen: 10 of hoger. Wanneer de speler uitstaat, wacht elke controle op een time-out. Een langer interval is daarom prima. Lagere waarden zijn op eigen risico toegestaan.",
+          "auto_discovery": "Als dit is ingeschakeld, werkt Home Assistant het opgeslagen IP-adres bij wanneer de speler een nieuw adres aankondigt.",
+          "quick_start": "Schakel dit alleen in als Quick Start is ingeschakeld in de instellingen van de speler. Een speler in stand-by wordt dan als uitgeschakeld weergegeven. Een speler die helemaal niet reageert (losgekoppeld of niet verbonden met het netwerk) wordt als niet beschikbaar weergegeven. Laat dit uitgeschakeld als Quick Start uitstaat: Home Assistant kan die twee situaties dan niet van elkaar onderscheiden en geeft beide weer als uitgeschakeld."
+        },
+        "sections": {
+          "advanced": {
+            "name": "Geavanceerd",
+            "description": "Instellingen die de meeste mensen nooit hoeven te wijzigen.",
+            "data": {
+              "show_diagnostic_sensors": "Diagnosesensoren weergeven",
+              "app_scan_interval": "Controleren op een geopende app, elke (seconden, 0 = nooit)",
+              "scan_commands": "Nu zoeken naar ongebruikte opdrachten",
+              "list_commands": "De afstandsbedieningsopdrachten van de speler weergeven"
+            },
+            "data_description": {
+              "show_diagnostic_sensors": "Voegt drie sensoren toe: Power, CERS viewing en DIAL video player running. Deze tonen de ruwe signalen waarop Activiteit is gebaseerd. Alleen nodig bij het oplossen van problemen.",
+              "app_scan_interval": "Zolang er geen schijf wordt afgespeeld, zoekt de integratie naar een geopende app (Netflix, YouTube, Prime Video en andere) door de speler naar elke app te vragen. Dit zijn ongeveer tien verzoeken per controle-interval. Zodra een app is gevonden, wordt bij elke normale controle alleen die app gecontroleerd. Nadelen: de netwerkstack van de speler is kwetsbaar en dit zorgt voor extra netwerkverkeer; een trage app kan een update enkele seconden vertragen; en het kan maximaal dit aantal seconden duren voordat een nieuw geopende app wordt opgemerkt. Stel dit in op 0 om de functie uit te schakelen: apps worden dan niet gedetecteerd en de speler wordt als inactief weergegeven terwijl er een app geopend is. Aanbevolen: 60 of hoger.",
+              "scan_commands": "Vraagt de speler om zijn lijst met afstandsbedieningsopdrachten en meldt onder Reparaties welke opdrachten deze integratie nog niet gebruikt (er verschijnt niets als er geen zijn). Dit doet hetzelfde als de controle bij elke start en toont ook een melding opnieuw als je die eerder hebt genegeerd. De speler moet aanstaan.",
+              "list_commands": "Toont alle afstandsbedieningsopdrachten die de speler meldt. Je kunt ze op naam versturen met remote.send_command. De speler moet aanstaan."
+            }
+          }
+        }
+      },
+      "scan_none": {
+        "title": "Geen nieuwe opdrachten gevonden",
+        "description": "Alle opdrachten die de speler opgeeft, worden al door deze integratie ondersteund. Er is niets te melden."
+      },
+      "scan_found": {
+        "title": "Niet-ondersteunde opdrachten gevonden",
+        "description": "De speler meldt {count} afstandsbedieningsopdracht(en) die deze integratie nog niet ondersteunt. Ga naar *Instellingen > Reparaties* voor de namen en een link om ze te melden."
+      },
+      "list_commands": {
+        "title": "Afstandsbedieningsopdrachten van de speler",
+        "description": "De speler meldt {count} afstandsbedieningsopdrachten. Verstuur ze op naam met `remote.send_command` (hoofdletters en kleine letters maken niet uit):\\n\\n{commands}\\n\\nOpdrachten die rechtstreeks van je speler zijn toegevoegd omdat deze integratie er nog geen ingebouwde naam voor had: {added}\\n\\nDe eigen opdrachtenlijst van de integratie (zie de documentatie) werkt ook voor knoppen die je speler niet meldt."
+      }
+    },
+    "error": {
+      "scan_failed": "De opdrachtenlijst van de speler kon niet worden opgevraagd. Zet de speler aan en probeer het opnieuw."
+    }
+  },
+  "services": {
+    "eject": {
+      "name": "Uitwerpen",
+      "description": "Opent of sluit de schijflade."
+    }
+  },
+  "issues": {
+    "quick_start_choice": {
+      "title": "Nieuwe optie voor {name}: is Quick Start ingeschakeld?",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "Quick Start op {name}",
+            "description": "Met een nieuwe optie kan Home Assistant een speler die helemaal niet reageert (losgekoppeld of niet verbonden met het netwerk) als **niet beschikbaar** weergeven in plaats van als **uitgeschakeld**. Dit werkt alleen als Quick Start is ingeschakeld in de instellingen van de speler, omdat het netwerk van de speler daardoor actief blijft in stand-by.\\n\\nSchakel dit alleen in als je Quick Start op de speler hebt ingeschakeld. Als je het niet zeker weet of Quick Start uitstaat, laat dit dan uitgeschakeld; er verandert dan niets. Je kunt dit later wijzigen bij de opties van de integratie.",
+            "data": {
+              "quick_start": "Ik heb Quick Start op de speler ingeschakeld"
+            }
+          }
+        },
+        "abort": {
+          "entry_missing": "Deze speler is niet langer ingesteld."
+        }
+      }
+    },
+    "unsupported_remote_commands": {
+      "title": "Nieuwe afstandsbedieningsopdrachten gevonden op {name}",
+      "description": "De speler ({model}) meldt afstandsbedieningsopdrachten waarvoor deze integratie nog geen ingebouwde naam heeft:\\n\\n{commands}\\n\\nZe zijn automatisch toegevoegd, zodat `remote.send_command` ze accepteert op naam en de codes van de speler gebruikt. Gebruik toch de link bij deze melding om ze op GitHub te melden (het model, de namen en de codes zijn al ingevuld). Zo kunnen we achterhalen wat elke opdracht doet en deze op de juiste manier toevoegen. De melding blijft staan totdat je deze negeert."
+    },
+    "full_control_available": {
+      "title": "Volledige bediening is mogelijk nu beschikbaar voor {name}",
+      "description": "{name} is ingesteld in de beperkte modus, maar de speler reageert nu op zijn besturingspoorten. Open het menu van de speler (de drie puntjes), kies Opnieuw configureren en vervolgens Koppelen voor volledige bediening."
+    }
+  },
+  "device_automation": {
+    "trigger_type": {
+      "power_on": "Speler ingeschakeld",
+      "power_off": "Speler uitgeschakeld",
+      "disc_inserted": "Schijf geplaatst",
+      "disc_removed": "Schijf verwijderd",
+      "content_started": "Schijf of app gestart",
+      "content_stopped": "Teruggekeerd naar het beginscherm"
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "power": {
+        "name": "Aan/uit"
+      }
+    },
+    "sensor": {
+      "disc_format": {
+        "name": "Schijfformaat"
+      },
+      "activity": {
+        "name": "Activiteit"
+      }
+    },
+    "button": {
+      "eject": {
+        "name": "Uitwerpen"
+      }
+    },
+    "remote": {
+      "remote": {
+        "name": "Afstandsbediening"
+      }
+    }
+  }
+}
