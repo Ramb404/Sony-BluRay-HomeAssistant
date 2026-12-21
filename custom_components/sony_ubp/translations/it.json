@@ -1,0 +1,228 @@
+{
+  "config": {
+    "flow_title": "{name}",
+    "step": {
+      "user": {
+        "title": "Lettore Blu-ray Sony",
+        "description": "Home Assistant può cercare il lettore nella rete. Disattiva questa opzione per inserire manualmente il suo indirizzo. Quando è attiva, l'indirizzo salvato viene aggiornato anche se quello del lettore cambia. Accendi prima il lettore.",
+        "data": {
+          "auto_discovery": "Trova automaticamente il lettore"
+        }
+      },
+      "discover": {
+        "title": "Scegli il lettore",
+        "data": {
+          "host": "Lettore"
+        }
+      },
+      "manual": {
+        "title": "Inserisci l'indirizzo del lettore",
+        "description": "Accendi il lettore, quindi inserisci il suo indirizzo IP (si consiglia una prenotazione DHCP). Sul lettore, 'Remote Start' è necessario solo per accenderlo da Home Assistant.",
+        "data": {
+          "host": "Indirizzo IP",
+          "mac": "Indirizzo MAC (solo se non viene rilevato)"
+        }
+      },
+      "confirm": {
+        "title": "Configurare {name}?",
+        "description": "È stato trovato un lettore Blu-ray Sony all'indirizzo {host}. Assicurati che sia acceso; nel passaggio successivo lo assocerai usando un PIN mostrato sul televisore."
+      },
+      "pair": {
+        "title": "Associa il lettore",
+        "description": "Il lettore dovrebbe ora mostrare un PIN sul televisore. Inseriscilo qui.",
+        "data": {
+          "pin": "PIN",
+          "skip_pairing": "Salta l'associazione (non consigliato)"
+        },
+        "data_description": {
+          "skip_pairing": "Configura il lettore in modalità limitata senza PIN. La maggior parte delle funzioni di controllo non sarà disponibile."
+        }
+      },
+      "reauth_confirm": {
+        "title": "Associa di nuovo",
+        "description": "Il lettore non riconosce più Home Assistant. Assicurati che sia acceso, quindi inserisci il PIN visualizzato sul televisore.",
+        "data": {
+          "pin": "PIN"
+        }
+      },
+      "limited": {
+        "title": "Modalità limitata per {name}",
+        "description": "Home Assistant rileva **{name}** ({host}), ma non può associarlo perché le porte di controllo sono chiuse. Alcuni modelli più recenti, come UBP-X800M2, si comportano in questo modo.\n\n**Prima di continuare, prova a modificare queste impostazioni sul lettore:** in *Network Settings*, attiva **Auto Home Network Access Permission**, controlla **Home Network Access Control** e autorizza i dispositivi, quindi assicurati che **Remote Start** sia attivo. Riavvia il lettore e aggiungilo di nuovo. In questo modo potresti ottenere il controllo completo.\n\n**Se continui in modalità limitata, potrai:**\n- aprire le app (Netflix, YouTube e altre), nonché video e playlist di YouTube\n- vedere se è aperto il lettore video integrato o un'app (l'informazione viene richiesta al lettore, quindi potrebbe essere necessario attendere)\n- accendere il lettore tramite Wake-on-LAN (richiede Remote Start)\n\n**Non potrai:**\n- usare i pulsanti del telecomando (frecce, Enter, riproduzione, pausa, arresto e così via) né spegnere il lettore\n- visualizzare le informazioni sul disco, espellere il disco o controllare lo stato del vano\n- conoscere in modo affidabile lo stato di accensione: il lettore viene indicato come acceso ogni volta che risponde sulla rete, anche quando è in standby di rete\n\nQuesta modalità è nuova. Se la utilizzi, apri una segnalazione su GitHub indicando il modello e la versione del software e raccontaci come è andata.",
+        "data": {
+          "understand": "Comprendo i limiti della modalità limitata"
+        }
+      },
+      "skip_pairing": {
+        "title": "Non è consigliabile saltare l'associazione",
+        "description": "**L'associazione consente il controllo completo. Saltarla significa rinunciare alla maggior parte delle funzioni.** In modalità limitata puoi comunque aprire le app (Netflix, YouTube e altre), i video e le playlist di YouTube, vedere se un'app è aperta e accendere il lettore tramite Wake-on-LAN. **Non** avrai a disposizione i pulsanti del telecomando (frecce, Enter, riproduzione, pausa, arresto e così via), lo spegnimento del lettore, le informazioni sul disco, l'espulsione del disco o lo stato del vano. Inoltre, il lettore viene indicato come acceso ogni volta che risponde sulla rete.\n\nL'associazione richiede un minuto e non modifica nulla sul lettore. Torna indietro e inserisci il PIN, a meno che tu non sia certo di voler continuare senza associazione.",
+        "data": {
+          "understand": "Ho compreso e voglio usare la modalità limitata per {name}"
+        }
+      },
+      "reconfigure_address": {
+        "title": "Modifica l'indirizzo del lettore",
+        "data": {
+          "host": "Indirizzo IP"
+        }
+      },
+      "reconfigure_pair": {
+        "title": "Associa per ottenere il controllo completo",
+        "description": "Il lettore dovrebbe ora mostrare un PIN sul televisore. Inseriscilo qui per passare dalla modalità limitata al controllo completo.",
+        "data": {
+          "pin": "PIN"
+        }
+      },
+      "reconfigure": {
+        "title": "Riconfigura {name}",
+        "menu_options": {
+          "reconfigure_address": "Modifica l'indirizzo",
+          "reconfigure_pair": "Associa per ottenere il controllo completo"
+        }
+      }
+    },
+    "error": {
+      "busy": "Il lettore è occupato o si sta ancora avviando. Attendi un minuto e riprova.",
+      "cannot_connect": "Errore: dispositivo non disponibile. Controlla l'indirizzo IP e assicurati che il dispositivo sia acceso.",
+      "invalid_auth": "Il PIN non è stato accettato. Sul televisore è ora visualizzato un nuovo PIN.",
+      "mac_required": "Il lettore non ha comunicato il proprio indirizzo MAC. Inseriscilo per poterlo riattivare tramite la rete.",
+      "none_found": "Non è stato trovato alcun lettore. Assicurati che sia acceso oppure inserisci qui il suo indirizzo.",
+      "device_unavailable": "Errore: dispositivo non disponibile. Diagnostica: {diagnostic}.",
+      "unsupported_model": "Errore: il dispositivo non è attualmente supportato. Motivo: {reason}. Apri una segnalazione includendo questo messaggio e il modello del lettore.",
+      "unknown_error": "Configurazione non riuscita. Motivo: {reason}. Apri una segnalazione includendo questo messaggio e il modello del lettore.",
+      "wrong_device": "Questo indirizzo appartiene a un altro lettore.",
+      "limited_confirm": "Seleziona la casella per continuare oppure chiudi questa finestra e prova prima le impostazioni del lettore indicate sopra.",
+      "skip_unavailable": "La modalità limitata non è disponibile per questo lettore, quindi non è possibile saltare l'associazione.",
+      "pin_required": "Inserisci il PIN oppure seleziona la casella per saltare l'associazione."
+    },
+    "abort": {
+      "already_configured": "Questo lettore è già configurato.",
+      "busy": "Il lettore è occupato o si sta ancora avviando. Lascialo acceso sulla schermata iniziale, attendi un minuto e riprova.",
+      "cannot_connect": "Impossibile raggiungere il lettore. Assicurati che sia acceso.",
+      "not_supported": "Il dispositivo non è un lettore Blu-ray Sony supportato.",
+      "reauth_successful": "Nuova associazione completata correttamente.",
+      "reconfigure_successful": "L'indirizzo del lettore è stato aggiornato.",
+      "pairing_unavailable": "Impossibile avviare l'associazione: le porte di controllo del lettore sono ancora chiuse. Sul lettore, in *Network Settings*, attiva **Auto Home Network Access Permission**, autorizza i dispositivi in **Home Network Access Control** e assicurati che **Remote Start** sia attivo. Poi riprova.",
+      "paired_full_control": "Associato. Ora è possibile controllare completamente questo lettore."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Opzioni del lettore Blu-ray Sony",
+        "data": {
+          "scan_interval_on": "Intervallo di controllo quando il lettore è acceso (secondi)",
+          "scan_interval_off": "Intervallo di controllo quando il lettore è spento (secondi)",
+          "auto_discovery": "Mantieni aggiornato automaticamente l'indirizzo",
+          "quick_start": "Ho attivato Quick Start sul lettore"
+        },
+        "data_description": {
+          "scan_interval_on": "Consigliato: 5 o più. Lo stack di rete del lettore è fragile e può smettere di rispondere se viene interrogato troppo spesso. Sono consentiti valori inferiori, ma a tuo rischio.",
+          "scan_interval_off": "Consigliato: 10 o più. Quando il lettore è spento, ogni controllo attende il timeout, quindi è preferibile un intervallo più lungo. Sono consentiti valori inferiori, ma a tuo rischio.",
+          "auto_discovery": "Quando è attiva, Home Assistant aggiorna l'indirizzo IP salvato se il lettore ne annuncia uno nuovo.",
+          "quick_start": "Attiva questa opzione solo se Quick Start è abilitato nelle impostazioni del lettore. In questo caso, un lettore in standby viene mostrato come spento e un lettore che non risponde affatto (scollegato o fuori rete) viene mostrato come non disponibile. Lasciala disattivata se Quick Start è disabilitato: in tal caso Home Assistant non può distinguere le due situazioni e le mostra entrambe come spente."
+        },
+        "sections": {
+          "advanced": {
+            "name": "Avanzate",
+            "description": "Impostazioni che la maggior parte delle persone non deve mai modificare.",
+            "data": {
+              "show_diagnostic_sensors": "Mostra i sensori diagnostici",
+              "app_scan_interval": "Cerca un'app aperta ogni (secondi, 0 = mai)",
+              "scan_commands": "Cerca ora i comandi non utilizzati",
+              "list_commands": "Elenca i comandi del telecomando del lettore"
+            },
+            "data_description": {
+              "show_diagnostic_sensors": "Aggiunge tre sensori, Power, CERS viewing e DIAL video player running, che mostrano i segnali grezzi alla base di Attività. Sono necessari solo per la risoluzione dei problemi.",
+              "app_scan_interval": "Quando non è in riproduzione alcun disco, l'integrazione cerca le app aperte (Netflix, YouTube, Prime Video e altre) interrogando il lettore per ciascuna app: circa dieci richieste per ogni intervallo impostato. Quando viene individuata un'app, durante ogni normale controllo viene verificata solo quella. Svantaggi: lo stack di rete del lettore è fragile e questo genera traffico aggiuntivo; un'app lenta può ritardare un aggiornamento di alcuni secondi; inoltre, il rilevamento di una nuova app aperta può richiedere fino all'intero intervallo. Imposta 0 per disattivare la funzione: le app non verranno rilevate e il lettore risulterà inattivo mentre un'app è aperta. Consigliato: 60 o più.",
+              "scan_commands": "Chiede al lettore l'elenco dei suoi comandi remoti e segnala in Riparazioni quelli che questa integrazione non utilizza ancora (se non ce ne sono, non viene mostrato nulla). Esegue lo stesso controllo effettuato a ogni avvio e ripristina anche un avviso che avevi ignorato. Il lettore deve essere acceso.",
+              "list_commands": "Mostra tutti i comandi del telecomando comunicati dal lettore, che puoi inviare per nome con remote.send_command. Il lettore deve essere acceso."
+            }
+          }
+        }
+      },
+      "scan_none": {
+        "title": "Nessun nuovo comando trovato",
+        "description": "Tutti i comandi elencati dal lettore sono già supportati da questa integrazione. Non c'è nulla da segnalare."
+      },
+      "scan_found": {
+        "title": "Trovati comandi non supportati",
+        "description": "Il lettore elenca {count} comandi del telecomando che questa integrazione non supporta ancora. Consulta *Impostazioni > Riparazioni* per i nomi e il link per segnalarli."
+      },
+      "list_commands": {
+        "title": "Comandi del telecomando del lettore",
+        "description": "Il lettore segnala {count} comandi del telecomando. Puoi inviarli con `remote.send_command` usando il loro nome (le maiuscole non fanno differenza):\n\n{commands}\n\nComandi aggiunti dall'elenco del tuo lettore perché questa integrazione non aveva un nome predefinito: {added}\n\nAnche l'elenco interno dell'integrazione (vedi la documentazione) funziona, persino per i pulsanti che il lettore non segnala."
+      }
+    },
+    "error": {
+      "scan_failed": "Impossibile richiedere al lettore l'elenco dei comandi. Accendilo e riprova."
+    }
+  },
+  "services": {
+    "eject": {
+      "name": "Espelli",
+      "description": "Apre o chiude il vano del disco."
+    }
+  },
+  "issues": {
+    "quick_start_choice": {
+      "title": "Nuova opzione per {name}: Quick Start è attivo?",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "Quick Start su {name}",
+            "description": "Una nuova opzione consente a Home Assistant di mostrare come **non disponibile**, invece che **spento**, un lettore che non risponde affatto (scollegato o fuori rete). Funziona solo se Quick Start è attivo nelle impostazioni del lettore, perché mantiene attiva la rete del lettore durante lo standby.\n\nAttiva questa opzione solo se hai abilitato Quick Start sul lettore. Se non ne sei sicuro o Quick Start è disattivato, lascia questa opzione disattivata: non cambierà nulla. Potrai modificare questa impostazione in seguito nelle opzioni dell'integrazione.",
+            "data": {
+              "quick_start": "Ho attivato Quick Start sul lettore"
+            }
+          }
+        },
+        "abort": {
+          "entry_missing": "Questo lettore non è più configurato."
+        }
+      }
+    },
+    "unsupported_remote_commands": {
+      "title": "Nuovi comandi del telecomando trovati su {name}",
+      "description": "Il lettore ({model}) elenca comandi del telecomando per i quali questa integrazione non dispone di un nome predefinito:\n\n{commands}\n\nSono stati aggiunti automaticamente, quindi `remote.send_command` li accetta per nome usando i codici forniti dal lettore. Ti chiediamo comunque di utilizzare il link in questo avviso per segnalarli su GitHub (il modello, i nomi e i codici sono già compilati), così potremo capire cosa fa ciascun comando e aggiungerlo correttamente. L'avviso rimane finché non lo ignori."
+    },
+    "full_control_available": {
+      "title": "Il controllo completo potrebbe essere ora disponibile per {name}",
+      "description": "{name} è stato configurato in modalità limitata, ma ora il lettore risponde sulle porte di controllo. Apri il menu del lettore (i tre puntini), seleziona Riconfigura e poi Associa per ottenere il controllo completo."
+    }
+  },
+  "device_automation": {
+    "trigger_type": {
+      "power_on": "Lettore acceso",
+      "power_off": "Lettore spento",
+      "disc_inserted": "Disco inserito",
+      "disc_removed": "Disco rimosso",
+      "content_started": "Disco o app avviati",
+      "content_stopped": "Ritorno alla schermata Home"
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "power": {
+        "name": "Alimentazione"
+      }
+    },
+    "sensor": {
+      "disc_format": {
+        "name": "Formato del disco"
+      },
+      "activity": {
+        "name": "Attività"
+      }
+    },
+    "button": {
+      "eject": {
+        "name": "Espelli"
+      }
+    },
+    "remote": {
+      "remote": {
+        "name": "Telecomando"
+      }
+    }
+  }
+}
