@@ -1,0 +1,228 @@
+{
+  "config": {
+    "flow_title": "{name}",
+    "step": {
+      "user": {
+        "title": "Odtwarzacz Blu-ray Sony",
+        "description": "Home Assistant może wyszukać odtwarzacz w Twojej sieci. Wyłącz tę opcję, aby samodzielnie wpisać jego adres. Gdy opcja jest włączona, zapisany adres będzie aktualizowany, jeśli adres odtwarzacza się zmieni. Najpierw włącz odtwarzacz.",
+        "data": {
+          "auto_discovery": "Automatycznie wyszukuj odtwarzacz"
+        }
+      },
+      "discover": {
+        "title": "Wybierz odtwarzacz",
+        "data": {
+          "host": "Odtwarzacz"
+        }
+      },
+      "manual": {
+        "title": "Wprowadź adres odtwarzacza",
+        "description": "Włącz odtwarzacz, a następnie wprowadź jego adres IP (zalecana jest rezerwacja DHCP). Opcja „Remote Start” w odtwarzaczu jest potrzebna tylko do włączania go z poziomu Home Assistant.",
+        "data": {
+          "host": "Adres IP",
+          "mac": "Adres MAC (tylko jeśli nie został wykryty automatycznie)"
+        }
+      },
+      "confirm": {
+        "title": "Skonfigurować {name}?",
+        "description": "Znaleziono odtwarzacz Blu-ray Sony pod adresem {host}. Upewnij się, że jest włączony; w następnym kroku sparujesz go za pomocą kodu PIN wyświetlanego na telewizorze."
+      },
+      "pair": {
+        "title": "Sparuj z odtwarzaczem",
+        "description": "Na ekranie telewizora powinien być teraz widoczny kod PIN. Wpisz go tutaj.",
+        "data": {
+          "pin": "Kod PIN",
+          "skip_pairing": "Pomiń parowanie (niezalecane)"
+        },
+        "data_description": {
+          "skip_pairing": "Skonfiguruj odtwarzacz w trybie ograniczonym bez kodu PIN. Utracisz większość możliwości sterowania."
+        }
+      },
+      "reauth_confirm": {
+        "title": "Sparuj ponownie",
+        "description": "Odtwarzacz nie rozpoznaje już Home Assistant. Upewnij się, że jest włączony, a następnie wpisz kod PIN wyświetlany na telewizorze.",
+        "data": {
+          "pin": "Kod PIN"
+        }
+      },
+      "limited": {
+        "title": "Tryb ograniczony dla {name}",
+        "description": "Home Assistant wykrywa **{name}** ({host}), ale nie może go sparować, ponieważ porty sterujące są zamknięte. Tak zachowują się niektóre nowsze modele, na przykład UBP-X800M2.\\n\\n**Zanim przejdziesz dalej, spróbuj zmienić ustawienia odtwarzacza:** w sekcji *Network Settings* włącz **Auto Home Network Access Permission**, sprawdź ustawienie **Home Network Access Control** i zezwól na dostęp urządzeniom. Upewnij się również, że opcja **Remote Start** jest włączona. Następnie uruchom ponownie odtwarzacz i dodaj go ponownie. Może to umożliwić pełne sterowanie.\\n\\n**W trybie ograniczonym możesz:**\\n- uruchamiać aplikacje (Netflix, YouTube i inne), a także filmy i playlisty YouTube\\n- sprawdzać, czy otwarty jest wbudowany odtwarzacz wideo lub aplikacja (informacje są pobierane z odtwarzacza, więc wykrycie może zająć trochę czasu)\\n- włączać odtwarzacz przez Wake-on-LAN (wymaga opcji Remote Start)\\n\\n**Nie możesz:**\\n- używać przycisków pilota (strzałek, Enter, odtwarzania, pauzy, zatrzymania itd.) ani wyłączać odtwarzacza\\n- odczytywać informacji o płycie, wysuwać jej ani sprawdzać stanu tacki\\n- polegać na dokładnym stanie włączenia: odtwarzacz jest uznawany za włączony za każdym razem, gdy odpowiada w sieci, również w trybie czuwania sieciowego\\n\\nTen tryb jest nowy. Jeśli z niego korzystasz, otwórz zgłoszenie w GitHub, podając model i wersję oprogramowania, oraz opisz swoje doświadczenia.",
+        "data": {
+          "understand": "Rozumiem ograniczenia trybu ograniczonego"
+        }
+      },
+      "skip_pairing": {
+        "title": "Pomijanie parowania nie jest zalecane",
+        "description": "**Parowanie zapewnia pełne sterowanie. Pominięcie go oznacza utratę większości tych możliwości.** W trybie ograniczonym nadal możesz uruchamiać aplikacje (Netflix, YouTube i inne), filmy i playlisty YouTube, sprawdzać, czy aplikacja jest otwarta, oraz włączać odtwarzacz przez Wake-on-LAN. **Nie będziesz mieć** dostępu do przycisków pilota (strzałek, Enter, odtwarzania, pauzy, zatrzymania itd.), możliwości wyłączenia odtwarzacza, informacji o płycie, wysuwania płyty ani stanu tacki. Odtwarzacz będzie też pokazywany jako włączony za każdym razem, gdy odpowie w sieci.\\n\\nParowanie trwa minutę i nie zmienia żadnych ustawień odtwarzacza. Wróć do poprzedniego kroku i wpisz kod PIN, chyba że masz pewność, że chcesz pominąć parowanie.",
+        "data": {
+          "understand": "Rozumiem i chcę używać trybu ograniczonego dla {name}"
+        }
+      },
+      "reconfigure_address": {
+        "title": "Zmień adres odtwarzacza",
+        "data": {
+          "host": "Adres IP"
+        }
+      },
+      "reconfigure_pair": {
+        "title": "Sparuj, aby uzyskać pełne sterowanie",
+        "description": "Na ekranie telewizora powinien być teraz widoczny kod PIN. Wpisz go tutaj, aby przełączyć ten odtwarzacz z trybu ograniczonego na pełne sterowanie.",
+        "data": {
+          "pin": "Kod PIN"
+        }
+      },
+      "reconfigure": {
+        "title": "Zmień konfigurację {name}",
+        "menu_options": {
+          "reconfigure_address": "Zmień adres",
+          "reconfigure_pair": "Sparuj, aby uzyskać pełne sterowanie"
+        }
+      }
+    },
+    "error": {
+      "busy": "Odtwarzacz jest zajęty lub nadal się uruchamia. Poczekaj minutę i spróbuj ponownie.",
+      "cannot_connect": "Błąd: urządzenie jest niedostępne. Sprawdź adres IP i upewnij się, że urządzenie jest włączone.",
+      "invalid_auth": "Ten kod PIN nie został zaakceptowany. Na telewizorze wyświetlany jest teraz nowy kod PIN.",
+      "mac_required": "Odtwarzacz nie podał swojego adresu MAC. Wpisz go, aby można było wybudzać odtwarzacz przez sieć.",
+      "none_found": "Nie znaleziono żadnych odtwarzaczy. Upewnij się, że odtwarzacz jest włączony, albo wpisz jego adres tutaj.",
+      "device_unavailable": "Błąd: urządzenie jest niedostępne. Diagnostyka: {diagnostic}.",
+      "unsupported_model": "Błąd: to urządzenie nie jest obecnie obsługiwane. Przyczyna: {reason}. Otwórz zgłoszenie z tą wiadomością i podaj model odtwarzacza.",
+      "unknown_error": "Konfiguracja nie powiodła się. Przyczyna: {reason}. Otwórz zgłoszenie z tą wiadomością i podaj model odtwarzacza.",
+      "wrong_device": "Pod tym adresem znajduje się inne urządzenie.",
+      "limited_confirm": "Zaznacz pole, aby kontynuować, albo zamknij to okno i najpierw wypróbuj powyższe ustawienia odtwarzacza.",
+      "skip_unavailable": "Tryb ograniczony nie jest dostępny dla tego odtwarzacza, dlatego nie można pominąć parowania.",
+      "pin_required": "Wpisz kod PIN lub zaznacz pole, aby pominąć parowanie."
+    },
+    "abort": {
+      "already_configured": "Ten odtwarzacz jest już skonfigurowany.",
+      "busy": "Odtwarzacz jest zajęty lub nadal się uruchamia. Pozostaw go na ekranie głównym, poczekaj minutę, a następnie spróbuj ponownie.",
+      "cannot_connect": "Nie można połączyć się z odtwarzaczem. Upewnij się, że jest włączony.",
+      "not_supported": "To urządzenie nie jest obsługiwanym odtwarzaczem Blu-ray Sony.",
+      "reauth_successful": "Ponowne parowanie zakończyło się powodzeniem.",
+      "reconfigure_successful": "Adres odtwarzacza został zaktualizowany.",
+      "pairing_unavailable": "Nie można rozpocząć parowania: porty sterujące odtwarzacza są nadal zamknięte. W odtwarzaczu, w sekcji *Network Settings*, włącz **Auto Home Network Access Permission**, zezwól urządzeniom w ustawieniu **Home Network Access Control** i upewnij się, że opcja **Remote Start** jest włączona. Następnie spróbuj ponownie.",
+      "paired_full_control": "Sparowano. Ten odtwarzacz może być teraz w pełni sterowany."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Opcje odtwarzacza Blu-ray Sony",
+        "data": {
+          "scan_interval_on": "Odstęp między kontrolami, gdy odtwarzacz jest włączony (sekundy)",
+          "scan_interval_off": "Odstęp między kontrolami, gdy odtwarzacz jest wyłączony (sekundy)",
+          "auto_discovery": "Automatycznie aktualizuj adres",
+          "quick_start": "Włączyłem opcję Quick Start w odtwarzaczu"
+        },
+        "data_description": {
+          "scan_interval_on": "Zalecana wartość: 5 lub więcej. Stos sieciowy odtwarzacza jest niestabilny i zbyt częste odpytywanie może spowodować, że przestanie odpowiadać. Niższe wartości są dozwolone na własne ryzyko.",
+          "scan_interval_off": "Zalecana wartość: 10 lub więcej. Gdy odtwarzacz jest wyłączony, każde sprawdzenie czeka na przekroczenie limitu czasu, więc dłuższy odstęp jest odpowiedni. Niższe wartości są dozwolone na własne ryzyko.",
+          "auto_discovery": "Po włączeniu tej opcji Home Assistant zaktualizuje zapisany adres IP, gdy odtwarzacz ogłosi nowy adres.",
+          "quick_start": "Włącz tę opcję tylko wtedy, gdy funkcja Quick Start jest włączona w ustawieniach odtwarzacza. Wtedy odtwarzacz w trybie czuwania będzie pokazywany jako wyłączony, a odtwarzacz, który w ogóle nie odpowiada (jest odłączony od zasilania lub sieci), będzie pokazywany jako niedostępny. Pozostaw tę opcję wyłączoną, jeśli Quick Start jest wyłączony: Home Assistant nie może wtedy rozróżnić tych dwóch sytuacji i obie będą pokazywane jako wyłączone."
+        },
+        "sections": {
+          "advanced": {
+            "name": "Zaawansowane",
+            "description": "Ustawienia, których większość osób nigdy nie musi zmieniać.",
+            "data": {
+              "show_diagnostic_sensors": "Pokaż czujniki diagnostyczne",
+              "app_scan_interval": "Sprawdzaj, czy aplikacja jest otwarta, co (sekundy, 0 = nigdy)",
+              "scan_commands": "Wyszukaj teraz nieużywane polecenia",
+              "list_commands": "Wyświetl polecenia pilota zgłaszane przez odtwarzacz"
+            },
+            "data_description": {
+              "show_diagnostic_sensors": "Dodaje trzy czujniki: Power, CERS viewing i DIAL video player running. Pokazują one surowe sygnały, na podstawie których określana jest aktywność. Przydatne tylko podczas diagnozowania problemów.",
+              "app_scan_interval": "Gdy żadna płyta nie jest odtwarzana, integracja sprawdza, czy otwarta jest aplikacja (Netflix, YouTube, Prime Video i inne), pytając odtwarzacz o każdą z nich. Jedno sprawdzenie obejmuje około dziesięciu żądań i jest wykonywane co określoną liczbę sekund. Po wykryciu aplikacji podczas każdej zwykłej kontroli sprawdzana jest już tylko ta aplikacja. Wady: stos sieciowy odtwarzacza jest niestabilny, a dodatkowe zapytania zwiększają ruch sieciowy; wolna aplikacja może opóźnić aktualizację o kilka sekund; wykrycie nowo otwartej aplikacji może potrwać do ustawionego czasu. Ustaw 0, aby wyłączyć tę funkcję: aplikacje nie będą wtedy wykrywane, a odtwarzacz będzie pokazywany jako bezczynny, gdy aplikacja będzie otwarta. Zalecana wartość: 60 lub więcej.",
+              "scan_commands": "Pobiera odtwarzacza listę jego poleceń pilota i zgłasza w sekcji Naprawy te, których integracja jeszcze nie obsługuje (jeśli nie ma takich poleceń, nic się nie pojawi). Działa tak samo jak kontrola wykonywana przy każdym uruchomieniu; ponownie wyświetla również wcześniej zignorowane powiadomienie. Odtwarzacz musi być włączony.",
+              "list_commands": "Wyświetla wszystkie polecenia pilota zgłaszane przez odtwarzacz. Można je wysyłać według nazwy za pomocą remote.send_command. Odtwarzacz musi być włączony."
+            }
+          }
+        }
+      },
+      "scan_none": {
+        "title": "Nie znaleziono nowych poleceń",
+        "description": "Wszystkie polecenia zgłaszane przez odtwarzacz są już obsługiwane przez tę integrację. Nie ma nic do zgłoszenia."
+      },
+      "scan_found": {
+        "title": "Znaleziono nieobsługiwane polecenia",
+        "description": "Odtwarzacz zgłasza {count} poleceń pilota, których ta integracja jeszcze nie obsługuje. Nazwy i link do zgłoszenia znajdziesz w sekcji *Ustawienia > Naprawy*."
+      },
+      "list_commands": {
+        "title": "Polecenia pilota zgłaszane przez odtwarzacz",
+        "description": "Odtwarzacz zgłasza {count} poleceń pilota. Możesz wysłać dowolne z nich za pomocą `remote.send_command`, podając nazwę (wielkość liter nie ma znaczenia):\\n\\n{commands}\\n\\nPolecenia dodane na podstawie listy odtwarzacza, ponieważ integracja nie miała dla nich wbudowanych nazw: {added}\\n\\nWbudowana lista integracji (zobacz dokumentację) również działa, nawet w przypadku przycisków, których odtwarzacz nie zgłasza."
+      }
+    },
+    "error": {
+      "scan_failed": "Nie udało się pobrać listy poleceń odtwarzacza. Włącz odtwarzacz i spróbuj ponownie."
+    }
+  },
+  "services": {
+    "eject": {
+      "name": "Wysuń",
+      "description": "Otwiera lub zamyka tackę na płytę."
+    }
+  },
+  "issues": {
+    "quick_start_choice": {
+      "title": "Nowa opcja dla {name}: czy funkcja Quick Start jest włączona?",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "Quick Start w urządzeniu {name}",
+            "description": "Nowa opcja pozwala Home Assistant pokazywać odtwarzacz, który w ogóle nie odpowiada (jest odłączony od zasilania lub sieci), jako **niedostępny** zamiast **wyłączonego**. Działa tylko wtedy, gdy w ustawieniach odtwarzacza włączona jest funkcja Quick Start, ponieważ utrzymuje ona połączenie sieciowe odtwarzacza w trybie czuwania.\\n\\nWłącz tę opcję tylko wtedy, gdy Quick Start jest włączony w odtwarzaczu. Jeśli nie masz pewności lub Quick Start jest wyłączony, pozostaw tę opcję wyłączoną — nic się wtedy nie zmieni. Możesz zmienić to ustawienie później w opcjach integracji.",
+            "data": {
+              "quick_start": "Włączyłem opcję Quick Start w odtwarzaczu"
+            }
+          }
+        },
+        "abort": {
+          "entry_missing": "Ten odtwarzacz nie jest już skonfigurowany."
+        }
+      }
+    },
+    "unsupported_remote_commands": {
+      "title": "Wykryto nowe polecenia pilota w urządzeniu {name}",
+      "description": "Odtwarzacz ({model}) zgłasza polecenia pilota, dla których integracja nie ma wbudowanych nazw:\\n\\n{commands}\\n\\nZostały dodane automatycznie, więc `remote.send_command` akceptuje je według nazwy, używając kodów udostępnionych przez odtwarzacz. Mimo to skorzystaj z linku w tym powiadomieniu, aby zgłosić je w GitHub (model, nazwy i kody są już uzupełnione). Dzięki temu dowiemy się, co robi każde polecenie, i będziemy mogli dodać je we właściwy sposób. Powiadomienie pozostanie widoczne, dopóki go nie zignorujesz."
+    },
+    "full_control_available": {
+      "title": "Pełne sterowanie może być już dostępne dla {name}",
+      "description": "{name} został skonfigurowany w trybie ograniczonym, ale odtwarzacz odpowiada teraz na swoich portach sterujących. Otwórz menu odtwarzacza (trzy kropki), wybierz Zmień konfigurację, a następnie Sparuj, aby uzyskać pełne sterowanie."
+    }
+  },
+  "device_automation": {
+    "trigger_type": {
+      "power_on": "Odtwarzacz został włączony",
+      "power_off": "Odtwarzacz został wyłączony",
+      "disc_inserted": "Włożono płytę",
+      "disc_removed": "Wyjęto płytę",
+      "content_started": "Uruchomiono płytę lub aplikację",
+      "content_stopped": "Powrócono do ekranu głównego"
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "power": {
+        "name": "Zasilanie"
+      }
+    },
+    "sensor": {
+      "disc_format": {
+        "name": "Format płyty"
+      },
+      "activity": {
+        "name": "Aktywność"
+      }
+    },
+    "button": {
+      "eject": {
+        "name": "Wysuń"
+      }
+    },
+    "remote": {
+      "remote": {
+        "name": "Pilot"
+      }
+    }
+  }
+}
