@@ -465,24 +465,30 @@ NETFLIX = "com.sony.iptv.type.NRDP"
 
 
 async def test_first_app_scan_is_deferred_but_video_player_is_checked_immediately(
-    hass: HomeAssistant, mock_player: MockPlayer, setup
+    hass: HomeAssistant, mock_player: MockPlayer
 ) -> None:
-    coordinator = setup.runtime_data
-
-    # An app already open at startup is not found by an immediate full scan.
+    # Simulate an app that was already open before the integration's first poll.
     mock_player.app_states[NETFLIX] = "running"
-    mock_player.dial_requests.clear()
-    await refresh(hass, setup)
-    assert coordinator.data.app is None
-    assert mock_player.dial_requests == ["com.sony.videoplayer"]
+    entry = make_entry()
+    entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
 
-    # The built-in video player is still checked on every poll, independently
-    # of the deferred scan across third-party apps.
-    mock_player.app_states["com.sony.videoplayer"] = "running"
-    await refresh(hass, setup)
-    assert coordinator.data.dial_running is True
-    assert coordinator.data.app is None
-    assert mock_player.dial_requests[-1] == "com.sony.videoplayer"
+    try:
+        coordinator = entry.runtime_data
+        assert coordinator.data.app is None
+        assert mock_player.dial_requests == ["com.sony.videoplayer"]
+
+        # The built-in video player is still checked on every poll, independently
+        # of the deferred scan across third-party apps.
+        mock_player.app_states["com.sony.videoplayer"] = "running"
+        await refresh(hass, entry)
+        assert coordinator.data.dial_running is True
+        assert coordinator.data.app is None
+        assert mock_player.dial_requests[-1] == "com.sony.videoplayer"
+    finally:
+        await hass.config_entries.async_unload(entry.entry_id)
+        await hass.async_block_till_done()
 
 
 async def test_open_apps_are_found_gently(hass: HomeAssistant, mock_player: MockPlayer, setup) -> None:
