@@ -6,9 +6,9 @@ import aiohttp
 import pytest
 
 from custom_components.sony_ubp.client import (
+    PROBE_TIMEOUT,
     SonyBdpAuthError,
     SonyBdpClient,
-    PROBE_TIMEOUT,
     SonyBdpConnectionError,
     UnknownCommandError,
     format_disc,
@@ -144,7 +144,9 @@ async def test_tcp_probe_success_and_timeout(session, monkeypatch) -> None:
         calls.append((host, port))
         return object(), writer
 
-    monkeypatch.setattr("custom_components.sony_ubp.client.asyncio.open_connection", open_connection)
+    monkeypatch.setattr(
+        "custom_components.sony_ubp.client.asyncio.open_connection", open_connection
+    )
     assert await client._tcp_open(PORT_CERS)
     assert calls == [(client.host, PORT_CERS)]
     assert writer.closed
@@ -152,7 +154,9 @@ async def test_tcp_probe_success_and_timeout(session, monkeypatch) -> None:
     async def timeout_connection(host: str, port: int):
         raise TimeoutError
 
-    monkeypatch.setattr("custom_components.sony_ubp.client.asyncio.open_connection", timeout_connection)
+    monkeypatch.setattr(
+        "custom_components.sony_ubp.client.asyncio.open_connection", timeout_connection
+    )
     assert not await client._tcp_open(PORT_CERS, timeout=PROBE_TIMEOUT)
 
 
@@ -160,7 +164,9 @@ async def test_tcp_probe_refused(session, monkeypatch) -> None:
     async def refused(host: str, port: int):
         raise ConnectionRefusedError
 
-    monkeypatch.setattr("custom_components.sony_ubp.client.asyncio.open_connection", refused)
+    monkeypatch.setattr(
+        "custom_components.sony_ubp.client.asyncio.open_connection", refused
+    )
     assert not await make(session)._tcp_open(PORT_CERS)
 
 
@@ -188,7 +194,9 @@ async def test_is_reachable_probe_modes(session, monkeypatch) -> None:
         calls.append(port)
         return object(), writer
 
-    monkeypatch.setattr("custom_components.sony_ubp.client.asyncio.open_connection", cers_only)
+    monkeypatch.setattr(
+        "custom_components.sony_ubp.client.asyncio.open_connection", cers_only
+    )
     assert await client.is_reachable()
     assert calls == [PORT_CERS]
 
