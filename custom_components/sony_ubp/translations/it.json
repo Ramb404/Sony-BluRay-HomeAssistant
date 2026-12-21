@@ -47,14 +47,14 @@
       },
       "limited": {
         "title": "Modalità limitata per {name}",
-        "description": "Home Assistant rileva **{name}** ({host}), ma non può associarlo perché le porte di controllo sono chiuse. Alcuni modelli più recenti, come UBP-X800M2, si comportano in questo modo.\\n\\n**Prima di continuare, prova a modificare queste impostazioni sul lettore:** in *Network Settings*, attiva **Auto Home Network Access Permission**, controlla **Home Network Access Control** e autorizza i dispositivi, quindi assicurati che **Remote Start** sia attivo. Riavvia il lettore e aggiungilo di nuovo. In questo modo potresti ottenere il controllo completo.\\n\\n**Se continui in modalità limitata, potrai:**\\n- aprire le app (Netflix, YouTube e altre), nonché video e playlist di YouTube\\n- vedere se è aperto il lettore video integrato o un'app (l'informazione viene richiesta al lettore, quindi potrebbe essere necessario attendere)\\n- accendere il lettore tramite Wake-on-LAN (richiede Remote Start)\\n\\n**Non potrai:**\\n- usare i pulsanti del telecomando (frecce, Enter, riproduzione, pausa, arresto e così via) né spegnere il lettore\\n- visualizzare le informazioni sul disco, espellere il disco o controllare lo stato del vano\\n- conoscere in modo affidabile lo stato di accensione: il lettore viene indicato come acceso ogni volta che risponde sulla rete, anche quando è in standby di rete\\n\\nQuesta modalità è nuova. Se la utilizzi, apri una segnalazione su GitHub indicando il modello e la versione del software e raccontaci come è andata.",
+        "description": "Home Assistant rileva **{name}** ({host}), ma non può associarlo perché le porte di controllo sono chiuse. Alcuni modelli più recenti, come UBP-X800M2, si comportano in questo modo.\n\n**Prima di continuare, prova a modificare queste impostazioni sul lettore:** in *Network Settings*, attiva **Auto Home Network Access Permission**, controlla **Home Network Access Control** e autorizza i dispositivi, quindi assicurati che **Remote Start** sia attivo. Riavvia il lettore e aggiungilo di nuovo. In questo modo potresti ottenere il controllo completo.\n\n**Se continui in modalità limitata, potrai:**\n- aprire le app (Netflix, YouTube e altre), nonché video e playlist di YouTube\n- vedere se è aperto il lettore video integrato o un'app (l'informazione viene richiesta al lettore, quindi potrebbe essere necessario attendere)\n- accendere il lettore tramite Wake-on-LAN (richiede Remote Start)\n\n**Non potrai:**\n- usare i pulsanti del telecomando (frecce, Enter, riproduzione, pausa, arresto e così via) né spegnere il lettore\n- visualizzare le informazioni sul disco, espellere il disco o controllare lo stato del vano\n- conoscere in modo affidabile lo stato di accensione: il lettore viene indicato come acceso ogni volta che risponde sulla rete, anche quando è in standby di rete\n\nQuesta modalità è nuova. Se la utilizzi, apri una segnalazione su GitHub indicando il modello e la versione del software e raccontaci come è andata.",
         "data": {
           "understand": "Comprendo i limiti della modalità limitata"
         }
       },
       "skip_pairing": {
         "title": "Non è consigliabile saltare l'associazione",
-        "description": "**L'associazione consente il controllo completo. Saltarla significa rinunciare alla maggior parte delle funzioni.** In modalità limitata puoi comunque aprire le app (Netflix, YouTube e altre), i video e le playlist di YouTube, vedere se un'app è aperta e accendere il lettore tramite Wake-on-LAN. **Non** avrai a disposizione i pulsanti del telecomando (frecce, Enter, riproduzione, pausa, arresto e così via), lo spegnimento del lettore, le informazioni sul disco, l'espulsione del disco o lo stato del vano. Inoltre, il lettore viene indicato come acceso ogni volta che risponde sulla rete.\\n\\nL'associazione richiede un minuto e non modifica nulla sul lettore. Torna indietro e inserisci il PIN, a meno che tu non sia certo di voler continuare senza associazione.",
+        "description": "**L'associazione consente il controllo completo. Saltarla significa rinunciare alla maggior parte delle funzioni.** In modalità limitata puoi comunque aprire le app (Netflix, YouTube e altre), i video e le playlist di YouTube, vedere se un'app è aperta e accendere il lettore tramite Wake-on-LAN. **Non** avrai a disposizione i pulsanti del telecomando (frecce, Enter, riproduzione, pausa, arresto e così via), lo spegnimento del lettore, le informazioni sul disco, l'espulsione del disco o lo stato del vano. Inoltre, il lettore viene indicato come acceso ogni volta che risponde sulla rete.\n\nL'associazione richiede un minuto e non modifica nulla sul lettore. Torna indietro e inserisci il PIN, a meno che tu non sia certo di voler continuare senza associazione.",
         "data": {
           "understand": "Ho compreso e voglio usare la modalità limitata per {name}"
         }
@@ -150,7 +150,7 @@
       },
       "list_commands": {
         "title": "Comandi del telecomando del lettore",
-        "description": "Il lettore segnala {count} comandi del telecomando. Puoi inviarli con `remote.send_command` usando il loro nome (le maiuscole non fanno differenza):\\n\\n{commands}\\n\\nComandi aggiunti dall'elenco del tuo lettore perché questa integrazione non aveva un nome predefinito: {added}\\n\\nAnche l'elenco interno dell'integrazione (vedi la documentazione) funziona, persino per i pulsanti che il lettore non segnala."
+        "description": "Il lettore segnala {count} comandi del telecomando. Puoi inviarli con `remote.send_command` usando il loro nome (le maiuscole non fanno differenza):\n\n{commands}\n\nComandi aggiunti dall'elenco del tuo lettore perché questa integrazione non aveva un nome predefinito: {added}\n\nAnche l'elenco interno dell'integrazione (vedi la documentazione) funziona, persino per i pulsanti che il lettore non segnala."
       }
     },
     "error": {
@@ -170,7 +170,7 @@
         "step": {
           "confirm": {
             "title": "Quick Start su {name}",
-            "description": "Una nuova opzione consente a Home Assistant di mostrare come **non disponibile**, invece che **spento**, un lettore che non risponde affatto (scollegato o fuori rete). Funziona solo se Quick Start è attivo nelle impostazioni del lettore, perché mantiene attiva la rete del lettore durante lo standby.\\n\\nAttiva questa opzione solo se hai abilitato Quick Start sul lettore. Se non ne sei sicuro o Quick Start è disattivato, lascia questa opzione disattivata: non cambierà nulla. Potrai modificare questa impostazione in seguito nelle opzioni dell'integrazione.",
+            "description": "Una nuova opzione consente a Home Assistant di mostrare come **non disponibile**, invece che **spento**, un lettore che non risponde affatto (scollegato o fuori rete). Funziona solo se Quick Start è attivo nelle impostazioni del lettore, perché mantiene attiva la rete del lettore durante lo standby.\n\nAttiva questa opzione solo se hai abilitato Quick Start sul lettore. Se non ne sei sicuro o Quick Start è disattivato, lascia questa opzione disattivata: non cambierà nulla. Potrai modificare questa impostazione in seguito nelle opzioni dell'integrazione.",
             "data": {
               "quick_start": "Ho attivato Quick Start sul lettore"
             }
@@ -183,7 +183,7 @@
     },
     "unsupported_remote_commands": {
       "title": "Nuovi comandi del telecomando trovati su {name}",
-      "description": "Il lettore ({model}) elenca comandi del telecomando per i quali questa integrazione non dispone di un nome predefinito:\\n\\n{commands}\\n\\nSono stati aggiunti automaticamente, quindi `remote.send_command` li accetta per nome usando i codici forniti dal lettore. Ti chiediamo comunque di utilizzare il link in questo avviso per segnalarli su GitHub (il modello, i nomi e i codici sono già compilati), così potremo capire cosa fa ciascun comando e aggiungerlo correttamente. L'avviso rimane finché non lo ignori."
+      "description": "Il lettore ({model}) elenca comandi del telecomando per i quali questa integrazione non dispone di un nome predefinito:\n\n{commands}\n\nSono stati aggiunti automaticamente, quindi `remote.send_command` li accetta per nome usando i codici forniti dal lettore. Ti chiediamo comunque di utilizzare il link in questo avviso per segnalarli su GitHub (il modello, i nomi e i codici sono già compilati), così potremo capire cosa fa ciascun comando e aggiungerlo correttamente. L'avviso rimane finché non lo ignori."
     },
     "full_control_available": {
       "title": "Il controllo completo potrebbe essere ora disponibile per {name}",
