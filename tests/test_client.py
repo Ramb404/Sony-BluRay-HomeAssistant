@@ -8,13 +8,14 @@ import pytest
 from custom_components.sony_ubp.client import (
     SonyBdpAuthError,
     SonyBdpClient,
+    PROBE_TIMEOUT,
     SonyBdpConnectionError,
     UnknownCommandError,
     format_disc,
     normalize_mac,
     resolve_ircc,
 )
-from custom_components.sony_ubp.const import IRCC_CODES
+from custom_components.sony_ubp.const import IRCC_CODES, PORT_CERS, PORT_DIAL
 
 from .mock_player import DVD, UHD, MockPlayer
 
@@ -122,3 +123,72 @@ async def test_send_ircc(session, mock_player: MockPlayer) -> None:
     with pytest.raises(UnknownCommandError):
         await client.send_ircc("nope")
     assert len(mock_player.ircc) == 2
+
+class _ProbeWriter:
+    def __init__(self) -> None:
+        self.closed = False
+
+    def close(self) -> None:
+        self.closed = True
+
+    async def wait_closed(self) -> None:
+        return None
+
+
+async def test_tcp_probe_success_and_timeout(session, monkeypatch) -> None:
+    client = make(session)
+    writer = _ProbeWriter()
+    calls: list[tuple[str, int]] = []
+
+    async def open_connection(host: str, port: int):
+        calls.append((host, port))
+        return object(), writer
+
+    monkeypatch.setattr("custom_components.sony_ubp.client.asyncio.open_connection", open_connection)
+    assert await client._tcp_open(PORT_CERS)
+    assert calls == [(client.host, PORT_CERS)]
+    assert writer.closed
+
+    async def timeout_connection(host: str, port: int):
+        raise TimeoutError
+
+    monkeypatch.setattr("custom_components.sony_ubp.client.asyncio.open_connection", timeout_connection)
+    assert not await client._tcp_open(PORT_CERS, timeout=PROBE_TIMEOUT)
+
+
+async def test_tcp_probe_refused(session, monkeypatch) -> None:
+    async def refused(host: str, port: int):
+        raise ConnectionRefusedError
+
+    monkeypatch.setattr("custom_components.sony_ubp.client.asyncio.open_connection", refused)
+    assert not await make(session)._tcp_open(PORT_CERS)
+
+
+async def test_is_reachable_probe_modes(session, monkeypatch) -> None:
+    client = make(session)
+    calls: list[int] = []
+    writer = _ProbeWriter()
+
+    async def open_connection(host: str, port: int):
+        calls.append(port)
+        if port == PORT_CERS:
+            raise ConnectionRefusedError
+        return object(), writer
+
+    monkeypatch.setattr("custom_components.sony_ubp.client.asyncio.open_connection", open_connection)
+    assert await client.is_reachable(quick_start=True)
+    assert set(calls) == {PORT_CERS, PORT_DIAL}
+
+    calls.clear()
+    assert await client.is_reachable(limited=True, quick_start=True)
+    assert calls == [PORT_DIAL]
+
+    calls.clear()
+    async def cers_only(host: str, port: int):
+        calls.append(port)
+        return object(), writer
+
+    monkeypatch.setattr("custom_components.sony_ubp.client.asyncio.open_connection", cers_only)
+    assert await client.is_reachable()
+    assert calls == [PORT_CERS]
+
