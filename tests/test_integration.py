@@ -481,7 +481,7 @@ async def test_first_app_scan_is_deferred_but_video_player_is_checked_immediatel
 
         # The built-in video player is still checked on every poll, independently
         # of the deferred scan across third-party apps.
-        mock_player.app_states["com.sony.videoplayer"] = "running"
+        mock_player.dial = "running"
         await refresh(hass, entry)
         assert coordinator.data.dial_running is True
         assert coordinator.data.app is None
