@@ -124,6 +124,7 @@ async def test_send_ircc(session, mock_player: MockPlayer) -> None:
         await client.send_ircc("nope")
     assert len(mock_player.ircc) == 2
 
+
 class _ProbeWriter:
     def __init__(self) -> None:
         self.closed = False
@@ -181,7 +182,9 @@ async def test_is_reachable_probe_modes(session, monkeypatch) -> None:
             raise ConnectionRefusedError
         return object(), writer
 
-    monkeypatch.setattr("custom_components.sony_ubp.client.asyncio.open_connection", open_connection)
+    monkeypatch.setattr(
+        "custom_components.sony_ubp.client.asyncio.open_connection", open_connection
+    )
     assert await client.is_reachable(quick_start=True)
     assert set(calls) == {PORT_CERS, PORT_DIAL}
 
