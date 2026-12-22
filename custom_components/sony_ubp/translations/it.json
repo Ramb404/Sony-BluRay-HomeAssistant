@@ -223,6 +223,23 @@
       "remote": {
         "name": "Telecomando"
       }
+    },
+    "event": {
+      "player": {
+        "name": "Eventi",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "power_on": "Lettore acceso",
+              "power_off": "Lettore spento",
+              "disc_inserted": "Disco inserito",
+              "disc_removed": "Disco rimosso",
+              "content_started": "Disco o app avviati",
+              "content_stopped": "Ritorno alla schermata Home"
+            }
+          }
+        }
+      }
     }
   }
 }

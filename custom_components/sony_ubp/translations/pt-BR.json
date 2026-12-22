@@ -223,6 +223,23 @@
       "remote": {
         "name": "Controle remoto"
       }
+    },
+    "event": {
+      "player": {
+        "name": "Eventos",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "power_on": "Reprodutor ligado",
+              "power_off": "Reprodutor desligado",
+              "disc_inserted": "Disco inserido",
+              "disc_removed": "Disco removido",
+              "content_started": "Disco ou aplicativo iniciado",
+              "content_stopped": "Retornou à tela inicial"
+            }
+          }
+        }
+      }
     }
   }
 }

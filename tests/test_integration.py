@@ -102,6 +102,15 @@ def entity_id(hass: HomeAssistant, platform: str, key: str) -> str:
     return found
 
 
+def find_device(hass: HomeAssistant):
+    """The player's device (the lookup changed in newer Home Assistant versions)."""
+    (entry,) = hass.config_entries.async_entries(DOMAIN)
+    registry = dr.async_get(hass)
+    if hasattr(registry, "async_get_device_by_identifier"):
+        return registry.async_get_device_by_identifier((DOMAIN, MAC), entry.entry_id)
+    return registry.async_get_device(identifiers={(DOMAIN, MAC)})
+
+
 async def refresh(hass: HomeAssistant, entry) -> None:
     await entry.runtime_data.async_refresh()
     await hass.async_block_till_done()
@@ -591,7 +600,7 @@ async def test_player_events_fire_on_changes(
 async def test_device_triggers_are_listed_and_work(
     hass: HomeAssistant, mock_player: MockPlayer, setup
 ) -> None:
-    device = dr.async_get(hass).async_get_device(identifiers={(DOMAIN, MAC)})
+    device = find_device(hass)
     assert device is not None
 
     triggers = await async_get_device_automations(
@@ -1204,7 +1213,7 @@ async def test_existing_entry_gets_generation_and_device_version(
     await hass.async_block_till_done()
 
     assert entry.data[CONF_GENERATION] == "2017"
-    device = dr.async_get(hass).async_get_device(identifiers={(DOMAIN, MAC)})
+    device = find_device(hass)
     assert device.hw_version == "2017"
     assert device.model == "UBP-X700"
 
@@ -1343,7 +1352,7 @@ async def test_wol_mac_follows_the_player_but_identity_stays(
     assert entry.data[CONF_MAC] == MAC  # the player says its address is MAC
     assert entry.runtime_data.mac == MAC
     assert entry.unique_id == MAC  # identity untouched
-    device = dr.async_get(hass).async_get_device(identifiers={(DOMAIN, MAC)})
+    device = find_device(hass)
     assert device is not None
 
 
@@ -1743,7 +1752,7 @@ async def test_limited_mode_entities_and_commands(hass: HomeAssistant, mock_play
     assert entry.state is ConfigEntryState.LOADED
     registry = er.async_get(hass)
     platforms = {e.domain for e in er.async_entries_for_config_entry(registry, entry.entry_id)}
-    assert platforms == {"media_player", "sensor"}  # no remote, buttons or binary sensors
+    assert platforms == {"event", "media_player", "sensor"}  # no remote, buttons or binary sensors
     assert registry.async_get_entity_id("sensor", DOMAIN, f"{MAC}_disc_format") is None
 
     mp = entity_id(hass, "media_player", "media_player")
@@ -2097,3 +2106,20 @@ async def test_known_player_only_commands_raise_no_notice_but_still_work(
     assert "`Foo`" in issue.translation_placeholders["commands"]
     assert "PartyOn" not in issue.translation_placeholders["commands"]
     await hass.config_entries.async_unload(entry.entry_id)
+
+
+async def test_event_entity_reports_player_changes(
+    hass: HomeAssistant, mock_player: MockPlayer, setup
+) -> None:
+    event = entity_id(hass, "event", "events")
+    assert hass.states.get(event).state == "unknown"
+
+    mock_player.disc = UHD
+    await refresh(hass, setup)
+    attributes = hass.states.get(event).attributes
+    assert attributes["event_type"] == "disc_inserted"
+    assert attributes["disc_format"] == "UHD BD-ROM"
+
+    mock_player.on = False
+    await refresh(hass, setup)
+    assert hass.states.get(event).attributes["event_type"] == "power_off"

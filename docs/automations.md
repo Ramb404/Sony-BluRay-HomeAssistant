@@ -1,5 +1,11 @@
 # Automations
 
+The player has an **Events** entity. In the automation editor, choose *Add trigger*, pick your player, then
+*Event received*, and tick the events you want. It reports the events in the table below (limited mode has no disc events).
+
+In newer Home Assistant versions the device triggers described here are not listed when you pick the device; they
+are under *By type > Generic: Device*. Existing automations that use them keep working.
+
 The player offers **device triggers**. They add no entities. In the automation editor, choose *Device* as the trigger type, pick your
 player, and choose one of the events below from the list. Events are noticed when the integration polls the player, so they can arrive a
 few seconds after the change (see [polling](polling.md)). Nothing fires for the state the player was already in when Home Assistant

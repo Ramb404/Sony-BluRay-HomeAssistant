@@ -17,6 +17,7 @@ extra dependencies. Used the protocol notes from [kevinclark/sony-bdp-ip](https:
 | `binary_sensor` | None by default. If you turn on *Show diagnostic sensors* in the options you get three diagnostics: **Power**, and the raw CERS `viewing` and DIAL signals (see [troubleshooting](docs/troubleshooting.md)). |
 | `sensor` | **Disc format** (e.g. `UHD BD-ROM`, `DVD VIDEO`, `No disc`) and **Activity** (`off` / `home` / `content`). |
 | `button` | Eject, Home, Top menu. |
+| `event` | **Events**: power on or off, disc inserted or removed, content started or stopped, for [automations](docs/automations.md). |
 
 Automation triggers (no extra entities): power on or off, disc inserted or removed, content started or stopped. See [automations](docs/automations.md).
 

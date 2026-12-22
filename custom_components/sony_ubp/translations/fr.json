@@ -223,6 +223,23 @@
       "remote": {
         "name": "Télécommande"
       }
+    },
+    "event": {
+      "player": {
+        "name": "Événements",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "power_on": "Lecteur allumé",
+              "power_off": "Lecteur éteint",
+              "disc_inserted": "Disque inséré",
+              "disc_removed": "Disque retiré",
+              "content_started": "Disque ou application démarré",
+              "content_stopped": "Retour à l'écran d'accueil"
+            }
+          }
+        }
+      }
     }
   }
 }

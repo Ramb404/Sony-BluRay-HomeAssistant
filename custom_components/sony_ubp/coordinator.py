@@ -190,9 +190,13 @@ class SonyBdpCoordinator(DataUpdateCoordinator[SonyBdpData]):
         changes = transitions(old, new)
         if not changes:
             return
-        device = dr.async_get(self.hass).async_get_device(
-            identifiers={(DOMAIN, self.config_entry.unique_id)}
-        )
+        registry = dr.async_get(self.hass)
+        identifier = (DOMAIN, self.config_entry.unique_id)
+        # async_get_device stops working in Home Assistant 2027.8; older versions have only that.
+        if hasattr(registry, "async_get_device_by_identifier"):
+            device = registry.async_get_device_by_identifier(identifier, self.config_entry.entry_id)
+        else:
+            device = registry.async_get_device(identifiers={identifier})
         if device is None:
             return
         for event_type, extra in changes:

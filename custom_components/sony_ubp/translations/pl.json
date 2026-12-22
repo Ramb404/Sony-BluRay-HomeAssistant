@@ -223,6 +223,23 @@
       "remote": {
         "name": "Pilot"
       }
+    },
+    "event": {
+      "player": {
+        "name": "Zdarzenia",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "power_on": "Odtwarzacz został włączony",
+              "power_off": "Odtwarzacz został wyłączony",
+              "disc_inserted": "Włożono płytę",
+              "disc_removed": "Wyjęto płytę",
+              "content_started": "Uruchomiono płytę lub aplikację",
+              "content_stopped": "Powrócono do ekranu głównego"
+            }
+          }
+        }
+      }
     }
   }
 }

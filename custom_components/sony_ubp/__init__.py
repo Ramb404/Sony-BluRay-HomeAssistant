@@ -34,12 +34,18 @@ _LOGGER = logging.getLogger(__name__)
 PLATFORMS: list[Platform] = [
     Platform.BINARY_SENSOR,
     Platform.BUTTON,
+    Platform.EVENT,
     Platform.MEDIA_PLAYER,
     Platform.REMOTE,
     Platform.SENSOR,
 ]
 # Limited mode (no pairing): nothing but the media player and the activity sensor makes sense.
-PLATFORMS_LIMITED: list[Platform] = [Platform.MEDIA_PLAYER, Platform.SENSOR, Platform.BUTTON]
+PLATFORMS_LIMITED: list[Platform] = [
+    Platform.EVENT,
+    Platform.MEDIA_PLAYER,
+    Platform.SENSOR,
+    Platform.BUTTON,
+]
 
 
 def _platforms(entry: SonyBdpConfigEntry) -> list[Platform]:

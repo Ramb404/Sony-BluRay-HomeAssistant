@@ -223,6 +223,23 @@
       "remote": {
         "name": "Fernbedienung"
       }
+    },
+    "event": {
+      "player": {
+        "name": "Ereignisse",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "power_on": "Player eingeschaltet",
+              "power_off": "Player ausgeschaltet",
+              "disc_inserted": "Disc eingelegt",
+              "disc_removed": "Disc entnommen",
+              "content_started": "Disc oder App gestartet",
+              "content_stopped": "Zum Home-Bildschirm zurückgekehrt"
+            }
+          }
+        }
+      }
     }
   }
 }

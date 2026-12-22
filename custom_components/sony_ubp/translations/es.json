@@ -223,6 +223,23 @@
       "remote": {
         "name": "Mando a distancia"
       }
+    },
+    "event": {
+      "player": {
+        "name": "Eventos",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "power_on": "Reproductor encendido",
+              "power_off": "Reproductor apagado",
+              "disc_inserted": "Disco insertado",
+              "disc_removed": "Disco extraído",
+              "content_started": "Disco o aplicación iniciada",
+              "content_stopped": "Vuelta a la pantalla de inicio"
+            }
+          }
+        }
+      }
     }
   }
 }

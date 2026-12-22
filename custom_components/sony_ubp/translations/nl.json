@@ -223,6 +223,23 @@
       "remote": {
         "name": "Afstandsbediening"
       }
+    },
+    "event": {
+      "player": {
+        "name": "Gebeurtenissen",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "power_on": "Speler ingeschakeld",
+              "power_off": "Speler uitgeschakeld",
+              "disc_inserted": "Schijf geplaatst",
+              "disc_removed": "Schijf verwijderd",
+              "content_started": "Schijf of app gestart",
+              "content_stopped": "Teruggekeerd naar het beginscherm"
+            }
+          }
+        }
+      }
     }
   }
 }
