@@ -135,6 +135,8 @@ class SonyBdpCoordinator(DataUpdateCoordinator[SonyBdpData]):
             options.get(CONF_APP_SCAN_INTERVAL, DEFAULT_APP_SCAN_INTERVAL)
         )
         self._running_app: str | None = None
+        # Nothing answered the ping made before the first poll.
+        self.offline_at_startup = False
         self._last_app_scan: float | None = None
         # Kept only for the diagnostics download: what the last failed poll looked like.
         self.last_failure: dict[str, str] | None = None
@@ -206,15 +208,6 @@ class SonyBdpCoordinator(DataUpdateCoordinator[SonyBdpData]):
         It says whether the built-in video player or an app is open. It cannot tell "on" from "in network
         standby", so a player that answers is treated as on.
         """
-        if self.data is None or not self.data.ready:
-            if not await self.client.is_reachable(limited=True, quick_start=self.quick_start):
-                self._running_app = None
-                self.last_failure = {
-                    "time": dt_util.utcnow().isoformat(timespec="seconds"),
-                    "kind": "no_answer_or_other",
-                    "error": "DIAL TCP reachability probe failed",
-                }
-                return SonyBdpData(ready=False)
         dial = await self.client.dial_state()
         if dial is None:
             self._running_app = None
@@ -234,21 +227,19 @@ class SonyBdpCoordinator(DataUpdateCoordinator[SonyBdpData]):
         return SonyBdpData(ready=True, dial_running=dial == "running", app=app)
 
     async def _poll(self) -> SonyBdpData:
+        # At startup only: do not wait on request timeouts for a player that is not there.
+        # Every later poll asks as usual, so a slow player is picked up on the next one.
+        if self.data is None and not await self.client.ping(limited=self.limited):
+            self.offline_at_startup = True
+            self.last_failure = {
+                "time": dt_util.utcnow().isoformat(timespec="seconds"),
+                "kind": "no_answer_or_other",
+                "error": "No answer to the startup ping",
+            }
+            # As after a timed out poll: with Quick Start, silence means unreachable.
+            return SonyBdpData(ready=False, reachable=self.limited or not self.quick_start)
         if self.limited:
             return await self._poll_limited()
-        if self.data is None or not self.data.ready:
-            if not await self.client.is_reachable(
-                limited=False, quick_start=self.quick_start
-            ):
-                self._running_app = None
-                self.last_failure = {
-                    "time": dt_util.utcnow().isoformat(timespec="seconds"),
-                    "kind": "no_answer_or_other",
-                    "error": "CERS/DIAL TCP reachability probe failed"
-                    if self.quick_start
-                    else "CERS TCP reachability probe failed",
-                }
-                return SonyBdpData(ready=False, reachable=not self.quick_start)
         try:
             status = await self.client.get_status()
         except SonyBdpAuthError as err:

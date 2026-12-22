@@ -65,8 +65,10 @@ async def async_setup_entry(hass: HomeAssistant, entry: SonyBdpConfigEntry) -> b
     await coordinator.async_config_entry_first_refresh()
     entry.runtime_data = coordinator
     if coordinator.limited:
-        if coordinator.data and coordinator.data.ready and not entry.data.get(CONF_SKIPPED):
-            # Only probe CERS for the optional notice when the initial DIAL poll found the player.
+        if coordinator.offline_at_startup:
+            # Nothing to ask; drop the notice, as a failed check does.
+            ir.async_delete_issue(hass, DOMAIN, f"full_control_available_{entry.entry_id}")
+        elif not entry.data.get(CONF_SKIPPED):  # a chosen skip is not worth a nag
             await _async_sync_full_control_issue(hass, entry, client)
     else:
         # Paired after limited mode (Reconfigure): the old "full control available" notice is moot.

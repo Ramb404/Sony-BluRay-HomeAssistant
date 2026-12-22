@@ -2097,3 +2097,31 @@ async def test_known_player_only_commands_raise_no_notice_but_still_work(
     assert "`Foo`" in issue.translation_placeholders["commands"]
     assert "PartyOn" not in issue.translation_placeholders["commands"]
     await hass.config_entries.async_unload(entry.entry_id)
+
+
+@pytest.mark.parametrize(
+    ("limited", "quick_start", "reachable"),
+    [(False, False, True), (False, True, False), (True, False, True), (True, True, True)],
+)
+async def test_silent_player_is_not_queried_at_startup(
+    hass: HomeAssistant, mock_player: MockPlayer, limited: bool, quick_start: bool, reachable: bool
+) -> None:
+    entry = make_entry(options={CONF_QUICK_START: quick_start})
+    entry.add_to_hass(hass)
+    if limited:
+        hass.config_entries.async_update_entry(entry, data={**entry.data, CONF_LIMITED: True})
+    ping = AsyncMock(return_value=False)
+    with patch("custom_components.sony_ubp.client.SonyBdpClient.ping", ping):
+        assert await hass.config_entries.async_setup(entry.entry_id)
+        await hass.async_block_till_done()
+        assert mock_player.requests == []
+        coordinator = entry.runtime_data
+        assert coordinator.data.ready is False
+        assert coordinator.data.reachable is reachable
+
+        # Later polls do not ping: they ask the player, and find it once it is there.
+        await refresh(hass, entry)
+        assert ping.await_count == 1
+        assert coordinator.data.ready is True
+    await hass.config_entries.async_unload(entry.entry_id)
+    await hass.async_block_till_done()

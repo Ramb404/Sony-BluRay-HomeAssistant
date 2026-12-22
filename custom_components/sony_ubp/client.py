@@ -31,7 +31,8 @@ from .const import (
 _LOGGER = logging.getLogger(__name__)
 
 REQUEST_TIMEOUT = 5.0
-PROBE_TIMEOUT = 2.0
+# Per attempt of the startup ping. Long enough for TCP to resend a lost first packet (after 1 s).
+PING_TIMEOUT = 1.5
 # Ports seen on Sony BDP-CE players (see docs/protocol.md), probed only for diagnostics.
 DIAGNOSTIC_PORTS = (50001, 50002, 50004, 50201, 50202, 52323, 54400, 10000)
 IRCC_SERVICE = "urn:schemas-sony-com:service:IRCC:1"
@@ -245,50 +246,27 @@ class SonyBdpClient:
         self.pin = pin
         self._lock = asyncio.Lock()
 
-    async def _tcp_open(self, port: int, timeout: float = PROBE_TIMEOUT) -> bool:
-        """Return whether a TCP port accepts a connection, without sending application data."""
-        writer = None
-        try:
-            async with asyncio.timeout(timeout):
-                _, writer = await asyncio.open_connection(self.host, port)
-            return True
-        except (OSError, TimeoutError):
-            return False
-        finally:
-            if writer is not None:
-                writer.close()
-                try:
-                    await writer.wait_closed()
-                except OSError:
-                    pass
+    async def ping(self, *, limited: bool = False) -> bool:
+        """Whether anything at the player's address answers, tried twice before giving up.
 
-    async def is_reachable(
-        self, *, limited: bool = False, quick_start: bool = False
-    ) -> bool:
-        """Fast network check used before expensive HTTP polls after an offline result.
-
-        Limited mode relies only on DIAL. Paired mode checks CERS; with Quick Start
-        enabled either CERS or DIAL is enough because standby may leave DIAL available.
+        This opens a TCP connection and sends nothing (an ICMP ping can need extra permissions).
+        A refused connection counts as an answer: the player is there, as in Quick Start standby.
+        Limited mode only ever talks to the app launcher; otherwise the second try uses it, because
+        it stays open in standby.
         """
-        if limited:
-            return await self._tcp_open(PORT_DIAL)
-        if not quick_start:
-            return await self._tcp_open(PORT_CERS)
-
-        probes = {
-            asyncio.create_task(self._tcp_open(PORT_CERS)),
-            asyncio.create_task(self._tcp_open(PORT_DIAL)),
-        }
-        try:
-            for probe in asyncio.as_completed(probes):
-                if await probe:
+        ports = (PORT_DIAL, PORT_DIAL) if limited else (PORT_CERS, PORT_DIAL)
+        async with self._lock:  # one connection at a time, like every other request
+            for port in ports:
+                try:
+                    async with asyncio.timeout(PING_TIMEOUT):
+                        _, writer = await asyncio.open_connection(self.host, port)
+                except ConnectionRefusedError:
                     return True
-            return False
-        finally:
-            for probe in probes:
-                if not probe.done():
-                    probe.cancel()
-            await asyncio.gather(*probes, return_exceptions=True)
+                except (OSError, TimeoutError):
+                    continue
+                writer.close()
+                return True
+        return False
 
     # ------------------------------------------------------------------ plumbing
 
