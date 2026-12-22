@@ -637,6 +637,23 @@ async def test_device_triggers_are_listed_and_work(
     assert len(calls) == 1
 
 
+async def test_event_entity_reports_player_changes(
+    hass: HomeAssistant, mock_player: MockPlayer, setup
+) -> None:
+    event = entity_id(hass, "event", "events")
+    assert hass.states.get(event).state == "unknown"
+
+    mock_player.disc = UHD
+    await refresh(hass, setup)
+    attributes = hass.states.get(event).attributes
+    assert attributes["event_type"] == "disc_inserted"
+    assert attributes["disc_format"] == "UHD BD-ROM"
+
+    mock_player.on = False
+    await refresh(hass, setup)
+    assert hass.states.get(event).attributes["event_type"] == "power_off"
+
+
 # --------------------------------------------------------------------- state
 
 
@@ -2106,20 +2123,3 @@ async def test_known_player_only_commands_raise_no_notice_but_still_work(
     assert "`Foo`" in issue.translation_placeholders["commands"]
     assert "PartyOn" not in issue.translation_placeholders["commands"]
     await hass.config_entries.async_unload(entry.entry_id)
-
-
-async def test_event_entity_reports_player_changes(
-    hass: HomeAssistant, mock_player: MockPlayer, setup
-) -> None:
-    event = entity_id(hass, "event", "events")
-    assert hass.states.get(event).state == "unknown"
-
-    mock_player.disc = UHD
-    await refresh(hass, setup)
-    attributes = hass.states.get(event).attributes
-    assert attributes["event_type"] == "disc_inserted"
-    assert attributes["disc_format"] == "UHD BD-ROM"
-
-    mock_player.on = False
-    await refresh(hass, setup)
-    assert hass.states.get(event).attributes["event_type"] == "power_off"
