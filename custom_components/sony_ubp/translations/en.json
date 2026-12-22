@@ -224,5 +224,15 @@
         "name": "Remote"
       }
     }
+  },
+  "triggers": {
+    "disc_inserted": {
+      "name": "Disc inserted",
+      "description": "Triggers when a disc is inserted into the player."
+    },
+    "disc_removed": {
+      "name": "Disc removed",
+      "description": "Triggers when a disc is removed from the player."
+    }
   }
 }

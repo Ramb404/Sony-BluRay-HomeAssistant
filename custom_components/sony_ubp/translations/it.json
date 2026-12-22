@@ -224,5 +224,15 @@
         "name": "Telecomando"
       }
     }
+  },
+  "triggers": {
+    "disc_inserted": {
+      "name": "Disco inserito",
+      "description": "Si attiva quando un disco viene inserito nel lettore."
+    },
+    "disc_removed": {
+      "name": "Disco rimosso",
+      "description": "Si attiva quando un disco viene rimosso dal lettore."
+    }
   }
 }

@@ -224,5 +224,15 @@
         "name": "Fernbedienung"
       }
     }
+  },
+  "triggers": {
+    "disc_inserted": {
+      "name": "Disc eingelegt",
+      "description": "Löst aus, wenn eine Disc in den Player eingelegt wird."
+    },
+    "disc_removed": {
+      "name": "Disc entnommen",
+      "description": "Löst aus, wenn eine Disc aus dem Player entnommen wird."
+    }
   }
 }

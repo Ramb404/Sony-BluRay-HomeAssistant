@@ -21,6 +21,7 @@ from homeassistant.helpers import entity_registry as er
 from homeassistant.setup import async_setup_component
 from homeassistant.helpers.service_info.ssdp import SsdpServiceInfo
 
+from custom_components.sony_ubp import trigger
 from custom_components.sony_ubp.config_flow import MANUAL_CHOICE
 from custom_components.sony_ubp.client import (
     InvalidVideoError,
@@ -100,6 +101,15 @@ def entity_id(hass: HomeAssistant, platform: str, key: str) -> str:
     found = er.async_get(hass).async_get_entity_id(platform, DOMAIN, f"{MAC}_{key}")
     assert found is not None, f"{platform} {key} missing"
     return found
+
+
+def find_device(hass: HomeAssistant):
+    """The player's device (the lookup changed in newer Home Assistant versions)."""
+    (entry,) = hass.config_entries.async_entries(DOMAIN)
+    registry = dr.async_get(hass)
+    if hasattr(registry, "async_get_device_by_identifier"):
+        return registry.async_get_device_by_identifier((DOMAIN, MAC), entry.entry_id)
+    return registry.async_get_device(identifiers={(DOMAIN, MAC)})
 
 
 async def refresh(hass: HomeAssistant, entry) -> None:
@@ -591,7 +601,7 @@ async def test_player_events_fire_on_changes(
 async def test_device_triggers_are_listed_and_work(
     hass: HomeAssistant, mock_player: MockPlayer, setup
 ) -> None:
-    device = dr.async_get(hass).async_get_device(identifiers={(DOMAIN, MAC)})
+    device = find_device(hass)
     assert device is not None
 
     triggers = await async_get_device_automations(
@@ -626,6 +636,66 @@ async def test_device_triggers_are_listed_and_work(
     await refresh(hass, setup)
     await hass.async_block_till_done()
     assert len(calls) == 1
+
+
+async def media_player_triggers(hass: HomeAssistant):
+    from homeassistant.components.media_player.trigger import async_get_triggers
+
+    return await async_get_triggers(hass)
+
+
+@pytest.mark.skipif(not trigger.SUPPORTED, reason="needs the newer trigger API")
+async def test_triggers_offered_on_the_existing_entities(
+    hass: HomeAssistant, mock_player: MockPlayer, setup
+) -> None:
+    device_id = find_device(hass).id
+    calls = async_mock_service(hass, "test", "automation")
+    keys = [
+        f"{DOMAIN}.disc_inserted",
+        f"{DOMAIN}.disc_removed",
+    ]
+    # Home Assistant's own media player triggers; some arrived later than the trigger API.
+    offered = {f"media_player.{name}" for name in await media_player_triggers(hass)}
+    if "media_player.started_playing" not in offered:
+        offered = set()  # the earlier versions of these also need options; only ours are checked there
+    keys += sorted(offered & {f"media_player.{n}" for n in ("turned_on", "turned_off", "started_playing", "stopped_playing")})
+    assert await async_setup_component(
+        hass,
+        "automation",
+        {
+            "automation": [
+                {
+                    "alias": key,
+                    "triggers": {"trigger": key, "target": {"device_id": device_id}},
+                    "actions": {"action": "test.automation", "data": {"key": key}},
+                }
+                for key in keys
+            ]
+        },
+    )
+    await hass.async_block_till_done()
+
+    async def fired() -> list[str]:
+        calls.clear()
+        await refresh(hass, setup)
+        await hass.async_block_till_done()
+        return sorted(call.data["key"] for call in calls)
+
+    def only(key: str) -> list[str]:
+        return [key] if key in keys else []
+
+    mock_player.disc = UHD
+    assert await fired() == [f"{DOMAIN}.disc_inserted"]
+    mock_player.viewing = True
+    assert await fired() == only("media_player.started_playing")
+    mock_player.viewing = False
+    assert await fired() == only("media_player.stopped_playing")
+    mock_player.disc = None
+    assert await fired() == [f"{DOMAIN}.disc_removed"]
+    mock_player.on = False
+    assert await fired() == only("media_player.turned_off")
+    mock_player.on = True
+    assert await fired() == only("media_player.turned_on")
 
 
 # --------------------------------------------------------------------- state
@@ -1204,7 +1274,7 @@ async def test_existing_entry_gets_generation_and_device_version(
     await hass.async_block_till_done()
 
     assert entry.data[CONF_GENERATION] == "2017"
-    device = dr.async_get(hass).async_get_device(identifiers={(DOMAIN, MAC)})
+    device = find_device(hass)
     assert device.hw_version == "2017"
     assert device.model == "UBP-X700"
 
@@ -1343,7 +1413,7 @@ async def test_wol_mac_follows_the_player_but_identity_stays(
     assert entry.data[CONF_MAC] == MAC  # the player says its address is MAC
     assert entry.runtime_data.mac == MAC
     assert entry.unique_id == MAC  # identity untouched
-    device = dr.async_get(hass).async_get_device(identifiers={(DOMAIN, MAC)})
+    device = find_device(hass)
     assert device is not None
 
 
