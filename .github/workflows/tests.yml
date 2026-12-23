@@ -14,12 +14,18 @@ jobs:
         include:
           - name: latest Home Assistant
             requirements: requirements_test.txt
+            python: "3.14"
           - name: minimum Home Assistant 2025.3.0
             requirements: requirements_test_minimum.txt
+            python: "3.13"
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
         with:
-          python-version: "3.13"
+          python-version: ${{ matrix.python }}
       - run: pip install -r ${{ matrix.requirements }}
+      # pip picks the newest habluetooth, which can be ahead of the one this Home Assistant works with.
+      - run: |
+          constraints="$(python -c 'import homeassistant, pathlib; print(pathlib.Path(homeassistant.__file__).parent / "package_constraints.txt")')"
+          pip install "$(grep '^habluetooth==' "$constraints")"
       - run: pytest

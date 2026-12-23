@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- The diagnostics download now shows the open app, whether the player is in limited mode, and the remote commands the player lists.
 - *Disc inserted* and *Disc removed* show up when you add a trigger for the player in newer Home Assistant versions. No new entities.
 - Replaced a device lookup that stops working in Home Assistant 2027.8.
 - Changing options no longer uses a reload method that Home Assistant is retiring (it warned "This will stop working in Home Assistant 2026.12.0"). Renaming the player's entry no longer reloads it on newer versions.

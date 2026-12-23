@@ -1105,6 +1105,10 @@ async def test_diagnostics_redacts_secrets(hass: HomeAssistant, mock_player: Moc
     assert "1234" not in text and "test-client" not in text and "127.0.0.1" not in text
     assert diag["data"]["ready"] is True
     assert "Netflix" in diag["apps"]
+    assert diag["limited_mode"] is False
+    assert diag["data"]["app"] is None
+    assert diag["player_commands"] == setup.runtime_data.player_commands != {}
+    assert diag["added_commands"] == sorted(setup.runtime_data.extra_commands)
 
 
 async def test_flow_pairing_busy_player_is_reported_as_busy(
