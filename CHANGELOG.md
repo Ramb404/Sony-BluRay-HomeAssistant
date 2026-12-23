@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- A limited-mode player's IP address is now followed when it changes, if *auto discovery* is ticked in its options. No new entities.
 - The diagnostics download now shows the open app, whether the player is in limited mode, and the remote commands the player lists.
 - *Disc inserted* and *Disc removed* show up when you add a trigger for the player in newer Home Assistant versions. No new entities.
 - Replaced a device lookup that stops working in Home Assistant 2027.8.

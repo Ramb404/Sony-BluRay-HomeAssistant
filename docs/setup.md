@@ -57,6 +57,12 @@ Setup starts with a **Find the player automatically** switch, on by default.
 - **Off:** you type the IP address yourself, and the address is never changed automatically.
 
 A player can also appear on its own under *Devices & services > Discovered*; use **Ignore** there to hide it.
+A **limited-mode** player is not found by this search. With the switch on in its options, Home Assistant instead
+recognises its network card (MAC address) when the player asks the router for an address, and updates the stored IP
+address. This needs Home Assistant's DHCP discovery to see the player on the network, and the address the player
+reports for Wake-on-LAN to be the one it connects with. If you set the player up by typing its address, the switch is
+off: tick it in the options. A DHCP reservation in your router is still the surest choice.
+
 You can change the switch later in the integration's options. Discovery uses SSDP, so Home Assistant needs to be on the
 same network segment and the player needs to be on. If nothing is found you are offered manual entry.
 

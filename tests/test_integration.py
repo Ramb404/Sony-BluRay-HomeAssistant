@@ -8,12 +8,13 @@ import pytest
 from pytest_homeassistant_custom_component.common import MockConfigEntry, async_mock_service
 
 from homeassistant import config_entries
-from homeassistant.config_entries import SOURCE_SSDP, SOURCE_USER, ConfigEntryState
+from homeassistant.config_entries import SOURCE_DHCP, SOURCE_SSDP, SOURCE_USER, ConfigEntryState
 from homeassistant.components.device_automation import (
     DeviceAutomationType,
     async_get_device_automations,
 )
 from homeassistant.const import CONF_HOST, CONF_TYPE
+from homeassistant.helpers.service_info.dhcp import DhcpServiceInfo
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.data_entry_flow import FlowResultType
 from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
@@ -2201,3 +2202,36 @@ async def test_reloads_once_without_a_deprecated_listener(
     assert setup.runtime_data is not before
     assert setup.runtime_data.update_interval.total_seconds() == 33
     assert "update listener" not in caplog.text
+
+
+# ---------------------------------------------------------------- following a limited player's address
+
+
+@pytest.mark.parametrize(
+    ("limited", "auto", "seen_mac", "follows"),
+    [
+        (True, True, MAC, True),
+        (True, False, MAC, False),  # "auto discovery" off: the typed address is kept
+        (False, True, MAC, False),  # full-control players are followed by SSDP
+        (True, True, "00:11:22:33:44:55", False),
+    ],
+)
+async def test_dhcp_follows_a_limited_players_address(
+    hass: HomeAssistant, mock_player: MockPlayer, limited: bool, auto: bool, seen_mac: str, follows: bool
+) -> None:
+    entry = make_entry(options={CONF_AUTO_DISCOVERY: auto, CONF_QUICK_START: False})
+    entry.add_to_hass(hass)
+    if limited:
+        hass.config_entries.async_update_entry(entry, data={**entry.data, CONF_LIMITED: True})
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    result = await hass.config_entries.flow.async_init(
+        DOMAIN,
+        context={"source": SOURCE_DHCP},
+        data=DhcpServiceInfo(ip="127.0.0.2", hostname="player", macaddress=seen_mac.replace(":", "").lower()),
+    )
+    await hass.async_block_till_done(wait_background_tasks=True)
+    assert result["type"] is FlowResultType.ABORT
+    assert entry.data[CONF_HOST] == ("127.0.0.2" if follows else "127.0.0.1")
+    await hass.config_entries.async_unload(entry.entry_id)
+    await hass.async_block_till_done()
