@@ -224,5 +224,15 @@
         "name": "Controle remoto"
       }
     }
+  },
+  "triggers": {
+    "disc_inserted": {
+      "name": "Disco inserido",
+      "description": "É acionado quando um disco é inserido no player."
+    },
+    "disc_removed": {
+      "name": "Disco removido",
+      "description": "É acionado quando um disco é removido do player."
+    }
   }
 }

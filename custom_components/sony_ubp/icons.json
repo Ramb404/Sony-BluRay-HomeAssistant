@@ -1,0 +1,6 @@
+{
+  "triggers": {
+    "disc_inserted": { "trigger": "mdi:disc" },
+    "disc_removed": { "trigger": "mdi:eject" }
+  }
+}

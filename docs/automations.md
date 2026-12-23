@@ -1,5 +1,10 @@
 # Automations
 
+**Home Assistant 2026 and newer:** choose *Add trigger* and pick your player. Use the media player's *turned on*,
+*turned off*, *started playing* and *stopped playing* triggers for power and content, and *Disc inserted* and
+*Disc removed* for the disc. The device triggers described below are then found under *By type > Generic: Device*,
+and existing automations that use them keep working.
+
 The player offers **device triggers**. They add no entities. In the automation editor, choose *Device* as the trigger type, pick your
 player, and choose one of the events below from the list. Events are noticed when the integration polls the player, so they can arrive a
 few seconds after the change (see [polling](polling.md)). Nothing fires for the state the player was already in when Home Assistant

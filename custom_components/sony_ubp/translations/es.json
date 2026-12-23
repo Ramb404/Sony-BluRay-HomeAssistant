@@ -224,5 +224,15 @@
         "name": "Mando a distancia"
       }
     }
+  },
+  "triggers": {
+    "disc_inserted": {
+      "name": "Disco insertado",
+      "description": "Se activa cuando se inserta un disco en el reproductor."
+    },
+    "disc_removed": {
+      "name": "Disco extraído",
+      "description": "Se activa cuando se extrae un disco del reproductor."
+    }
   }
 }

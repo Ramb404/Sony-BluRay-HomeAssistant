@@ -224,5 +224,15 @@
         "name": "Afstandsbediening"
       }
     }
+  },
+  "triggers": {
+    "disc_inserted": {
+      "name": "Schijf geplaatst",
+      "description": "Wordt geactiveerd wanneer een disc in de speler wordt geplaatst."
+    },
+    "disc_removed": {
+      "name": "Schijf verwijderd",
+      "description": "Wordt geactiveerd wanneer een disc uit de speler wordt verwijderd."
+    }
   }
 }

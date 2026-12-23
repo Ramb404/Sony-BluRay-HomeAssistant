@@ -7,6 +7,7 @@ from unittest.mock import AsyncMock, patch
 import pytest
 from pytest_homeassistant_custom_component.common import MockConfigEntry, async_mock_service
 
+from homeassistant import config_entries
 from homeassistant.config_entries import SOURCE_SSDP, SOURCE_USER, ConfigEntryState
 from homeassistant.components.device_automation import (
     DeviceAutomationType,
@@ -21,6 +22,7 @@ from homeassistant.helpers import entity_registry as er
 from homeassistant.setup import async_setup_component
 from homeassistant.helpers.service_info.ssdp import SsdpServiceInfo
 
+from custom_components.sony_ubp import trigger
 from custom_components.sony_ubp.config_flow import MANUAL_CHOICE
 from custom_components.sony_ubp.client import (
     InvalidVideoError,
@@ -100,6 +102,22 @@ def entity_id(hass: HomeAssistant, platform: str, key: str) -> str:
     found = er.async_get(hass).async_get_entity_id(platform, DOMAIN, f"{MAC}_{key}")
     assert found is not None, f"{platform} {key} missing"
     return found
+
+
+def find_device(hass: HomeAssistant):
+    """The player's device (the lookup changed in newer Home Assistant versions)."""
+    (entry,) = hass.config_entries.async_entries(DOMAIN)
+    registry = dr.async_get(hass)
+    if hasattr(registry, "async_get_device_by_identifier"):
+        return registry.async_get_device_by_identifier((DOMAIN, MAC), entry.entry_id)
+    return registry.async_get_device(identifiers={(DOMAIN, MAC)})
+
+
+def set_options(hass: HomeAssistant, entry, options) -> None:
+    """Change options and reload, as the options and repair flows do."""
+    hass.config_entries.async_update_entry(entry, options=options)
+    if hasattr(config_entries, "OptionsFlowWithReload") and entry.state is ConfigEntryState.LOADED:
+        hass.config_entries.async_schedule_reload(entry.entry_id)
 
 
 async def refresh(hass: HomeAssistant, entry) -> None:
@@ -591,7 +609,7 @@ async def test_player_events_fire_on_changes(
 async def test_device_triggers_are_listed_and_work(
     hass: HomeAssistant, mock_player: MockPlayer, setup
 ) -> None:
-    device = dr.async_get(hass).async_get_device(identifiers={(DOMAIN, MAC)})
+    device = find_device(hass)
     assert device is not None
 
     triggers = await async_get_device_automations(
@@ -626,6 +644,66 @@ async def test_device_triggers_are_listed_and_work(
     await refresh(hass, setup)
     await hass.async_block_till_done()
     assert len(calls) == 1
+
+
+async def media_player_triggers(hass: HomeAssistant):
+    from homeassistant.components.media_player.trigger import async_get_triggers
+
+    return await async_get_triggers(hass)
+
+
+@pytest.mark.skipif(not trigger.SUPPORTED, reason="needs the newer trigger API")
+async def test_triggers_offered_on_the_existing_entities(
+    hass: HomeAssistant, mock_player: MockPlayer, setup
+) -> None:
+    device_id = find_device(hass).id
+    calls = async_mock_service(hass, "test", "automation")
+    keys = [
+        f"{DOMAIN}.disc_inserted",
+        f"{DOMAIN}.disc_removed",
+    ]
+    # Home Assistant's own media player triggers; some arrived later than the trigger API.
+    offered = {f"media_player.{name}" for name in await media_player_triggers(hass)}
+    if "media_player.started_playing" not in offered:
+        offered = set()  # the earlier versions of these also need options; only ours are checked there
+    keys += sorted(offered & {f"media_player.{n}" for n in ("turned_on", "turned_off", "started_playing", "stopped_playing")})
+    assert await async_setup_component(
+        hass,
+        "automation",
+        {
+            "automation": [
+                {
+                    "alias": key,
+                    "triggers": {"trigger": key, "target": {"device_id": device_id}},
+                    "actions": {"action": "test.automation", "data": {"key": key}},
+                }
+                for key in keys
+            ]
+        },
+    )
+    await hass.async_block_till_done()
+
+    async def fired() -> list[str]:
+        calls.clear()
+        await refresh(hass, setup)
+        await hass.async_block_till_done()
+        return sorted(call.data["key"] for call in calls)
+
+    def only(key: str) -> list[str]:
+        return [key] if key in keys else []
+
+    mock_player.disc = UHD
+    assert await fired() == [f"{DOMAIN}.disc_inserted"]
+    mock_player.viewing = True
+    assert await fired() == only("media_player.started_playing")
+    mock_player.viewing = False
+    assert await fired() == only("media_player.stopped_playing")
+    mock_player.disc = None
+    assert await fired() == [f"{DOMAIN}.disc_removed"]
+    mock_player.on = False
+    assert await fired() == only("media_player.turned_off")
+    mock_player.on = True
+    assert await fired() == only("media_player.turned_on")
 
 
 # --------------------------------------------------------------------- state
@@ -950,14 +1028,14 @@ async def test_diagnostic_sensors_follow_the_option(
 ) -> None:
     registry = er.async_get(hass)
 
-    hass.config_entries.async_update_entry(setup, options={**setup.options, "show_diagnostic_sensors": True})
+    set_options(hass, setup, {**setup.options, "show_diagnostic_sensors": True})
     await hass.async_block_till_done()
     for key in ("cers_viewing", "dial_running"):
         eid = entity_id(hass, "binary_sensor", key)
         assert registry.async_get(eid).disabled_by is None
         assert hass.states.get(eid) is not None
 
-    hass.config_entries.async_update_entry(setup, options={**setup.options, "show_diagnostic_sensors": False})
+    set_options(hass, setup, {**setup.options, "show_diagnostic_sensors": False})
     await hass.async_block_till_done()
     for unique_id in diagnostic_unique_ids():
         assert registry.async_get_entity_id("binary_sensor", DOMAIN, unique_id) is None
@@ -999,7 +1077,7 @@ async def test_existing_players_lose_the_diagnostic_sensors_until_the_option_is_
         assert registry.async_get_entity_id("binary_sensor", DOMAIN, unique_id) is None
 
     # Turning the option on brings them back, enabled.
-    hass.config_entries.async_update_entry(entry, options={"show_diagnostic_sensors": True})
+    set_options(hass, entry, {"show_diagnostic_sensors": True})
     await hass.async_block_till_done()
     for key in ("cers_viewing", "dial_running"):
         eid = entity_id(hass, "binary_sensor", key)
@@ -1204,7 +1282,7 @@ async def test_existing_entry_gets_generation_and_device_version(
     await hass.async_block_till_done()
 
     assert entry.data[CONF_GENERATION] == "2017"
-    device = dr.async_get(hass).async_get_device(identifiers={(DOMAIN, MAC)})
+    device = find_device(hass)
     assert device.hw_version == "2017"
     assert device.model == "UBP-X700"
 
@@ -1343,7 +1421,7 @@ async def test_wol_mac_follows_the_player_but_identity_stays(
     assert entry.data[CONF_MAC] == MAC  # the player says its address is MAC
     assert entry.runtime_data.mac == MAC
     assert entry.unique_id == MAC  # identity untouched
-    device = dr.async_get(hass).async_get_device(identifiers={(DOMAIN, MAC)})
+    device = find_device(hass)
     assert device is not None
 
 
@@ -1941,12 +2019,19 @@ async def test_reconfigure_pairing_explains_when_the_control_ports_are_still_clo
 
 
 async def test_reconfigure_of_a_normal_player_goes_straight_to_the_address(
-    hass: HomeAssistant, mock_player: MockPlayer, setup
+    hass: HomeAssistant, mock_player: MockPlayer, setup, caplog: pytest.LogCaptureFixture
 ) -> None:
     result = await hass.config_entries.flow.async_init(
         DOMAIN, context={"source": "reconfigure", "entry_id": setup.entry_id}
     )
     assert result["type"] is FlowResultType.FORM and result["step_id"] == "reconfigure_address"
+    before = setup.runtime_data
+    result = await hass.config_entries.flow.async_configure(result["flow_id"], {CONF_HOST: "127.0.0.1"})
+    await hass.async_block_till_done(wait_background_tasks=True)
+    assert result["type"] is FlowResultType.ABORT and result["reason"] == "reconfigure_successful"
+    assert setup.runtime_data is not before
+    if hasattr(config_entries, "OptionsFlowWithReload"):
+        assert "update listener" not in caplog.text
 
 
 async def test_limited_turn_on_sends_wake_on_lan_even_when_the_launcher_answers(
@@ -1981,7 +2066,7 @@ async def test_limited_players_get_a_wake_button_only_with_quick_start(
 
     assert buttons() == []  # Quick Start is off
 
-    hass.config_entries.async_update_entry(entry, options={**entry.options, CONF_QUICK_START: True})
+    set_options(hass, entry, {**entry.options, CONF_QUICK_START: True})
     await hass.async_block_till_done()
     [button] = buttons()  # only Wake, no Eject, Home or Top menu
     assert button.unique_id.endswith("_wake")
@@ -1991,7 +2076,7 @@ async def test_limited_players_get_a_wake_button_only_with_quick_start(
         await hass.services.async_call("button", "press", {"entity_id": button.entity_id}, blocking=True)
         wake.assert_awaited_once()
 
-    hass.config_entries.async_update_entry(entry, options={**entry.options, CONF_QUICK_START: False})
+    set_options(hass, entry, {**entry.options, CONF_QUICK_START: False})
     await hass.async_block_till_done()
     assert buttons() == []
     await unload_all(hass)
@@ -2125,3 +2210,18 @@ async def test_silent_player_is_not_queried_at_startup(
         assert coordinator.data.ready is True
     await hass.config_entries.async_unload(entry.entry_id)
     await hass.async_block_till_done()
+
+
+async def test_reloads_once_without_a_deprecated_listener(
+    hass: HomeAssistant, mock_player: MockPlayer, setup, caplog: pytest.LogCaptureFixture
+) -> None:
+    newer = hasattr(config_entries, "OptionsFlowWithReload")
+    assert bool(setup.update_listeners) is not newer
+    before = setup.runtime_data
+    result = await hass.config_entries.options.async_init(setup.entry_id)
+    result = await hass.config_entries.options.async_configure(result["flow_id"], {"scan_interval_on": 33, "advanced": {}})
+    await hass.async_block_till_done(wait_background_tasks=True)
+    assert result["type"] == "create_entry"
+    assert setup.runtime_data is not before
+    assert setup.runtime_data.update_interval.total_seconds() == 33
+    assert "update listener" not in caplog.text

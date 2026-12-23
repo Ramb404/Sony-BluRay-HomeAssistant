@@ -224,5 +224,15 @@
         "name": "Télécommande"
       }
     }
+  },
+  "triggers": {
+    "disc_inserted": {
+      "name": "Disque inséré",
+      "description": "Se déclenche lorsqu'un disque est inséré dans le lecteur."
+    },
+    "disc_removed": {
+      "name": "Disque retiré",
+      "description": "Se déclenche lorsqu'un disque est retiré du lecteur."
+    }
   }
 }

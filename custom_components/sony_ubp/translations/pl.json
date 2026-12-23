@@ -224,5 +224,15 @@
         "name": "Pilot"
       }
     }
+  },
+  "triggers": {
+    "disc_inserted": {
+      "name": "Włożono płytę",
+      "description": "Uruchamia się po włożeniu płyty do odtwarzacza."
+    },
+    "disc_removed": {
+      "name": "Wyjęto płytę",
+      "description": "Uruchamia się po wyjęciu płyty z odtwarzacza."
+    }
   }
 }
