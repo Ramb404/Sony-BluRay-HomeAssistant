@@ -3,6 +3,10 @@ name: Tests
 on:
   push:
   pull_request:
+  # Mondays, so a new Home Assistant release that breaks something shows up without a code change.
+  schedule:
+    - cron: "17 14 * * 1"
+  workflow_dispatch:
 
 jobs:
   pytest:
