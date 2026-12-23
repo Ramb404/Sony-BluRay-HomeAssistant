@@ -2,9 +2,7 @@
 
 [Documentation index](README.md) · [Project README](../README.md)
 
-What the integration talks to, and what was observed on players (a **UBP-X700** and a **BDP-S3700**, which behave the same for everything tried). The original
-protocol write-up this work started from is
-[kevinclark/sony-bdp-ip](https://github.com/kevinclark/sony-bdp-ip/blob/main/docs/PROTOCOL.md).
+What the integration talks to, and what was observed on players (a **UBP-X700** and a **BDP-S3700**, which behave the same for everything tried).
 
 ## Interfaces used
 
