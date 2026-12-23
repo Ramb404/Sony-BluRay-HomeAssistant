@@ -1,0 +1,8 @@
+.disc_trigger: &disc_trigger
+  target:
+    entity:
+      integration: sony_ubp
+      domain: media_player
+
+disc_inserted: *disc_trigger
+disc_removed: *disc_trigger

@@ -224,5 +224,15 @@
         "name": "遥控器"
       }
     }
+  },
+  "triggers": {
+    "disc_inserted": {
+      "name": "已放入光盘",
+      "description": "当光盘插入播放器时触发。"
+    },
+    "disc_removed": {
+      "name": "已取出光盘",
+      "description": "当光盘从播放器取出时触发。"
+    }
   }
 }
