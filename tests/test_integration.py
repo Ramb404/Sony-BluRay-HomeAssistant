@@ -7,6 +7,7 @@ from unittest.mock import AsyncMock, patch
 import pytest
 from pytest_homeassistant_custom_component.common import MockConfigEntry, async_mock_service
 
+from homeassistant import config_entries
 from homeassistant.config_entries import SOURCE_SSDP, SOURCE_USER, ConfigEntryState
 from homeassistant.components.device_automation import (
     DeviceAutomationType,
@@ -110,6 +111,13 @@ def find_device(hass: HomeAssistant):
     if hasattr(registry, "async_get_device_by_identifier"):
         return registry.async_get_device_by_identifier((DOMAIN, MAC), entry.entry_id)
     return registry.async_get_device(identifiers={(DOMAIN, MAC)})
+
+
+def set_options(hass: HomeAssistant, entry, options) -> None:
+    """Change options and reload, as the options and repair flows do."""
+    hass.config_entries.async_update_entry(entry, options=options)
+    if hasattr(config_entries, "OptionsFlowWithReload") and entry.state is ConfigEntryState.LOADED:
+        hass.config_entries.async_schedule_reload(entry.entry_id)
 
 
 async def refresh(hass: HomeAssistant, entry) -> None:
@@ -1020,14 +1028,14 @@ async def test_diagnostic_sensors_follow_the_option(
 ) -> None:
     registry = er.async_get(hass)
 
-    hass.config_entries.async_update_entry(setup, options={**setup.options, "show_diagnostic_sensors": True})
+    set_options(hass, setup, {**setup.options, "show_diagnostic_sensors": True})
     await hass.async_block_till_done()
     for key in ("cers_viewing", "dial_running"):
         eid = entity_id(hass, "binary_sensor", key)
         assert registry.async_get(eid).disabled_by is None
         assert hass.states.get(eid) is not None
 
-    hass.config_entries.async_update_entry(setup, options={**setup.options, "show_diagnostic_sensors": False})
+    set_options(hass, setup, {**setup.options, "show_diagnostic_sensors": False})
     await hass.async_block_till_done()
     for unique_id in diagnostic_unique_ids():
         assert registry.async_get_entity_id("binary_sensor", DOMAIN, unique_id) is None
@@ -1069,7 +1077,7 @@ async def test_existing_players_lose_the_diagnostic_sensors_until_the_option_is_
         assert registry.async_get_entity_id("binary_sensor", DOMAIN, unique_id) is None
 
     # Turning the option on brings them back, enabled.
-    hass.config_entries.async_update_entry(entry, options={"show_diagnostic_sensors": True})
+    set_options(hass, entry, {"show_diagnostic_sensors": True})
     await hass.async_block_till_done()
     for key in ("cers_viewing", "dial_running"):
         eid = entity_id(hass, "binary_sensor", key)
@@ -2011,12 +2019,19 @@ async def test_reconfigure_pairing_explains_when_the_control_ports_are_still_clo
 
 
 async def test_reconfigure_of_a_normal_player_goes_straight_to_the_address(
-    hass: HomeAssistant, mock_player: MockPlayer, setup
+    hass: HomeAssistant, mock_player: MockPlayer, setup, caplog: pytest.LogCaptureFixture
 ) -> None:
     result = await hass.config_entries.flow.async_init(
         DOMAIN, context={"source": "reconfigure", "entry_id": setup.entry_id}
     )
     assert result["type"] is FlowResultType.FORM and result["step_id"] == "reconfigure_address"
+    before = setup.runtime_data
+    result = await hass.config_entries.flow.async_configure(result["flow_id"], {CONF_HOST: "127.0.0.1"})
+    await hass.async_block_till_done(wait_background_tasks=True)
+    assert result["type"] is FlowResultType.ABORT and result["reason"] == "reconfigure_successful"
+    assert setup.runtime_data is not before
+    if hasattr(config_entries, "OptionsFlowWithReload"):
+        assert "update listener" not in caplog.text
 
 
 async def test_limited_turn_on_sends_wake_on_lan_even_when_the_launcher_answers(
@@ -2051,7 +2066,7 @@ async def test_limited_players_get_a_wake_button_only_with_quick_start(
 
     assert buttons() == []  # Quick Start is off
 
-    hass.config_entries.async_update_entry(entry, options={**entry.options, CONF_QUICK_START: True})
+    set_options(hass, entry, {**entry.options, CONF_QUICK_START: True})
     await hass.async_block_till_done()
     [button] = buttons()  # only Wake, no Eject, Home or Top menu
     assert button.unique_id.endswith("_wake")
@@ -2061,7 +2076,7 @@ async def test_limited_players_get_a_wake_button_only_with_quick_start(
         await hass.services.async_call("button", "press", {"entity_id": button.entity_id}, blocking=True)
         wake.assert_awaited_once()
 
-    hass.config_entries.async_update_entry(entry, options={**entry.options, CONF_QUICK_START: False})
+    set_options(hass, entry, {**entry.options, CONF_QUICK_START: False})
     await hass.async_block_till_done()
     assert buttons() == []
     await unload_all(hass)
@@ -2167,3 +2182,18 @@ async def test_known_player_only_commands_raise_no_notice_but_still_work(
     assert "`Foo`" in issue.translation_placeholders["commands"]
     assert "PartyOn" not in issue.translation_placeholders["commands"]
     await hass.config_entries.async_unload(entry.entry_id)
+
+
+async def test_reloads_once_without_a_deprecated_listener(
+    hass: HomeAssistant, mock_player: MockPlayer, setup, caplog: pytest.LogCaptureFixture
+) -> None:
+    newer = hasattr(config_entries, "OptionsFlowWithReload")
+    assert bool(setup.update_listeners) is not newer
+    before = setup.runtime_data
+    result = await hass.config_entries.options.async_init(setup.entry_id)
+    result = await hass.config_entries.options.async_configure(result["flow_id"], {"scan_interval_on": 33, "advanced": {}})
+    await hass.async_block_till_done(wait_background_tasks=True)
+    assert result["type"] == "create_entry"
+    assert setup.runtime_data is not before
+    assert setup.runtime_data.update_interval.total_seconds() == 33
+    assert "update listener" not in caplog.text

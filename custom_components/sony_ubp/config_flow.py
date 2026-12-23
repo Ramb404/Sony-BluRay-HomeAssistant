@@ -11,6 +11,7 @@ from urllib.parse import urlparse
 
 import voluptuous as vol
 
+from homeassistant import config_entries
 from homeassistant.components import ssdp
 from homeassistant.config_entries import (
     ConfigEntry,
@@ -78,6 +79,9 @@ MANUAL_CHOICE = "__manual__"
 
 def _host_from_location(location: str | None) -> str | None:
     return urlparse(location or "").hostname
+
+# Reloads the entry when the options change. Before Home Assistant 2025.8 an update listener does that.
+OptionsFlowBase: type[OptionsFlow] = getattr(config_entries, "OptionsFlowWithReload", OptionsFlow)
 
 
 class SonyBdpConfigFlow(ConfigFlow, domain=DOMAIN):
@@ -636,7 +640,7 @@ class SonyBdpConfigFlow(ConfigFlow, domain=DOMAIN):
 _interval_validator = vol.All(vol.Coerce(float), vol.Range(min=0, min_included=False))
 
 
-class SonyBdpOptionsFlow(OptionsFlow):
+class SonyBdpOptionsFlow(OptionsFlowBase):
     """Polling interval and auto discovery."""
 
     _flat: dict[str, Any]

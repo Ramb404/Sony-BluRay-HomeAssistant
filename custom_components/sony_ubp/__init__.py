@@ -6,6 +6,7 @@ import hashlib
 import logging
 from urllib.parse import urlencode
 
+from homeassistant import config_entries
 from homeassistant.const import CONF_HOST, Platform
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import issue_registry as ir
@@ -78,7 +79,9 @@ async def async_setup_entry(hass: HomeAssistant, entry: SonyBdpConfigEntry) -> b
         _async_sync_quick_start_issue(hass, entry)
 
     await hass.config_entries.async_forward_entry_setups(entry, _platforms(entry))
-    entry.async_on_unload(entry.add_update_listener(_async_options_updated))
+    # Newer versions reload from the options flow; an update listener there is deprecated.
+    if not hasattr(config_entries, "OptionsFlowWithReload"):
+        entry.async_on_unload(entry.add_update_listener(_async_options_updated))
     return True
 
 
