@@ -69,13 +69,4 @@ See [Polling](docs/polling.md) for more on the intervals.
 
 ## Documentation
 
-All details are in the [docs](docs/README.md) folder:
-
-- [Supported models](docs/supported-models.md): what has been tested
-- [Languages](docs/languages.md): translations and how to report a mistake
-- [Setup](docs/setup.md): install, pairing, power, auto discovery
-- [Remote commands](docs/remote-commands.md): the known buttons (43 so far; your player may have more or fewer)
-- [Polling](docs/polling.md): on and off intervals
-- [Troubleshooting](docs/troubleshooting.md): known limits, Quick Start, common problems
-- [Protocol notes](docs/protocol.md): what was observed on the player
-- [Testing and development](docs/testing.md): `sonytool` and the automated tests
+More detailed information is in the [docs](docs/README.md) folder.
