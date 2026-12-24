@@ -11,5 +11,5 @@
 | While the player is **off** | 30 | 10 |
 
 The minimums are advice only. Any value above zero is accepted, and a warning is logged if you go below the
-recommendation. Lower values can make the player unresponsive. After a power command the integration polls every 5 s
+recommendation. Lower values could make the player unresponsive. After a power command the integration polls every 5 s
 for about a minute regardless. An older single `scan_interval` setting is read as the "on" interval.

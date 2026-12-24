@@ -7,9 +7,14 @@ on:
     - cron: "0 0 * * *"
   workflow_dispatch:
 
+# These jobs only read the code.
+permissions:
+  contents: read
+
 jobs:
   validate:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7
       - uses: home-assistant/actions/hassfest@master

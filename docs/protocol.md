@@ -2,9 +2,7 @@
 
 [Documentation index](README.md) · [Project README](../README.md)
 
-What the integration talks to, and what was observed on players (a **UBP-X700** and a **BDP-S3700**, which behave the same for everything tried). The original
-protocol write-up this work started from is
-[kevinclark/sony-bdp-ip](https://github.com/kevinclark/sony-bdp-ip/blob/main/docs/PROTOCOL.md).
+What the integration talks to, and what was observed on players (a **UBP-X700** and a **BDP-S3700**, which behave the same for everything tried).
 
 ## Interfaces used
 
@@ -60,8 +58,7 @@ All of this comes from manual testing on one player. Other models may differ.
 Older Sony players (the BDP-S470 manual lists them) have *Gracenote Settings* (Auto or Manual) that download disc information, and a *Playback History List* in the options menu.
 The player's action list also has `getHistoryList`, which returned an empty list for every content class on the UBP-X700, even right after a DVD played.
 
-The idea was that the history might carry disc titles once Gracenote information had been downloaded. It is not being pursued: Sony has reportedly shut the Gracenote service down (the project owner's report; not checked independently), so there is
-nothing for the players to download, and the two copies of the UBP-X700 manual that could be read do not mention Gracenote or a history list at all. No integration feature depends on this.
+The idea was that the history might carry disc titles once Gracenote information had been downloaded. It is not being pursued: Sony has shut the Gracenote service down, so there is nothing for the players to download, and the two copies of the UBP-X700 manual that could be read do not mention Gracenote or a history list at all. No integration feature depends on this.
 
 ## Ideas not yet investigated
 

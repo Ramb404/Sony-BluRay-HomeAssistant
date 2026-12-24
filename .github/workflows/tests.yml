@@ -3,11 +3,20 @@ name: Tests
 on:
   push:
   pull_request:
+  # Mondays, so a new Home Assistant release that breaks something shows up without a code change.
+  schedule:
+    - cron: "17 14 * * 1"
+  workflow_dispatch:
+
+# These jobs only read the code.
+permissions:
+  contents: read
 
 jobs:
   pytest:
     name: pytest (${{ matrix.name }})
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     strategy:
       fail-fast: false
       matrix:

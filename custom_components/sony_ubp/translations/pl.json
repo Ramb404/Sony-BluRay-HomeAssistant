@@ -183,7 +183,7 @@
     },
     "unsupported_remote_commands": {
       "title": "Wykryto nowe polecenia pilota w urządzeniu {name}",
-      "description": "Odtwarzacz ({model}) zgłasza polecenia pilota, dla których integracja nie ma wbudowanych nazw:\\n\\n{commands}\\n\\nZostały dodane automatycznie, więc `remote.send_command` akceptuje je według nazwy, używając kodów udostępnionych przez odtwarzacz. Mimo to skorzystaj z linku w tym powiadomieniu, aby zgłosić je w GitHub (model, nazwy i kody są już uzupełnione). Dzięki temu dowiemy się, co robi każde polecenie, i będziemy mogli dodać je we właściwy sposób. Powiadomienie pozostanie widoczne, dopóki go nie zignorujesz."
+      "description": "Odtwarzacz ({model}) zgłasza polecenia pilota, dla których integracja nie ma wbudowanych nazw:\\n\\n{commands}\\n\\nZostały dodane automatycznie, więc `remote.send_command` akceptuje je według nazwy, używając kodów udostępnionych przez odtwarzacz. Mimo to skorzystaj z linku w tym powiadomieniu, aby zgłosić je w GitHub (model, nazwy i kody są już uzupełnione). Dzięki temu będzie można ustalić, co robi każde polecenie, i dodać je we właściwy sposób. Powiadomienie pozostanie widoczne, dopóki go nie zignorujesz."
     },
     "full_control_available": {
       "title": "Pełne sterowanie może być już dostępne dla {name}",
