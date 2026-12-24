@@ -81,7 +81,7 @@ async def setup(hass: HomeAssistant, mock_player: MockPlayer):
     entry = make_entry()
     entry.add_to_hass(hass)
     assert await hass.config_entries.async_setup(entry.entry_id)
-    await hass.async_block_till_done()
+    await hass.async_block_till_done(wait_background_tasks=True)
     yield entry
     await hass.config_entries.async_unload(entry.entry_id)
     await hass.async_block_till_done()
@@ -92,7 +92,7 @@ async def setup_diag(hass: HomeAssistant, mock_player: MockPlayer):
     entry = make_entry(options={CONF_SHOW_DIAGNOSTICS: True})
     entry.add_to_hass(hass)
     assert await hass.config_entries.async_setup(entry.entry_id)
-    await hass.async_block_till_done()
+    await hass.async_block_till_done(wait_background_tasks=True)
     yield entry
     await hass.config_entries.async_unload(entry.entry_id)
     await hass.async_block_till_done()
@@ -480,6 +480,48 @@ async def test_entity_names_follow_the_language(
 # ------------------------------------------------------------------- app detection
 
 NETFLIX = "com.sony.iptv.type.NRDP"
+
+
+@pytest.mark.parametrize("limited", [False, True])
+async def test_app_open_at_startup_is_found_after_setup_without_an_event(
+    hass: HomeAssistant, mock_player: MockPlayer, limited: bool
+) -> None:
+    mock_player.app_states[NETFLIX] = "running"
+    events: list[str] = []
+    hass.bus.async_listen(EVENT_PLAYER, callback(lambda e: events.append(e.data["type"])))
+    entry = make_entry()
+    entry.add_to_hass(hass)
+    if limited:
+        hass.config_entries.async_update_entry(entry, data={**entry.data, CONF_LIMITED: True})
+    seen_at_first_poll = []
+    real_forward = hass.config_entries.async_forward_entry_setups
+
+    async def forward(config_entry, platforms):
+        seen_at_first_poll.append((config_entry.runtime_data.data.app, list(mock_player.dial_requests)))
+        await real_forward(config_entry, platforms)
+
+    with patch.object(hass.config_entries, "async_forward_entry_setups", forward):
+        assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done(wait_background_tasks=True)
+
+    try:
+        # Setup itself asked about the video player only; the other apps came afterwards.
+        app, requests = seen_at_first_poll[0]
+        assert app is None and NETFLIX not in requests
+        coordinator = entry.runtime_data
+        assert coordinator.data.app == "Netflix"
+        assert events == []
+
+        # Closing and reopening it is a real change and is reported.
+        mock_player.app_states[NETFLIX] = "stopped"
+        await refresh(hass, entry)
+        coordinator._last_app_scan = None
+        mock_player.app_states[NETFLIX] = "running"
+        await refresh(hass, entry)
+        assert events == ["content_stopped", "content_started"]
+    finally:
+        await hass.config_entries.async_unload(entry.entry_id)
+        await hass.async_block_till_done()
 
 
 async def test_open_apps_are_found_gently(hass: HomeAssistant, mock_player: MockPlayer, setup) -> None:
