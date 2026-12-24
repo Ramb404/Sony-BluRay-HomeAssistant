@@ -21,6 +21,9 @@
         "data": {
           "host": "IP 地址",
           "mac": "MAC 地址（仅在未能自动检测到时填写）"
+        },
+        "data_description": {
+          "mac": "用于通过网络开启播放器。除非系统要求，否则请留空。"
         }
       },
       "confirm": {

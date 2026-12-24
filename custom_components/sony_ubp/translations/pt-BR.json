@@ -21,6 +21,9 @@
         "data": {
           "host": "Endereço IP",
           "mac": "Endereço MAC (somente se não for detectado)"
+        },
+        "data_description": {
+          "mac": "Usado para ligar o reprodutor pela rede. Deixe em branco, a menos que seja solicitado."
         }
       },
       "confirm": {

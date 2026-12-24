@@ -21,6 +21,9 @@
         "data": {
           "host": "Indirizzo IP",
           "mac": "Indirizzo MAC (solo se non viene rilevato)"
+        },
+        "data_description": {
+          "mac": "Serve ad accendere il lettore tramite la rete. Lascia vuoto a meno che non venga richiesto."
         }
       },
       "confirm": {

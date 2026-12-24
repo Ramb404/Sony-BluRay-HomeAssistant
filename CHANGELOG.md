@@ -3,6 +3,7 @@
 ## Unreleased
 
 - A limited-mode player's IP address is now followed when it changes, if *auto discovery* is ticked in its options. No new entities.
+- The MAC address field in setup now explains what it is for.
 - Japanese translation (first draft, corrections from native speakers welcome).
 - The diagnostics download now shows the open app, whether the player is in limited mode, and the remote commands the player lists.
 - *Disc inserted* and *Disc removed* show up when you add a trigger for the player in newer Home Assistant versions. No new entities.

@@ -21,6 +21,9 @@
         "data": {
           "host": "Adres IP",
           "mac": "Adres MAC (tylko jeśli nie został wykryty automatycznie)"
+        },
+        "data_description": {
+          "mac": "Służy do włączania odtwarzacza przez sieć. Pozostaw puste, chyba że pojawi się prośba o podanie adresu."
         }
       },
       "confirm": {
