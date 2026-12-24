@@ -2,13 +2,14 @@
 
 ## Unreleased
 
-- On newer Home Assistant versions the `sony_ubp.eject` action exists as soon as the integration starts, even if no player loaded.
+- **Requires Home Assistant 2025.10.0 or newer** (was 2025.3.0).
+- The `sony_ubp.eject` action now exists as soon as the integration starts, even if no player loaded.
 - The MAC address field in setup now explains what it is for.
 - Japanese translation (first draft, corrections from native speakers welcome).
 - The diagnostics download now shows the open app, whether the player is in limited mode, and the remote commands the player lists.
 - *Disc inserted* and *Disc removed* show up when you add a trigger for the player in newer Home Assistant versions. No new entities.
 - Replaced a device lookup that stops working in Home Assistant 2027.8.
-- Changing options no longer uses a reload method that Home Assistant is retiring (it warned "This will stop working in Home Assistant 2026.12.0"). Renaming the player's entry no longer reloads it on newer versions.
+- Changing options no longer uses a reload method that Home Assistant is retiring (it warned "This will stop working in Home Assistant 2026.12.0"). Renaming the player's entry no longer reloads it.
 - The eight extra buttons a BDP-S3100 reports (BrowserBack, BrowserForward, BrowserBookmarkList, PartyOn, PartyOff, SEN, ZoomIn, ZoomOut: discontinued browser and streaming features) are now known: they are still accepted by name, but they no longer raise the "unknown commands" notice. Only names nobody has reported do.
 - New option *Advanced > List the player's remote commands*: shows every remote command the player reports (and which ones were added because the integration had no built-in name), to use with `remote.send_command`. The player must be on.
 - Remote commands the player itself lists, but the integration has no built-in name for, are now added automatically: `remote.send_command` accepts them by name (any capitalisation) and sends the player's own code. If the player was off at start, they are learned the first time it is seen on. Names the player does not list are still rejected before anything is sent. The Repairs notice stays, now saying they were added, so what they do can still be learned.

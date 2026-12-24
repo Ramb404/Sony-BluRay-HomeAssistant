@@ -62,7 +62,7 @@ same network segment and the player needs to be on. If nothing is found you are 
 
 ## Requirements
 
-Home Assistant **2025.3.0** or newer. The tests run against that version and the latest one on every change.
+Home Assistant **2025.10.0** or newer. The tests run against that version and the latest one on every change.
 
 ## Icon
 

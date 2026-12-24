@@ -116,7 +116,7 @@ def find_device(hass: HomeAssistant):
 def set_options(hass: HomeAssistant, entry, options) -> None:
     """Change options and reload, as the options and repair flows do."""
     hass.config_entries.async_update_entry(entry, options=options)
-    if hasattr(config_entries, "OptionsFlowWithReload") and entry.state is ConfigEntryState.LOADED:
+    if entry.state is ConfigEntryState.LOADED:
         hass.config_entries.async_schedule_reload(entry.entry_id)
 
 
@@ -2076,8 +2076,7 @@ async def test_reconfigure_of_a_normal_player_goes_straight_to_the_address(
     await hass.async_block_till_done(wait_background_tasks=True)
     assert result["type"] is FlowResultType.ABORT and result["reason"] == "reconfigure_successful"
     assert setup.runtime_data is not before
-    if hasattr(config_entries, "OptionsFlowWithReload"):
-        assert "update listener" not in caplog.text
+    assert "update listener" not in caplog.text
 
 
 async def test_limited_turn_on_sends_wake_on_lan_even_when_the_launcher_answers(
@@ -2233,8 +2232,7 @@ async def test_known_player_only_commands_raise_no_notice_but_still_work(
 async def test_reloads_once_without_a_deprecated_listener(
     hass: HomeAssistant, mock_player: MockPlayer, setup, caplog: pytest.LogCaptureFixture
 ) -> None:
-    newer = hasattr(config_entries, "OptionsFlowWithReload")
-    assert bool(setup.update_listeners) is not newer
+    assert not setup.update_listeners
     before = setup.runtime_data
     result = await hass.config_entries.options.async_init(setup.entry_id)
     result = await hass.config_entries.options.async_configure(result["flow_id"], {"scan_interval_on": 33, "advanced": {}})
@@ -2246,9 +2244,6 @@ async def test_reloads_once_without_a_deprecated_listener(
 
 
 async def test_eject_action_exists_without_a_loaded_player(hass: HomeAssistant) -> None:
-    from homeassistant.helpers import service
-
     assert await async_setup_component(hass, DOMAIN, {})
     await hass.async_block_till_done()
-    # Older versions can only register it once a player loads.
-    assert hass.services.has_service(DOMAIN, "eject") is hasattr(service, "async_register_platform_entity_service")
+    assert hass.services.has_service(DOMAIN, "eject")

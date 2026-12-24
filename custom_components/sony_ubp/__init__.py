@@ -6,7 +6,6 @@ import hashlib
 import logging
 from urllib.parse import urlencode
 
-from homeassistant import config_entries
 from homeassistant.const import CONF_HOST, Platform
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import config_validation as cv
@@ -50,14 +49,10 @@ CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
 
 
 async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
-    """Register the eject action up front, so it exists even when no player has loaded.
-
-    Older Home Assistant versions cannot do that; media_player.py registers it there.
-    """
-    if hasattr(service, "async_register_platform_entity_service"):
-        service.async_register_platform_entity_service(
-            hass, DOMAIN, "eject", entity_domain=Platform.MEDIA_PLAYER, schema=None, func="async_eject"
-        )
+    """Register the eject action up front, so it exists even when no player has loaded."""
+    service.async_register_platform_entity_service(
+        hass, DOMAIN, "eject", entity_domain=Platform.MEDIA_PLAYER, schema=None, func="async_eject"
+    )
     return True
 
 
@@ -97,9 +92,6 @@ async def async_setup_entry(hass: HomeAssistant, entry: SonyBdpConfigEntry) -> b
         _async_sync_quick_start_issue(hass, entry)
 
     await hass.config_entries.async_forward_entry_setups(entry, _platforms(entry))
-    # Newer versions reload from the options flow; an update listener there is deprecated.
-    if not hasattr(config_entries, "OptionsFlowWithReload"):
-        entry.async_on_unload(entry.add_update_listener(_async_options_updated))
     if coordinator.first_scan_pending:
         entry.async_create_background_task(
             hass, coordinator.async_request_refresh(), "sony_ubp first app scan"
@@ -118,10 +110,6 @@ async def async_unload_entry(hass: HomeAssistant, entry: SonyBdpConfigEntry) -> 
     return await hass.config_entries.async_unload_platforms(entry, _platforms(entry))
 
 
-async def _async_options_updated(hass: HomeAssistant, entry: SonyBdpConfigEntry) -> None:
-    await hass.config_entries.async_reload(entry.entry_id)
-
-
 async def _async_refresh_stored_info(
     hass: HomeAssistant,
     entry: SonyBdpConfigEntry,
@@ -135,7 +123,7 @@ async def _async_refresh_stored_info(
       Ethernet and Wi-Fi, or the address was typed wrongly at setup), use the reported one for
       Wake-on-LAN. Only this address changes: the device identity (unique id) stays as it was.
 
-    This runs before the update listener is registered, so saving does not trigger a reload.
+    Saving here does not reload the entry: only the options flow and repairs do that.
     Nothing here may stop the integration from loading, so every failure is ignored.
     """
     if not (coordinator.data and coordinator.data.ready):

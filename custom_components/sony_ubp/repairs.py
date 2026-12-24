@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import voluptuous as vol
 
-from homeassistant import config_entries, data_entry_flow
+from homeassistant import data_entry_flow
 from homeassistant.components.repairs import RepairsFlow
 from homeassistant.core import HomeAssistant
 
@@ -37,8 +37,7 @@ class QuickStartRepairFlow(RepairsFlow):
                 entry,
                 options={**entry.options, CONF_QUICK_START: user_input[CONF_QUICK_START]},
             )
-            if hasattr(config_entries, "OptionsFlowWithReload"):  # else the update listener does it
-                self.hass.config_entries.async_schedule_reload(entry.entry_id)
+            self.hass.config_entries.async_schedule_reload(entry.entry_id)
             return self.async_create_entry(data={})
         return self.async_show_form(
             step_id="confirm",
