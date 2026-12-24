@@ -47,7 +47,7 @@
       },
       "limited": {
         "title": "{name} 的受限模式",
-        "description": "Home Assistant 可以看到 **{name}**（{host}），但无法配对，因为它的控制端口是关闭的。部分较新的型号（例如 UBP-X800M2）会这样。\n\n**继续之前，请先在播放器上尝试：** 在*网络设置*中打开 **Auto Home Network Access Permission**，检查 **Home Network Access Control** 并允许设备，并确保 **Remote Start** 已打开。然后重启播放器并重新添加。这样可能就能获得完整控制。\n\n**使用受限模式可以：**\n- 打开应用（Netflix、YouTube 等）以及 YouTube 视频和播放列表\n- 了解内置视频播放器或某个应用是否已打开（通过询问播放器得知，因此可能有延迟）\n- 通过 Wake-on-LAN 开机（需要 Remote Start）\n\n**无法使用：**\n- 遥控器按键（方向键、确认、播放、暂停、停止等）或关机\n- 光盘信息、弹出或托盘状态\n- 可靠的开/关状态：只要播放器在网络上有响应，就会显示为开机，即使处于网络待机\n\n此模式是新功能。如果您使用它，请在 GitHub 上提交 issue，附上型号和软件版本，并告诉我们使用情况。",
+        "description": "Home Assistant 可以看到 **{name}**（{host}），但无法配对，因为它的控制端口是关闭的。部分较新的型号（例如 UBP-X800M2）会这样。\n\n**继续之前，请先在播放器上尝试：** 在*网络设置*中打开 **Auto Home Network Access Permission**，检查 **Home Network Access Control** 并允许设备，并确保 **Remote Start** 已打开。然后重启播放器并重新添加。这样可能就能获得完整控制。\n\n**使用受限模式可以：**\n- 打开应用（Netflix、YouTube 等）以及 YouTube 视频和播放列表\n- 了解内置视频播放器或某个应用是否已打开（通过询问播放器得知，因此可能有延迟）\n- 通过 Wake-on-LAN 开机（需要 Remote Start）\n\n**无法使用：**\n- 遥控器按键（方向键、确认、播放、暂停、停止等）或关机\n- 光盘信息、弹出或托盘状态\n- 可靠的开/关状态：只要播放器在网络上有响应，就会显示为开机，即使处于网络待机\n\n此模式是新功能。如果您使用它，请在 GitHub 上提交 issue，附上型号和软件版本，并说明使用情况。",
         "data": {
           "understand": "我了解受限模式的限制"
         }
@@ -183,7 +183,7 @@
     },
     "unsupported_remote_commands": {
       "title": "在 {name} 上发现新的遥控命令",
-      "description": "播放器（{model}）列出了此集成没有内置名称的遥控命令：\n\n{commands}\n\n它们已被自动添加，因此 `remote.send_command` 可以按名称并使用播放器自己的代码来发送。请仍然使用此项上的链接在 GitHub 上报告（型号、名称和代码已填写），以便我们了解每个命令的作用并正确添加。此提示会一直保留，直到你忽略它。"
+      "description": "播放器（{model}）列出了此集成没有内置名称的遥控命令：\n\n{commands}\n\n它们已被自动添加，因此 `remote.send_command` 可以按名称并使用播放器自己的代码来发送。请仍然使用此项上的链接在 GitHub 上报告（型号、名称和代码已填写），以便了解每个命令的作用并正确添加。此提示会一直保留，直到你忽略它。"
     },
     "full_control_available": {
       "title": "{name} 现在可能可以使用完整控制",

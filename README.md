@@ -67,6 +67,14 @@ See [Polling](docs/polling.md) for more on the intervals.
 - If the player is in the settings menu when attempting to pair, it will be unsuccessful.
 - Power on control requires **Remote Start** and **Quick Start Mode** to be enabled on the player.
 
+## Removal
+
+1. Go to *Settings > Devices & services > Sony UBP / BDP-CE*, open the menu (three dots) next to the player and choose **Delete**. Repeat for each player.
+2. To remove the integration itself, remove it in HACS. For a manual install, delete the `config/custom_components/sony_ubp` folder.
+3. Restart Home Assistant.
+
+On the player, you can also remove Home Assistant from the list of registered remote devices in its network settings.
+
 ## Documentation
 
 More detailed information is in the [docs](docs/README.md) folder.
