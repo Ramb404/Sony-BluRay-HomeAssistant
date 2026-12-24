@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- On newer Home Assistant versions the `sony_ubp.eject` action exists as soon as the integration starts, even if no player loaded.
 - The MAC address field in setup now explains what it is for.
 - Japanese translation (first draft, corrections from native speakers welcome).
 - The diagnostics download now shows the open app, whether the player is in limited mode, and the remote commands the player lists.

@@ -9,8 +9,11 @@ from urllib.parse import urlencode
 from homeassistant import config_entries
 from homeassistant.const import CONF_HOST, Platform
 from homeassistant.core import HomeAssistant
+from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers import issue_registry as ir
+from homeassistant.helpers import service
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
+from homeassistant.helpers.typing import ConfigType
 from homeassistant.loader import async_get_integration
 
 from .client import SonyBdpClient, SonyBdpError, normalize_mac
@@ -41,6 +44,21 @@ PLATFORMS: list[Platform] = [
 ]
 # Limited mode (no pairing): nothing but the media player and the activity sensor makes sense.
 PLATFORMS_LIMITED: list[Platform] = [Platform.MEDIA_PLAYER, Platform.SENSOR, Platform.BUTTON]
+
+
+CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
+
+
+async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
+    """Register the eject action up front, so it exists even when no player has loaded.
+
+    Older Home Assistant versions cannot do that; media_player.py registers it there.
+    """
+    if hasattr(service, "async_register_platform_entity_service"):
+        service.async_register_platform_entity_service(
+            hass, DOMAIN, "eject", entity_domain=Platform.MEDIA_PLAYER, schema=None, func="async_eject"
+        )
+    return True
 
 
 def _platforms(entry: SonyBdpConfigEntry) -> list[Platform]:

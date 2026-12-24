@@ -2201,3 +2201,12 @@ async def test_reloads_once_without_a_deprecated_listener(
     assert setup.runtime_data is not before
     assert setup.runtime_data.update_interval.total_seconds() == 33
     assert "update listener" not in caplog.text
+
+
+async def test_eject_action_exists_without_a_loaded_player(hass: HomeAssistant) -> None:
+    from homeassistant.helpers import service
+
+    assert await async_setup_component(hass, DOMAIN, {})
+    await hass.async_block_till_done()
+    # Older versions can only register it once a player loads.
+    assert hass.services.has_service(DOMAIN, "eject") is hasattr(service, "async_register_platform_entity_service")
