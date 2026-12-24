@@ -20,6 +20,8 @@ extra dependencies. Used the protocol notes from [kevinclark/sony-bdp-ip](https:
 
 Automation triggers (no extra entities): power on or off, disc inserted or removed, content started or stopped. See [automations](docs/automations.md).
 
+Available in English, German, Spanish, French, Italian, Japanese, Dutch, Polish, Brazilian Portuguese and Simplified Chinese.
+
 ## Supported Devices
 
 This integration has been on the following models. **Only these models are confirmed to work**:
