@@ -24,10 +24,6 @@ Automation triggers (no extra entities): power on or off, disc inserted or remov
 
 Most Sony Blu-ray players from the same generations as the tested ones work or should work. Some only work in limited mode, and the **BDP-S470 does not work** yet. See [Supported models](docs/supported-models.md) for the list.
 
-## Languages
-
-Available in ten languages. See [Languages](docs/languages.md).
-
 ## Quick install
 
 1. In HACS, search for **Sony UBP** (or use the HACS button at the top), download it and restart Home Assistant.
@@ -45,6 +41,10 @@ If you don't use HACS:
 1. Download this repository (or the latest release) and copy the `custom_components/sony_ubp` folder into the `custom_components` folder inside your Home Assistant configuration directory (the one that contains `configuration.yaml`). Create `custom_components` if it doesn't exist. You should end up with `config/custom_components/sony_ubp/manifest.json`.
 2. Restart Home Assistant.
 3. Add the integration as described in Quick install, steps 2 and 3.
+
+## Languages
+
+Available in ten languages. See [Languages](docs/languages.md).
 
 ## Configuration
 
