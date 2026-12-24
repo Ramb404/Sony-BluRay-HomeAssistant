@@ -20,30 +20,13 @@ extra dependencies. Used the protocol notes from [kevinclark/sony-bdp-ip](https:
 
 Automation triggers (no extra entities): power on or off, disc inserted or removed, content started or stopped. See [automations](docs/automations.md).
 
-Available in English, German, Spanish, French, Italian, Japanese, Dutch, Polish, Brazilian Portuguese and Simplified Chinese.
-
 ## Supported Devices
 
-This integration has been on the following models. **Only these models are confirmed to work**:
+Most Sony Blu-ray players from the same generations as the tested ones work or should work. Some only work in limited mode, and the **BDP-S470 does not work** yet. See [Supported models](docs/supported-models.md) for the list.
 
-| Model | Status |
-| --- | --- |
-| Sony UBP-X700 | Works. Everything tested. |
-| Sony BDP-S3700 | Works. Everything tested. |
-| Sony BDP-S6700 | Works. |
-| Sony BDP-S3100 | Works, automatic discovery may not work. Basic commands tested. |
-| Sony UBP-X800M2 | **Limited mode only** (apps, YouTube commands and Wake-on-LAN only). Sony disabled control ports on this model. |
-| Sony BDP-S1700 | **Limited mode only** (apps, YouTube commands, and Wake-on-LAN only). It has no control ports to pair with.|
+## Languages
 
-Other players may work but are **untested**. A player that is not on this list may fail to set up. Players released around the same time are expected to function properly.
-
-### Currently not working
-
-- **Sony BDP-S470:** setup fails with "could not reach the player". This model is **not currently supported**. Support is being looked into. It may work in limited mode ([limited mode](docs/setup.md#limited-mode)).
-
-Not sure about your model, or it isn't listed? Run the test tool and open an issue with its report. It takes about 10 minutes and is the fastest way to get a model added: see [testing](docs/testing.md). If you own an X800 (non-M2), better support than other players have is likely possible. Please run the testing tool and make an issue with its results.
-
-Using this with a player that is not in this list? Please [open an issue](https://github.com/Ramb404/Sony-BluRay-HomeAssistant/issues/new/choose) with the model number and whether it works.
+Available in ten languages. See [Languages](docs/languages.md).
 
 ## Quick install
 
@@ -88,6 +71,8 @@ See [Polling](docs/polling.md) for more on the intervals.
 
 All details are in the [docs](docs/README.md) folder:
 
+- [Supported models](docs/supported-models.md): what has been tested
+- [Languages](docs/languages.md): translations and how to report a mistake
 - [Setup](docs/setup.md): install, pairing, power, auto discovery
 - [Remote commands](docs/remote-commands.md): the known buttons (43 so far; your player may have more or fewer)
 - [Polling](docs/polling.md): on and off intervals

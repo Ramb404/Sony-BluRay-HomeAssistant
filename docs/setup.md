@@ -4,8 +4,8 @@
 
 ## Install
 
-> Tested and working on the models listed in the readme. Other models are untested, and the **BDP-S470 is not
-> currently supported**. See [Troubleshooting](troubleshooting.md#supported-models).
+> Tested and working on the [supported models](supported-models.md). Other models are untested, and the **BDP-S470 is not
+> currently supported**.
 
 1. In HACS, search for **Sony UBP** and download it (or copy `custom_components/sony_ubp` into your Home Assistant
    `custom_components` folder, see the README), then restart.
