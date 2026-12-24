@@ -100,6 +100,10 @@ async def async_setup_entry(hass: HomeAssistant, entry: SonyBdpConfigEntry) -> b
     # Newer versions reload from the options flow; an update listener there is deprecated.
     if not hasattr(config_entries, "OptionsFlowWithReload"):
         entry.async_on_unload(entry.add_update_listener(_async_options_updated))
+    if coordinator.first_scan_pending:
+        entry.async_create_background_task(
+            hass, coordinator.async_request_refresh(), "sony_ubp first app scan"
+        )
     return True
 
 
