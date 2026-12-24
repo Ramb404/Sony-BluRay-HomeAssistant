@@ -21,6 +21,9 @@
         "data": {
           "host": "IP-Adresse",
           "mac": "MAC-Adresse (nur wenn sie nicht erkannt wird)"
+        },
+        "data_description": {
+          "mac": "Wird verwendet, um den Player über das Netzwerk einzuschalten. Leer lassen, sofern nicht danach gefragt wird."
         }
       },
       "confirm": {

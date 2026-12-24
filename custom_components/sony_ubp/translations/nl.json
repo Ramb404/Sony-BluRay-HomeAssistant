@@ -21,6 +21,9 @@
         "data": {
           "host": "IP-adres",
           "mac": "MAC-adres (alleen als dit niet automatisch wordt gevonden)"
+        },
+        "data_description": {
+          "mac": "Wordt gebruikt om de speler via het netwerk in te schakelen. Laat leeg, tenzij erom wordt gevraagd."
         }
       },
       "confirm": {

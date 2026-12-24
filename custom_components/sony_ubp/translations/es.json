@@ -21,6 +21,9 @@
         "data": {
           "host": "Dirección IP",
           "mac": "Dirección MAC (solo si no se detecta)"
+        },
+        "data_description": {
+          "mac": "Se usa para encender el reproductor a través de la red. Déjelo vacío salvo que se le pida."
         }
       },
       "confirm": {

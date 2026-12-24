@@ -21,6 +21,9 @@
         "data": {
           "host": "Adresse IP",
           "mac": "Adresse MAC (uniquement si elle n'est pas détectée)"
+        },
+        "data_description": {
+          "mac": "Sert à allumer le lecteur via le réseau. Laissez vide sauf si elle vous est demandée."
         }
       },
       "confirm": {

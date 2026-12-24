@@ -21,6 +21,9 @@
         "data": {
           "host": "IP address",
           "mac": "MAC address (only if it is not detected)"
+        },
+        "data_description": {
+          "mac": "Used to turn the player on over the network. Leave empty unless asked for it."
         }
       },
       "confirm": {
