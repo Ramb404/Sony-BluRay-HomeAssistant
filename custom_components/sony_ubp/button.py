@@ -23,14 +23,14 @@ class SonyBdpButtonDescription(ButtonEntityDescription):
 
 BUTTONS: tuple[SonyBdpButtonDescription, ...] = (
     SonyBdpButtonDescription(key="eject", translation_key="eject", icon="mdi:eject", command="Eject"),
-    SonyBdpButtonDescription(key="home", name="Home", icon="mdi:home", command="Home"),
+    SonyBdpButtonDescription(key="home", translation_key="home", icon="mdi:home", command="Home"),
     SonyBdpButtonDescription(
-        key="top_menu", name="Top menu", icon="mdi:menu", command="TopMenu"
+        key="top_menu", translation_key="top_menu", icon="mdi:menu", command="TopMenu"
     ),
 )
 
 WAKE_BUTTON = SonyBdpButtonDescription(
-    key="wake", name="Wake", icon="mdi:power", command=None
+    key="wake", translation_key="wake", icon="mdi:power", command=None
 )
 
 

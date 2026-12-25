@@ -220,6 +220,15 @@
     "button": {
       "eject": {
         "name": "Expulsar"
+      },
+      "home": {
+        "name": "Inicio"
+      },
+      "top_menu": {
+        "name": "Menú principal"
+      },
+      "wake": {
+        "name": "Despertar"
       }
     },
     "remote": {

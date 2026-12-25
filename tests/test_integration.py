@@ -82,7 +82,7 @@ async def setup(hass: HomeAssistant, mock_player: MockPlayer):
     entry = make_entry()
     entry.add_to_hass(hass)
     assert await hass.config_entries.async_setup(entry.entry_id)
-    await hass.async_block_till_done()
+    await hass.async_block_till_done(wait_background_tasks=True)
     yield entry
     await hass.config_entries.async_unload(entry.entry_id)
     await hass.async_block_till_done()
@@ -93,7 +93,7 @@ async def setup_diag(hass: HomeAssistant, mock_player: MockPlayer):
     entry = make_entry(options={CONF_SHOW_DIAGNOSTICS: True})
     entry.add_to_hass(hass)
     assert await hass.config_entries.async_setup(entry.entry_id)
-    await hass.async_block_till_done()
+    await hass.async_block_till_done(wait_background_tasks=True)
     yield entry
     await hass.config_entries.async_unload(entry.entry_id)
     await hass.async_block_till_done()
@@ -475,12 +475,57 @@ async def test_entity_names_follow_the_language(
     await hass.async_block_till_done()
     state = hass.states.get(entity_id(hass, "sensor", "disc_format"))
     assert state.attributes["friendly_name"] == "UBP-X700 Disc-Format"
+    for key, name in (("home", "Home"), ("top_menu", "Top-Menü")):
+        state = hass.states.get(entity_id(hass, "button", key))
+        assert state.attributes["friendly_name"] == f"UBP-X700 {name}"
     await hass.config_entries.async_unload(entry.entry_id)
 
 
 # ------------------------------------------------------------------- app detection
 
 NETFLIX = "com.sony.iptv.type.NRDP"
+
+
+@pytest.mark.parametrize("limited", [False, True])
+async def test_app_open_at_startup_is_found_after_setup_without_an_event(
+    hass: HomeAssistant, mock_player: MockPlayer, limited: bool
+) -> None:
+    mock_player.app_states[NETFLIX] = "running"
+    events: list[str] = []
+    hass.bus.async_listen(EVENT_PLAYER, callback(lambda e: events.append(e.data["type"])))
+    entry = make_entry()
+    entry.add_to_hass(hass)
+    if limited:
+        hass.config_entries.async_update_entry(entry, data={**entry.data, CONF_LIMITED: True})
+    seen_at_first_poll = []
+    real_forward = hass.config_entries.async_forward_entry_setups
+
+    async def forward(config_entry, platforms):
+        seen_at_first_poll.append((config_entry.runtime_data.data.app, list(mock_player.dial_requests)))
+        await real_forward(config_entry, platforms)
+
+    with patch.object(hass.config_entries, "async_forward_entry_setups", forward):
+        assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done(wait_background_tasks=True)
+
+    try:
+        # Setup itself asked about the video player only; the other apps came afterwards.
+        app, requests = seen_at_first_poll[0]
+        assert app is None and NETFLIX not in requests
+        coordinator = entry.runtime_data
+        assert coordinator.data.app == "Netflix"
+        assert events == []
+
+        # Closing and reopening it is a real change and is reported.
+        mock_player.app_states[NETFLIX] = "stopped"
+        await refresh(hass, entry)
+        coordinator._last_app_scan = None
+        mock_player.app_states[NETFLIX] = "running"
+        await refresh(hass, entry)
+        assert events == ["content_stopped", "content_started"]
+    finally:
+        await hass.config_entries.async_unload(entry.entry_id)
+        await hass.async_block_till_done()
 
 
 async def test_open_apps_are_found_gently(hass: HomeAssistant, mock_player: MockPlayer, setup) -> None:
@@ -2023,6 +2068,46 @@ async def test_reconfigure_pairing_explains_when_the_control_ports_are_still_clo
     await unload_all(hass)
 
 
+async def _new_address_for_limited(hass: HomeAssistant, entry, host: str):
+    result = await hass.config_entries.flow.async_init(
+        DOMAIN, context={"source": "reconfigure", "entry_id": entry.entry_id}
+    )
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"], {"next_step_id": "reconfigure_address"}
+    )
+    assert result["step_id"] == "reconfigure_address"
+    return await hass.config_entries.flow.async_configure(result["flow_id"], {CONF_HOST: host})
+
+
+async def _limited_entry_at_an_old_address(hass: HomeAssistant, mock_player: MockPlayer):
+    """A limited player whose stored address is out of date (192.0.2.9)."""
+    entry = await _limited_entry_created(hass, mock_player)
+    await hass.config_entries.async_unload(entry.entry_id)
+    hass.config_entries.async_update_entry(entry, data={**entry.data, CONF_HOST: "192.0.2.9"})
+    return entry
+
+
+async def test_reconfigure_of_a_limited_player_accepts_the_same_player(
+    hass: HomeAssistant, mock_player: MockPlayer
+) -> None:
+    entry = await _limited_entry_at_an_old_address(hass, mock_player)
+    result = await _new_address_for_limited(hass, entry, "127.0.0.1")
+    await hass.async_block_till_done(wait_background_tasks=True)
+    assert result["type"] is FlowResultType.ABORT and result["reason"] == "reconfigure_successful"
+    assert entry.data[CONF_HOST] == "127.0.0.1" and entry.data[CONF_LIMITED] is True
+    await unload_all(hass)
+
+
+async def test_reconfigure_of_a_limited_player_refuses_another_player(
+    hass: HomeAssistant, mock_player: MockPlayer
+) -> None:
+    entry = await _limited_entry_at_an_old_address(hass, mock_player)
+    mock_player.mac = "11:22:33:44:55:66"  # a different Sony player answers at the new address
+    result = await _new_address_for_limited(hass, entry, "127.0.0.1")
+    assert result["type"] is FlowResultType.FORM and result["errors"] == {"base": "wrong_device"}
+    assert entry.data[CONF_HOST] == "192.0.2.9" and entry.data[CONF_MAC] == MAC
+
+
 async def test_reconfigure_of_a_normal_player_goes_straight_to_the_address(
     hass: HomeAssistant, mock_player: MockPlayer, setup, caplog: pytest.LogCaptureFixture
 ) -> None:
@@ -2060,6 +2145,7 @@ async def test_limited_players_get_a_wake_button_only_with_quick_start(
 ) -> None:
     from custom_components.sony_ubp.const import CONF_QUICK_START
 
+    hass.config.language = "de"
     result = await _limited_entry(hass, mock_player)
     await hass.config_entries.flow.async_configure(result["flow_id"], {"understand": True})
     await hass.async_block_till_done()
@@ -2075,6 +2161,7 @@ async def test_limited_players_get_a_wake_button_only_with_quick_start(
     await hass.async_block_till_done()
     [button] = buttons()  # only Wake, no Eject, Home or Top menu
     assert button.unique_id.endswith("_wake")
+    assert hass.states.get(button.entity_id).attributes["friendly_name"].endswith(" Aufwecken")
     with patch(
         "custom_components.sony_ubp.coordinator.async_send_magic_packet", new=AsyncMock()
     ) as wake:

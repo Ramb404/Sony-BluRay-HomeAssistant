@@ -46,6 +46,7 @@ class MockPlayer:
 
     def __init__(self, pin: str = "1234") -> None:
         self.pin = pin
+        self.mac = "aa:bb:cc:dd:ee:ff"  # what DIAL reports as wolMac
         self.on = True
         self.viewing = False
         self.disc: dict[str, str] | None = None
@@ -150,7 +151,7 @@ class MockPlayer:
         app_id = request.match_info["app_id"]
         self.dial_requests.append(app_id)
         state = self.dial if app_id == "com.sony.videoplayer" else self.app_states.get(app_id, "stopped")
-        return web.Response(text=DIAL.format(state=state, mac="aa:bb:cc:dd:ee:ff"), content_type="text/xml")
+        return web.Response(text=DIAL.format(state=state, mac=self.mac), content_type="text/xml")
 
     async def _launch(self, request: web.Request) -> web.Response:
         self.launched.append(request.match_info["app_id"])

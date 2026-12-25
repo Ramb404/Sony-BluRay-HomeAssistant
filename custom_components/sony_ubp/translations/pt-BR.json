@@ -220,6 +220,15 @@
     "button": {
       "eject": {
         "name": "Ejetar"
+      },
+      "home": {
+        "name": "Início"
+      },
+      "top_menu": {
+        "name": "Menu principal"
+      },
+      "wake": {
+        "name": "Despertar"
       }
     },
     "remote": {

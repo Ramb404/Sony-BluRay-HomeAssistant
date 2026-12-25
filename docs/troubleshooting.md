@@ -6,7 +6,7 @@
 
 See [Supported models](supported-models.md) for what has been tested and what does not work.
 
-## Common problems
+## Setup and network problems
 
 ### Reporting a setup failure
 
@@ -26,6 +26,11 @@ Wake-on-LAN needs the player's own network address (MAC). A player on Ethernet a
 addresses. When Home Assistant starts or the integration reloads with the player **on**, it reads the address the player
 reports now and uses it if it differs from the stored one. So if turning the player on stopped working after you changed how it
 connects, turn it on by hand once, then reload the integration (*Settings > Devices & services > the three dots > Reload*).
+
+This applies to full control. A limited-mode player keeps the MAC address it had at setup, so delete it and add it again.
+
+*Reconfigure* checks that a new IP address leads to the same player. After a switch between Ethernet and Wi-Fi it can answer
+"That address belongs to a different player". In that case, delete the player and add it again.
 
 ## Known limits
 

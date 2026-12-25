@@ -37,8 +37,8 @@ What it does **not** give you:
 - disc information, eject, the tray state, or the Disc format sensor
 - a reliable on/off state: the player shows as **on** whenever it answers on the network, even in network standby. Only a player that answers nothing (off the network or unplugged) shows as off.
 
-The only entities are the media player and the Activity sensor. If the player's control ports start answering later, a Repairs notice (checked when the integration loads) tells
-you to remove the player and add it again for full control. Limited mode is new, so please
+The only entities are the media player and the Activity sensor, plus the **Wake** button if *Quick Start* is ticked. If the player's control ports start answering later, a Repairs notice (checked when the integration loads) tells
+you to open the player's menu, choose *Reconfigure*, then *Pair for full control*. Limited mode is new, so please
 report how it goes on [GitHub](https://github.com/Ramb404/Sony-BluRay-HomeAssistant/issues) with the model and software version.
 
 ## Power
@@ -68,7 +68,7 @@ same network segment and the player needs to be on. If nothing is found you are 
 
 ## Requirements
 
-Home Assistant **2025.3.0** or newer. The tests run against that version and the latest one on every change.
+Home Assistant **2025.3.0** or newer. The tests run on every change and once a week, against that version and the newest one the Home Assistant test tool supports.
 
 ## Icon
 

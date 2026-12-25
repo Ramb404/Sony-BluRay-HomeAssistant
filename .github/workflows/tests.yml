@@ -7,6 +7,8 @@ on:
   schedule:
     - cron: "17 14 * * 1"
   workflow_dispatch:
+  # release.yml runs these before it publishes.
+  workflow_call:
 
 # These jobs only read the code.
 permissions:
@@ -38,3 +40,23 @@ jobs:
           constraints="$(python -c 'import homeassistant, pathlib; print(pathlib.Path(homeassistant.__file__).parent / "package_constraints.txt")')"
           pip install "$(grep '^habluetooth==' "$constraints")"
       - run: pytest
+
+  tool:
+    name: test tool (Windows build)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version: "1.27"
+          cache: false  # no dependencies to cache
+      - name: Vet and build both versions
+        working-directory: tools/sonytool
+        env:
+          GOOS: windows
+          GOARCH: amd64
+        run: |
+          go vet ./...
+          go build -o "$RUNNER_TEMP/sonytool.exe" .
+          go build -o "$RUNNER_TEMP/sonytool-manual.exe" -ldflags="-X main.defaultMode=shell" .
