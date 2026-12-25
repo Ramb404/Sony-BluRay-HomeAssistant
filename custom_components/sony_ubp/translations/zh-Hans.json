@@ -220,6 +220,15 @@
     "button": {
       "eject": {
         "name": "弹出"
+      },
+      "home": {
+        "name": "主屏幕"
+      },
+      "top_menu": {
+        "name": "主菜单"
+      },
+      "wake": {
+        "name": "唤醒"
       }
     },
     "remote": {

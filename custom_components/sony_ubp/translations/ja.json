@@ -220,6 +220,15 @@
     "button": {
       "eject": {
         "name": "取り出し"
+      },
+      "home": {
+        "name": "ホーム"
+      },
+      "top_menu": {
+        "name": "トップメニュー"
+      },
+      "wake": {
+        "name": "起動"
       }
     },
     "remote": {

@@ -220,6 +220,15 @@
     "button": {
       "eject": {
         "name": "Espelli"
+      },
+      "home": {
+        "name": "Home"
+      },
+      "top_menu": {
+        "name": "Menu principale"
+      },
+      "wake": {
+        "name": "Riattiva"
       }
     },
     "remote": {

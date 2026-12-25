@@ -220,6 +220,15 @@
     "button": {
       "eject": {
         "name": "Uitwerpen"
+      },
+      "home": {
+        "name": "Home"
+      },
+      "top_menu": {
+        "name": "Hoofdmenu"
+      },
+      "wake": {
+        "name": "Wekken"
       }
     },
     "remote": {

@@ -220,6 +220,15 @@
     "button": {
       "eject": {
         "name": "Eject"
+      },
+      "home": {
+        "name": "Home"
+      },
+      "top_menu": {
+        "name": "Top menu"
+      },
+      "wake": {
+        "name": "Wake"
       }
     },
     "remote": {

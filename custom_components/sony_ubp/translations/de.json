@@ -220,6 +220,15 @@
     "button": {
       "eject": {
         "name": "Auswerfen"
+      },
+      "home": {
+        "name": "Home"
+      },
+      "top_menu": {
+        "name": "Top-Menü"
+      },
+      "wake": {
+        "name": "Aufwecken"
       }
     },
     "remote": {
