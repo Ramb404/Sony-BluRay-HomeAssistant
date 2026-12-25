@@ -4,6 +4,8 @@
 
 - **Requires Home Assistant 2025.10.0 or newer** (was 2025.3.0).
 - The `sony_ubp.eject` action now exists as soon as the integration starts, even if no player loaded.
+- The *Home*, *Top menu* and *Wake* buttons are now named in your Home Assistant language. Existing entity IDs do not change; new installs in some languages get entity IDs in that language.
+- Changing a limited-mode player's address with *Reconfigure* now checks that the new address leads to the same player.
 - The MAC address field in setup now explains what it is for.
 - Japanese translation (first draft, corrections from native speakers welcome).
 - The diagnostics download now shows the open app, whether the player is in limited mode, and the remote commands the player lists.

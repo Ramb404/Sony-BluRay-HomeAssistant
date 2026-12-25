@@ -548,13 +548,17 @@ class SonyBdpConfigFlow(ConfigFlow, domain=DOMAIN):
             if entry.data.get(CONF_LIMITED):
                 # No pairing in limited mode: the app launcher is the only thing to check.
                 try:
-                    await client.get_dial_info()
+                    dial = await client.get_dial_info()
                 except SonyBdpError as err:
                     errors["base"] = await self._async_classify(client, err)
                 else:
-                    return self.async_update_reload_and_abort(
-                        entry, data_updates={CONF_HOST: host}
-                    )
+                    known = (entry.unique_id, entry.data.get(CONF_MAC))
+                    if dial["mac"] and dial["mac"] not in known:
+                        errors["base"] = "wrong_device"
+                    else:
+                        return self.async_update_reload_and_abort(
+                            entry, data_updates={CONF_HOST: host}
+                        )
             else:
                 try:
                     info = await self._probe_system_info(client)
