@@ -125,6 +125,12 @@ async def refresh(hass: HomeAssistant, entry) -> None:
     await hass.async_block_till_done()
 
 
+async def refresh_until_off(hass: HomeAssistant, entry) -> None:
+    """A player that was on is only shown as off after two unanswered polls."""
+    await refresh(hass, entry)
+    await refresh(hass, entry)
+
+
 # ----------------------------------------------------------------- config flow
 
 
@@ -422,6 +428,8 @@ async def test_interval_follows_power_state(
 
     mock_player.on = False
     await coordinator.async_refresh()
+    assert coordinator.update_interval.total_seconds() == 7  # one miss: not off yet
+    await coordinator.async_refresh()
     assert coordinator.update_interval.total_seconds() == 42
 
     mock_player.on = True
@@ -444,6 +452,7 @@ async def test_old_single_interval_is_used_as_the_on_interval(
     await coordinator.async_refresh()
     assert coordinator.update_interval.total_seconds() == 17
     mock_player.on = False
+    await coordinator.async_refresh()
     await coordinator.async_refresh()
     assert coordinator.update_interval.total_seconds() == 30  # default for off
     await unload_all(hass)
@@ -525,6 +534,44 @@ async def test_app_open_at_startup_is_found_after_setup_without_an_event(
     finally:
         await hass.config_entries.async_unload(entry.entry_id)
         await hass.async_block_till_done()
+
+
+async def test_a_missed_poll_does_not_lose_an_open_app(
+    hass: HomeAssistant, mock_player: MockPlayer
+) -> None:
+    from custom_components.sony_ubp.client import SonyBdpClient
+
+    mock_player.app_states[NETFLIX] = "running"
+    events: list[str] = []
+    hass.bus.async_listen(EVENT_PLAYER, callback(lambda e: events.append(e.data["type"])))
+    entry = make_entry()
+    entry.add_to_hass(hass)
+    real = SonyBdpClient.get_status
+    polls = []
+
+    async def busy_on_the_second_poll(client):
+        polls.append(1)
+        if len(polls) == 2:  # the poll that was going to look for open apps
+            raise SonyBdpConnectionError("busy")
+        return await real(client)
+
+    with patch.object(SonyBdpClient, "get_status", busy_on_the_second_poll):
+        assert await hass.config_entries.async_setup(entry.entry_id)
+        await hass.async_block_till_done(wait_background_tasks=True)
+        coordinator = entry.runtime_data
+        assert len(polls) == 2 and coordinator.first_scan_pending
+        await refresh(hass, entry)
+    assert coordinator.data.app == "Netflix"
+    assert events == []  # it was already open: nothing has just started
+
+    # A miss while the app is known changes nothing either.
+    mock_player.on = False
+    await refresh(hass, entry)
+    mock_player.on = True
+    await refresh(hass, entry)
+    assert coordinator.data.app == "Netflix"
+    assert events == []
+    await unload_all(hass)
 
 
 async def test_open_apps_are_found_gently(hass: HomeAssistant, mock_player: MockPlayer, setup) -> None:
@@ -644,6 +691,8 @@ async def test_player_events_fire_on_changes(
     seen.clear()
     mock_player.on = False
     await refresh(hass, setup)
+    assert seen == []
+    await refresh(hass, setup)
     assert seen == [("power_off", "")]
 
     mock_player.on = True
@@ -746,12 +795,89 @@ async def test_triggers_offered_on_the_existing_entities(
     mock_player.disc = None
     assert await fired() == [f"{DOMAIN}.disc_removed"]
     mock_player.on = False
+    assert await fired() == []  # one unanswered poll changes nothing
     assert await fired() == only("media_player.turned_off")
     mock_player.on = True
     assert await fired() == only("media_player.turned_on")
 
 
 # --------------------------------------------------------------------- state
+
+
+async def test_one_unanswered_poll_keeps_the_player_on(
+    hass: HomeAssistant, mock_player: MockPlayer, setup
+) -> None:
+    mp = entity_id(hass, "media_player", "media_player")
+    mock_player.viewing = True
+    await refresh(hass, setup)
+    assert hass.states.get(mp).state == "playing"
+    events = []
+    hass.bus.async_listen(EVENT_PLAYER, callback(lambda event: events.append(event.data["type"])))
+
+    for _ in range(2):  # a miss, then an answer: the count starts again each time
+        mock_player.on = False
+        await refresh(hass, setup)
+        assert hass.states.get(mp).state == "playing"
+        mock_player.on = True
+        await refresh(hass, setup)
+        assert hass.states.get(mp).state == "playing"
+    assert events == []
+
+    mock_player.on = False
+    await refresh_until_off(hass, setup)
+    assert hass.states.get(mp).state == "off"
+    assert events == ["power_off"]
+
+
+async def test_a_refused_connection_shows_off_at_once(
+    hass: HomeAssistant, mock_player: MockPlayer, setup
+) -> None:
+    from custom_components.sony_ubp.client import SonyBdpClient, SonyBdpRefusedError
+
+    mp = entity_id(hass, "media_player", "media_player")
+    with patch.object(
+        SonyBdpClient, "get_status", AsyncMock(side_effect=SonyBdpRefusedError("refused"))
+    ):
+        await refresh(hass, setup)
+    assert hass.states.get(mp).state == "off"
+
+
+@pytest.mark.parametrize(("command", "state"), [("Power", "off"), ("Play", "idle")])
+async def test_after_power_from_here_one_unanswered_poll_is_enough(
+    hass: HomeAssistant, mock_player: MockPlayer, setup, command: str, state: str
+) -> None:
+    mp = entity_id(hass, "media_player", "media_player")
+    await setup.runtime_data.async_send(command)
+    await hass.async_block_till_done()
+    mock_player.on = False
+    await refresh(hass, setup)
+    assert hass.states.get(mp).state == state
+
+
+async def test_turn_on_after_one_unanswered_poll_still_wakes(
+    hass: HomeAssistant, mock_player: MockPlayer, setup
+) -> None:
+    mp = entity_id(hass, "media_player", "media_player")
+    mock_player.on = False
+    await refresh(hass, setup)
+    with patch(
+        "custom_components.sony_ubp.coordinator.async_send_magic_packet", new=AsyncMock()
+    ) as wake:
+        await hass.services.async_call("media_player", "turn_on", {"entity_id": mp}, blocking=True)
+        wake.assert_awaited_once_with(MAC, "127.0.0.1")
+
+
+@pytest.mark.parametrize(("back", "sent"), [(False, []), (True, [IRCC_CODES["Power"]])])
+async def test_turn_off_after_one_unanswered_poll_looks_again_first(
+    hass: HomeAssistant, mock_player: MockPlayer, setup, back: bool, sent: list[str]
+) -> None:
+    mp = entity_id(hass, "media_player", "media_player")
+    mock_player.on = False
+    await refresh(hass, setup)
+    mock_player.on = back
+    await hass.services.async_call("media_player", "turn_off", {"entity_id": mp}, blocking=True)
+    await hass.async_block_till_done()
+    assert mock_player.ircc == sent
 
 
 async def test_state_follows_player(hass: HomeAssistant, mock_player: MockPlayer, setup_diag) -> None:
@@ -796,7 +922,7 @@ async def test_state_follows_player(hass: HomeAssistant, mock_player: MockPlayer
 
     # Powered off: still available, reads off.
     mock_player.on = False
-    await refresh(hass, setup_diag)
+    await refresh_until_off(hass, setup_diag)
     assert hass.states.get(mp).state == "off"
     assert hass.states.get(power).state == "off"
     assert hass.states.get(disc_fmt).state == "unavailable"
@@ -862,7 +988,7 @@ async def test_turn_off_sends_power_when_up(hass: HomeAssistant, mock_player: Mo
 async def test_turn_off_ignored_when_already_off(hass: HomeAssistant, mock_player: MockPlayer, setup) -> None:
     mp = entity_id(hass, "media_player", "media_player")
     mock_player.on = False
-    await refresh(hass, setup)
+    await refresh_until_off(hass, setup)
     await hass.services.async_call("media_player", "turn_off", {"entity_id": mp}, blocking=True)
     assert mock_player.ircc == []
 
@@ -870,7 +996,7 @@ async def test_turn_off_ignored_when_already_off(hass: HomeAssistant, mock_playe
 async def test_turn_on_wakes_once(hass: HomeAssistant, mock_player: MockPlayer, setup) -> None:
     mp = entity_id(hass, "media_player", "media_player")
     mock_player.on = False
-    await refresh(hass, setup)
+    await refresh_until_off(hass, setup)
     with patch(
         "custom_components.sony_ubp.coordinator.async_send_magic_packet", new=AsyncMock()
     ) as wake:
@@ -927,7 +1053,7 @@ async def test_remote_rejects_unknown_before_sending(hass: HomeAssistant, mock_p
 async def test_commands_fail_cleanly_when_off(hass: HomeAssistant, mock_player: MockPlayer, setup) -> None:
     remote = entity_id(hass, "remote", "remote")
     mock_player.on = False
-    await refresh(hass, setup)
+    await refresh_until_off(hass, setup)
     with pytest.raises(HomeAssistantError, match="off or not responding"):
         await hass.services.async_call(
             "remote", "send_command", {"entity_id": remote, "command": ["Play"]}, blocking=True
@@ -1352,7 +1478,7 @@ async def _states_when_silent(hass, entry, err, dial):
     with patch.object(SonyBdpClient, "get_status", AsyncMock(side_effect=err)), patch.object(
         SonyBdpClient, "dial_state", AsyncMock(return_value=dial)
     ):
-        await refresh(hass, entry)
+        await refresh_until_off(hass, entry)
     return hass.states.get(mp).state, hass.states.get(power).state
 
 
@@ -1906,6 +2032,8 @@ async def test_limited_mode_entities_and_commands(hass: HomeAssistant, mock_play
     assert hass.states.get(mp).state == "playing"
     assert hass.states.get(entity_id(hass, "sensor", "state")).state == "content"
     mock_player.on = False
+    await coordinator.async_refresh()
+    assert hass.states.get(mp).state == "playing"  # one miss: not off yet
     await coordinator.async_refresh()
     assert hass.states.get(mp).state == "off"
     await hass.config_entries.async_unload(entry.entry_id)

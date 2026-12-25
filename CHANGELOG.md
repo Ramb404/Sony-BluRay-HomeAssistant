@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- A player that was on now has to miss two checks in a row before it shows as off, so one slow or "busy" reply no longer shows the player as off. With full control, a refused connection and turning the player off from Home Assistant still show at once. Turning it off with its own remote can show one check later.
 - The *Home*, *Top menu* and *Wake* buttons are now named in your Home Assistant language. Existing entity IDs do not change; new installs in some languages get entity IDs in that language.
 - Changing a limited-mode player's address with *Reconfigure* now checks that the new address leads to the same player.
 - The MAC address field in setup now explains what it is for.

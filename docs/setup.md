@@ -45,7 +45,7 @@ report how it goes on [GitHub](https://github.com/Ramb404/Sony-BluRay-HomeAssist
 
 - **On:** Wake-on-LAN. Requires **Remote Start** to be enabled in the player's network settings.
 - **Off:** the `Power` button, which is a toggle. It is only sent when the player is up.
-- **State:** the player counts as on when it answers on the network. Off or fully shut down means it does not answer. If Quick Start is enabled on the player, turn on **I have enabled Quick Start on the player** in the options and an unplugged player shows as unavailable instead of off (see [Troubleshooting](troubleshooting.md#quick-start-setting)).
+- **State:** the player counts as on when it answers on the network. Off or fully shut down means it does not answer. A player that was on has to miss two checks in a row before it shows as off (see [Polling](polling.md#when-the-player-shows-as-off)). If Quick Start is enabled on the player, turn on **I have enabled Quick Start on the player** in the options and an unplugged player shows as unavailable instead of off (see [Troubleshooting](troubleshooting.md#quick-start-setting)).
 - After a power command the integration polls every 5 s for about a minute so the UI follows boot and shutdown.
 
 ## Auto discovery
