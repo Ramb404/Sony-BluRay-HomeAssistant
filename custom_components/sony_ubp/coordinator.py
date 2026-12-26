@@ -52,6 +52,9 @@ from .const import (
     DOMAIN,
     EVENT_CONTENT_STARTED,
     EVENT_PLAYER,
+    EXPECT_OFF_SECONDS,
+    IRCC_CODES,
+    MISSES_BEFORE_OFF,
     RECOMMENDED_MIN_INTERVAL_OFF,
     RECOMMENDED_MIN_INTERVAL_ON,
     VIDEO_APP_ID,
@@ -152,6 +155,8 @@ class SonyBdpCoordinator(DataUpdateCoordinator[SonyBdpData]):
         self._was_ready = False
         self._boost_until = 0.0
         self._last_wake: float | None = None
+        self._misses = 0  # polls in a row the player did not answer
+        self._off_expected_until = 0.0
 
     # ------------------------------------------------------------------ polling
 
@@ -169,11 +174,26 @@ class SonyBdpCoordinator(DataUpdateCoordinator[SonyBdpData]):
         else:
             self.update_interval = self._interval_on if ready else self._interval_off
 
+    def _hold(self, definite: bool = False) -> bool:
+        """Count an unanswered poll. True: keep showing the player as on until the next one confirms it.
+
+        A busy player can miss a single request. No waiting when the answer is definite (the connection
+        was refused, as in standby) or when Power was just pressed from here.
+        """
+        self._misses += 1
+        return (
+            not definite
+            and self.data is not None
+            and self.data.ready
+            and self._misses < MISSES_BEFORE_OFF
+            and time.monotonic() >= self._off_expected_until
+        )
+
     async def _async_update_data(self) -> SonyBdpData:
         # The first poll after a deferred startup scan finds apps that were already open.
         catching_up = self.first_scan_pending and self.data is not None
         data = await self._poll()
-        if catching_up:
+        if catching_up and data is not self.data:  # a held poll did not look for apps
             self.first_scan_pending = False
         self._tune(data.ready)
         if (
@@ -223,13 +243,16 @@ class SonyBdpCoordinator(DataUpdateCoordinator[SonyBdpData]):
         """
         dial = await self.client.dial_state()
         if dial is None:
-            self._running_app = None
             self.last_failure = {
                 "time": dt_util.utcnow().isoformat(timespec="seconds"),
                 "kind": "no_answer_or_other",
                 "error": "The app launcher did not answer",
             }
+            if self._hold():
+                return self.data
+            self._running_app = None
             return SonyBdpData(ready=False)
+        self._misses = 0
         self.last_success = dt_util.utcnow().isoformat(timespec="seconds")
         if not self.apps:
             try:
@@ -247,17 +270,20 @@ class SonyBdpCoordinator(DataUpdateCoordinator[SonyBdpData]):
         except SonyBdpAuthError as err:
             raise ConfigEntryAuthFailed("Pairing with the player was lost") from err
         except SonyBdpConnectionError as err:
-            self._running_app = None
             # Off, asleep or still booting: a normal state, not an error.
             self.last_failure = {
                 "time": dt_util.utcnow().isoformat(timespec="seconds"),
                 "kind": "refused" if isinstance(err, SonyBdpRefusedError) else "no_answer_or_other",
                 "error": f"{type(err).__name__}: {str(err).replace(self.client.host, 'player')}",
             }
+            if self._hold(definite=isinstance(err, SonyBdpRefusedError)):
+                return self.data
+            self._running_app = None
             if self.quick_start and not await self._standby_answers(err):
                 return SonyBdpData(ready=False, reachable=False)
             return SonyBdpData(ready=False)
 
+        self._misses = 0
         self.last_success = dt_util.utcnow().isoformat(timespec="seconds")
         dial = await self.client.dial_state()
         if not self.apps:
@@ -357,9 +383,10 @@ class SonyBdpCoordinator(DataUpdateCoordinator[SonyBdpData]):
             try:
                 if payload is None:
                     # The player's own code for a command we had no name for, else our table.
-                    await self.client.send_ircc(
-                        self.extra_commands.get(command.strip().casefold(), command)
-                    )
+                    code = self.extra_commands.get(command.strip().casefold(), command)
+                    await self.client.send_ircc(code)
+                    if resolve_ircc(code) == IRCC_CODES["Power"]:
+                        self._off_expected_until = time.monotonic() + EXPECT_OFF_SECONDS
                 else:
                     await self.client.launch_app(
                         self.apps.get(YOUTUBE_APP_NAME, YOUTUBE_APP_ID), payload
@@ -379,7 +406,14 @@ class SonyBdpCoordinator(DataUpdateCoordinator[SonyBdpData]):
         """Wake-on-LAN. Needs 'Remote Start' enabled on the player."""
         # In limited mode "ready" only means the app launcher answers, which some players keep
         # doing in standby, so a turn-on is always sent there (the cooldown below still applies).
-        if not force and not self.limited and self.data is not None and self.data.ready:
+        # A player whose last poll went unanswered may well be off, so it is woken too.
+        if (
+            not force
+            and not self.limited
+            and self.data is not None
+            and self.data.ready
+            and not self._misses
+        ):
             return
         if not self.mac:
             raise HomeAssistantError("No MAC address stored, cannot send Wake-on-LAN")
@@ -388,6 +422,7 @@ class SonyBdpCoordinator(DataUpdateCoordinator[SonyBdpData]):
             _LOGGER.debug("Ignoring turn-on: a wake was sent moments ago")
             return
         self._last_wake = now
+        self._off_expected_until = 0.0
         try:
             await async_send_magic_packet(self.mac, self.client.host)
         except (OSError, ValueError) as err:
@@ -398,6 +433,8 @@ class SonyBdpCoordinator(DataUpdateCoordinator[SonyBdpData]):
         """Send the Power toggle, but only if the player is up."""
         if self.limited:
             raise HomeAssistantError("Turning the player off is not available in limited mode.")
+        if self._misses and self.data is not None and self.data.ready:
+            await self.async_refresh()  # the last poll went unanswered: look again before toggling
         if self.data is None or not self.data.ready:
             _LOGGER.debug("Ignoring turn-off: the player is not up")
             return
