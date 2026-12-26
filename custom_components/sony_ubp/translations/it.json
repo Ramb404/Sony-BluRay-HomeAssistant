@@ -91,7 +91,7 @@
       },
       "quick_start": {
         "title": "Quick Start è attivo su {name}?",
-        "description": "Quick Start è un'impostazione del lettore che mantiene attiva la rete in standby. Se è attiva, spunta la casella: con il controllo completo, un lettore scollegato risulta **non disponibile** invece che spento, e in modalità limitata ottieni anche un pulsante **Riattiva**.\n\nSe non sei sicuro, non spuntarla. Potrai cambiarlo più tardi nelle opzioni dell'integrazione.",
+        "description": "Quick Start è un'impostazione del lettore che mantiene attiva la rete in standby. Se è attiva, spunta la casella: con il controllo completo, un lettore scollegato risulta **non disponibile** invece che spento, e in modalità limitata ottieni anche un pulsante **Riattiva**. L'accensione del lettore da Home Assistant funziona solo con Quick Start attivo.\n\nSe non sei sicuro, non spuntarla. Potrai cambiarlo più tardi nelle opzioni dell'integrazione.",
         "data": {
           "quick_start": "Ho attivato Quick Start sul lettore"
         }
@@ -233,7 +233,12 @@
         "name": "Formato del disco"
       },
       "activity": {
-        "name": "Attività"
+        "name": "Attività",
+        "state": {
+          "off": "Spento",
+          "home": "Schermata Home",
+          "content": "Contenuto"
+        }
       }
     },
     "button": {

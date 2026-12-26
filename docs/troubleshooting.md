@@ -71,7 +71,7 @@ The item stays, also after a restart, until you ignore it. It goes away by itsel
 
 - *Entity shows off but the player is on:* check the IP address (*Reconfigure*) and that nothing else is hammering the player.
 - *Re-authentication request:* the player forgot Home Assistant. Turn it on and enter the PIN it shows.
-- *Turn on does nothing:* enable **Remote Start**, and make sure Home Assistant is on the same LAN segment as the player.
+- *Turn on does nothing:* enable **Remote Start** and **Quick Start** on the player, and make sure Home Assistant is on the same LAN segment as the player.
 - **Three diagnostic sensors are hidden by default:** *Power*, *CERS viewing* and *DIAL video player running*. They show the raw signals the integration
   combines into the *Activity* sensor, and are only useful when something looks wrong. To add them, open *Settings > Devices & services*, choose
   the player's integration entry, *Configure*, and open **Advanced** and tick **Show diagnostic sensors**. Untick it to remove them again. Until it is ticked they

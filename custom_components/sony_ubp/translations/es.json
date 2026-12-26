@@ -91,7 +91,7 @@
       },
       "quick_start": {
         "title": "¿Está activado Quick Start en {name}?",
-        "description": "Quick Start es un ajuste del reproductor que mantiene la red activa en reposo. Si está activado, marca la casilla: con control total, un reproductor desenchufado aparece como **no disponible** en lugar de apagado, y en modo limitado también obtienes un botón **Despertar**.\n\nSi no estás seguro, déjala sin marcar. Puedes cambiarlo más tarde en las opciones de la integración.",
+        "description": "Quick Start es un ajuste del reproductor que mantiene la red activa en reposo. Si está activado, marca la casilla: con control total, un reproductor desenchufado aparece como **no disponible** en lugar de apagado, y en modo limitado también obtienes un botón **Despertar**. Encender el reproductor desde Home Assistant solo funciona con Quick Start activado.\n\nSi no estás seguro, déjala sin marcar. Puedes cambiarlo más tarde en las opciones de la integración.",
         "data": {
           "quick_start": "He activado Quick Start en el reproductor"
         }
@@ -233,7 +233,12 @@
         "name": "Formato de disco"
       },
       "activity": {
-        "name": "Actividad"
+        "name": "Actividad",
+        "state": {
+          "off": "Apagado",
+          "home": "Pantalla de inicio",
+          "content": "Contenido"
+        }
       }
     },
     "button": {

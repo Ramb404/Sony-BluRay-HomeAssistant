@@ -2,9 +2,12 @@
 
 ## Unreleased
 
+- The *Activity* sensor values (off, home screen, content) are shown in your Home Assistant language. The underlying values are unchanged, so automations keep working.
+- Setup and docs now say that turning the player on needs Quick Start.
 - A MAC address typed without colons is accepted; setup shows it formatted and asks to confirm.
 - Setup now ends by asking whether Quick Start is enabled on the player (unticked by default).
 - A player that moved between Ethernet and Wi-Fi can be kept: *Reconfigure* asks to confirm it is the same player instead of refusing its new network address. Entities and automations stay.
+- A player that was on now has to miss two checks in a row before it shows as off, so one slow or "busy" reply no longer shows the player as off. With full control, a refused connection and turning the player off from Home Assistant still show at once. Turning it off with its own remote can show one check later.
 - **Requires Home Assistant 2025.10.0 or newer** (was 2025.3.0).
 - The `sony_ubp.eject` action now exists as soon as the integration starts, even if no player loaded.
 - The *Home*, *Top menu* and *Wake* buttons are now named in your Home Assistant language. Existing entity IDs do not change; new installs in some languages get entity IDs in that language.

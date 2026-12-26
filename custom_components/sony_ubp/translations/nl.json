@@ -91,7 +91,7 @@
       },
       "quick_start": {
         "title": "Is Quick Start ingeschakeld op {name}?",
-        "description": "Quick Start is een instelling van de speler die het netwerk in stand-by actief houdt. Staat die aan, vink dan het vakje aan: met volledige bediening wordt een losgekoppelde speler dan als **niet beschikbaar** getoond in plaats van uit, en in de beperkte modus krijg je ook een knop **Wekken**.\n\nWeet je het niet zeker, laat het vakje dan leeg. Je kunt dit later wijzigen in de opties van de integratie.",
+        "description": "Quick Start is een instelling van de speler die het netwerk in stand-by actief houdt. Staat die aan, vink dan het vakje aan: met volledige bediening wordt een losgekoppelde speler dan als **niet beschikbaar** getoond in plaats van uit, en in de beperkte modus krijg je ook een knop **Wekken**. De speler aanzetten vanuit Home Assistant werkt alleen als Quick Start is ingeschakeld.\n\nWeet je het niet zeker, laat het vakje dan leeg. Je kunt dit later wijzigen in de opties van de integratie.",
         "data": {
           "quick_start": "Ik heb Quick Start op de speler ingeschakeld"
         }
@@ -233,7 +233,12 @@
         "name": "Schijfformaat"
       },
       "activity": {
-        "name": "Activiteit"
+        "name": "Activiteit",
+        "state": {
+          "off": "Uit",
+          "home": "Startscherm",
+          "content": "Inhoud"
+        }
       }
     },
     "button": {

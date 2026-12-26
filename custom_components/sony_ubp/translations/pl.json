@@ -91,7 +91,7 @@
       },
       "quick_start": {
         "title": "Czy Quick Start jest włączony w {name}?",
-        "description": "Quick Start to ustawienie odtwarzacza, które utrzymuje sieć aktywną w trybie czuwania. Jeśli jest włączone, zaznacz pole: przy pełnej kontroli odłączony od prądu odtwarzacz będzie wtedy pokazywany jako **niedostępny** zamiast wyłączony, a w trybie ograniczonym pojawi się też przycisk **Wybudź**.\n\nJeśli nie masz pewności, nie zaznaczaj pola. Można to później zmienić w opcjach integracji.",
+        "description": "Quick Start to ustawienie odtwarzacza, które utrzymuje sieć aktywną w trybie czuwania. Jeśli jest włączone, zaznacz pole: przy pełnej kontroli odłączony od prądu odtwarzacz będzie wtedy pokazywany jako **niedostępny** zamiast wyłączony, a w trybie ograniczonym pojawi się też przycisk **Wybudź**. Włączanie odtwarzacza z Home Assistant działa tylko z włączonym Quick Start.\n\nJeśli nie masz pewności, nie zaznaczaj pola. Można to później zmienić w opcjach integracji.",
         "data": {
           "quick_start": "Włączyłem opcję Quick Start w odtwarzaczu"
         }
@@ -233,7 +233,12 @@
         "name": "Format płyty"
       },
       "activity": {
-        "name": "Aktywność"
+        "name": "Aktywność",
+        "state": {
+          "off": "Wyłączony",
+          "home": "Ekran główny",
+          "content": "Treść"
+        }
       }
     },
     "button": {
