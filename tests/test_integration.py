@@ -2586,3 +2586,12 @@ async def test_a_mac_typed_without_colons_is_confirmed(
         result = await finish_pairing(hass, result["flow_id"])
     assert result["type"] is FlowResultType.CREATE_ENTRY and result["data"][CONF_MAC] == MAC
     await unload_all(hass)
+
+
+async def test_eject_action_exists_without_a_loaded_player(hass: HomeAssistant) -> None:
+    from homeassistant.helpers import service
+
+    assert await async_setup_component(hass, DOMAIN, {})
+    await hass.async_block_till_done()
+    # Older versions can only register it once a player loads.
+    assert hass.services.has_service(DOMAIN, "eject") is hasattr(service, "async_register_platform_entity_service")

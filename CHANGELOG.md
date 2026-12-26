@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- On newer Home Assistant versions the `sony_ubp.eject` action exists as soon as the integration starts, even if no player loaded.
 - The *Activity* sensor values (off, home screen, content) are shown in your Home Assistant language. The underlying values are unchanged, so automations keep working.
 - Setup and docs now say that turning the player on needs Quick Start.
 - A MAC address typed without colons is accepted; setup shows it formatted and asks to confirm.
