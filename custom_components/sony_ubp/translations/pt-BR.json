@@ -91,7 +91,7 @@
       },
       "quick_start": {
         "title": "O Quick Start está ativado em {name}?",
-        "description": "O Quick Start é um ajuste do reprodutor que mantém a rede ativa em espera. Se estiver ativado, marque a caixa: com controle total, um reprodutor desconectado da tomada aparece como **indisponível** em vez de desligado, e no modo limitado você também ganha um botão **Despertar**.\n\nSe não tiver certeza, deixe desmarcada. Você pode mudar isso depois nas opções da integração.",
+        "description": "O Quick Start é um ajuste do reprodutor que mantém a rede ativa em espera. Se estiver ativado, marque a caixa: com controle total, um reprodutor desconectado da tomada aparece como **indisponível** em vez de desligado, e no modo limitado você também ganha um botão **Despertar**. Ligar o reprodutor pelo Home Assistant só funciona com o Quick Start ativado.\n\nSe não tiver certeza, deixe desmarcada. Você pode mudar isso depois nas opções da integração.",
         "data": {
           "quick_start": "Ativei a Inicialização rápida no reprodutor"
         }
@@ -233,7 +233,12 @@
         "name": "Formato do disco"
       },
       "activity": {
-        "name": "Atividade"
+        "name": "Atividade",
+        "state": {
+          "off": "Desligado",
+          "home": "Tela inicial",
+          "content": "Conteúdo"
+        }
       }
     },
     "button": {

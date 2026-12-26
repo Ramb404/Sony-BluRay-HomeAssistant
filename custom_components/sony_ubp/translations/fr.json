@@ -91,7 +91,7 @@
       },
       "quick_start": {
         "title": "Quick Start est-il activé sur {name} ?",
-        "description": "Quick Start est un réglage du lecteur qui maintient le réseau actif en veille. S'il est activé, cochez la case : avec le contrôle complet, un lecteur débranché apparaît alors comme **indisponible** au lieu d'éteint, et en mode limité vous obtenez aussi un bouton **Réveiller**.\n\nEn cas de doute, laissez la case décochée. Vous pourrez changer ce réglage plus tard dans les options de l'intégration.",
+        "description": "Quick Start est un réglage du lecteur qui maintient le réseau actif en veille. S'il est activé, cochez la case : avec le contrôle complet, un lecteur débranché apparaît alors comme **indisponible** au lieu d'éteint, et en mode limité vous obtenez aussi un bouton **Réveiller**. L'allumage du lecteur depuis Home Assistant ne fonctionne qu'avec Quick Start activé.\n\nEn cas de doute, laissez la case décochée. Vous pourrez changer ce réglage plus tard dans les options de l'intégration.",
         "data": {
           "quick_start": "J'ai activé Quick Start sur le lecteur"
         }
@@ -233,7 +233,12 @@
         "name": "Format de disque"
       },
       "activity": {
-        "name": "Activité"
+        "name": "Activité",
+        "state": {
+          "off": "Éteint",
+          "home": "Écran d'accueil",
+          "content": "Contenu"
+        }
       }
     },
     "button": {

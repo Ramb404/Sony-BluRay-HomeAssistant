@@ -29,7 +29,7 @@ What limited mode gives you:
 
 - opening apps (Netflix, YouTube and others) from the source list, and YouTube videos and playlists (`media_player.play_media`, see [remote commands](remote-commands.md#play-a-youtube-video-or-playlist))
 - whether the built-in video player or an app is open, found by asking the player (apps about once a minute, see [Open apps](troubleshooting.md#open-apps-netflix-youtube-prime-video-and-others))
-- turning the player on with Wake-on-LAN (needs Remote Start). The `media_player.turn_on` action always sends it, even if the player still shows as on. Home Assistant's own power button only appears while the player is shown as off. For a button that is always there, tick *Quick Start* in the player's options: a **Wake** button then appears (limited mode only).
+- turning the player on with Wake-on-LAN (needs Remote Start and Quick Start). The `media_player.turn_on` action always sends it, even if the player still shows as on. Home Assistant's own power button only appears while the player is shown as off. For a button that is always there, tick *Quick Start* in the player's options: a **Wake** button then appears (limited mode only).
 
 What it does **not** give you:
 
@@ -43,7 +43,7 @@ report how it goes on [GitHub](https://github.com/Ramb404/Sony-BluRay-HomeAssist
 
 ## Power
 
-- **On:** Wake-on-LAN. Requires **Remote Start** to be enabled in the player's network settings.
+- **On:** Wake-on-LAN. Requires both **Remote Start** and **Quick Start** to be enabled on the player.
 - **Off:** the `Power` button, which is a toggle. It is only sent when the player is up.
 - **Quick Start:** the last setup step asks whether it is enabled on the player. It can be changed later in the options.
 - **State:** the player counts as on when it answers on the network. Off or fully shut down means it does not answer. If Quick Start is enabled on the player, turn on **I have enabled Quick Start on the player** in the options and an unplugged player shows as unavailable instead of off (see [Troubleshooting](troubleshooting.md#quick-start-setting)).

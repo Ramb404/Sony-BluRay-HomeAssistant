@@ -91,7 +91,7 @@
       },
       "quick_start": {
         "title": "Is Quick Start enabled on {name}?",
-        "description": "Quick Start is a setting on the player that keeps its network on in standby. If it is on, tick the box: with full control, an unplugged player then shows as **unavailable** instead of off, and in limited mode you also get a **Wake** button.\n\nIf you are not sure, leave it unticked. You can change this later in the integration's options.",
+        "description": "Quick Start is a setting on the player that keeps its network on in standby. If it is on, tick the box: with full control, an unplugged player then shows as **unavailable** instead of off, and in limited mode you also get a **Wake** button. Turning the player on from Home Assistant only works with Quick Start enabled.\n\nIf you are not sure, leave it unticked. You can change this later in the integration's options.",
         "data": {
           "quick_start": "I have enabled Quick Start on the player"
         }
@@ -233,7 +233,12 @@
         "name": "Disc format"
       },
       "activity": {
-        "name": "Activity"
+        "name": "Activity",
+        "state": {
+          "off": "Off",
+          "home": "Home screen",
+          "content": "Content"
+        }
       }
     },
     "button": {

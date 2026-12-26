@@ -91,7 +91,7 @@
       },
       "quick_start": {
         "title": "Ist Quick Start auf {name} aktiviert?",
-        "description": "Quick Start ist eine Einstellung am Player, die das Netzwerk im Standby aktiv lässt. Ist sie eingeschaltet, setze das Häkchen: Mit voller Steuerung wird ein ausgesteckter Player dann als **nicht verfügbar** statt als aus angezeigt, und im eingeschränkten Modus erhältst du außerdem eine Taste **Aufwecken**.\n\nWenn du unsicher bist, setze kein Häkchen. Du kannst das später in den Optionen der Integration ändern.",
+        "description": "Quick Start ist eine Einstellung am Player, die das Netzwerk im Standby aktiv lässt. Ist sie eingeschaltet, setze das Häkchen: Mit voller Steuerung wird ein ausgesteckter Player dann als **nicht verfügbar** statt als aus angezeigt, und im eingeschränkten Modus erhältst du außerdem eine Taste **Aufwecken**. Das Einschalten des Players über Home Assistant funktioniert nur mit aktiviertem Quick Start.\n\nWenn du unsicher bist, setze kein Häkchen. Du kannst das später in den Optionen der Integration ändern.",
         "data": {
           "quick_start": "Ich habe Quick Start am Player aktiviert"
         }
@@ -233,7 +233,12 @@
         "name": "Disc-Format"
       },
       "activity": {
-        "name": "Aktivität"
+        "name": "Aktivität",
+        "state": {
+          "off": "Aus",
+          "home": "Startbildschirm",
+          "content": "Inhalt"
+        }
       }
     },
     "button": {

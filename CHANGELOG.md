@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- The *Activity* sensor values (off, home screen, content) are shown in your Home Assistant language. The underlying values are unchanged, so automations keep working.
+- Setup and docs now say that turning the player on needs Quick Start.
 - A MAC address typed without colons is accepted; setup shows it formatted and asks to confirm.
 - Setup now ends by asking whether Quick Start is enabled on the player (unticked by default).
 - A player that moved between Ethernet and Wi-Fi can be kept: *Reconfigure* asks to confirm it is the same player instead of refusing its new network address. Entities and automations stay.
