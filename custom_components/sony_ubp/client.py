@@ -31,6 +31,8 @@ from .const import (
 _LOGGER = logging.getLogger(__name__)
 
 REQUEST_TIMEOUT = 5.0
+# Per attempt of the startup ping. Long enough for TCP to resend a lost first packet (after 1 s).
+PING_TIMEOUT = 1.5
 # Ports seen on Sony BDP-CE players (see docs/protocol.md), probed only for diagnostics.
 DIAGNOSTIC_PORTS = (50001, 50002, 50004, 50201, 50202, 52323, 54400, 10000)
 IRCC_SERVICE = "urn:schemas-sony-com:service:IRCC:1"
@@ -251,6 +253,28 @@ class SonyBdpClient:
         self.client_id = client_id
         self.pin = pin
         self._lock = asyncio.Lock()
+
+    async def ping(self, *, limited: bool = False) -> bool:
+        """Whether anything at the player's address answers, tried twice before giving up.
+
+        This opens a TCP connection and sends nothing (an ICMP ping can need extra permissions).
+        A refused connection counts as an answer: the player is there, as in Quick Start standby.
+        Limited mode only ever talks to the app launcher; otherwise the second try uses it, because
+        it stays open in standby.
+        """
+        ports = (PORT_DIAL, PORT_DIAL) if limited else (PORT_CERS, PORT_DIAL)
+        async with self._lock:  # one connection at a time, like every other request
+            for port in ports:
+                try:
+                    async with asyncio.timeout(PING_TIMEOUT):
+                        _, writer = await asyncio.open_connection(self.host, port)
+                except ConnectionRefusedError:
+                    return True
+                except (OSError, TimeoutError):
+                    continue
+                writer.close()
+                return True
+        return False
 
     # ------------------------------------------------------------------ plumbing
 

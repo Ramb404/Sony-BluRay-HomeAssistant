@@ -11,7 +11,7 @@ from homeassistant.components.media_player import (
 )
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import ServiceValidationError
-from homeassistant.helpers import entity_platform
+from homeassistant.helpers import entity_platform, service
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
 from .const import VIDEO_APP_NAME
@@ -27,8 +27,10 @@ async def async_setup_entry(
     async_add_entities: AddConfigEntryEntitiesCallback,
 ) -> None:
     async_add_entities([SonyBdpMediaPlayer(entry.runtime_data)])
-    platform = entity_platform.async_get_current_platform()
-    platform.async_register_entity_service("eject", None, "async_eject")
+    # Newer versions register it in async_setup (__init__.py).
+    if not hasattr(service, "async_register_platform_entity_service"):
+        platform = entity_platform.async_get_current_platform()
+        platform.async_register_entity_service("eject", None, "async_eject")
 
 
 class SonyBdpMediaPlayer(SonyBdpEntity, MediaPlayerEntity):

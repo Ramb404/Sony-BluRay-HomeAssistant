@@ -9,8 +9,11 @@ from urllib.parse import urlencode
 from homeassistant import config_entries
 from homeassistant.const import CONF_HOST, Platform
 from homeassistant.core import HomeAssistant
+from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers import issue_registry as ir
+from homeassistant.helpers import service
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
+from homeassistant.helpers.typing import ConfigType
 from homeassistant.loader import async_get_integration
 
 from .client import SonyBdpClient, SonyBdpError, normalize_mac
@@ -43,6 +46,21 @@ PLATFORMS: list[Platform] = [
 PLATFORMS_LIMITED: list[Platform] = [Platform.MEDIA_PLAYER, Platform.SENSOR, Platform.BUTTON]
 
 
+CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
+
+
+async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
+    """Register the eject action up front, so it exists even when no player has loaded.
+
+    Older Home Assistant versions cannot do that; media_player.py registers it there.
+    """
+    if hasattr(service, "async_register_platform_entity_service"):
+        service.async_register_platform_entity_service(
+            hass, DOMAIN, "eject", entity_domain=Platform.MEDIA_PLAYER, schema=None, func="async_eject"
+        )
+    return True
+
+
 def _platforms(entry: SonyBdpConfigEntry) -> list[Platform]:
     return PLATFORMS_LIMITED if entry.data.get(CONF_LIMITED) else PLATFORMS
 
@@ -66,7 +84,10 @@ async def async_setup_entry(hass: HomeAssistant, entry: SonyBdpConfigEntry) -> b
     await coordinator.async_config_entry_first_refresh()
     entry.runtime_data = coordinator
     if coordinator.limited:
-        if not entry.data.get(CONF_SKIPPED):  # a chosen skip is not worth a nag
+        if coordinator.offline_at_startup:
+            # Nothing to ask; drop the notice, as a failed check does.
+            ir.async_delete_issue(hass, DOMAIN, f"full_control_available_{entry.entry_id}")
+        elif not entry.data.get(CONF_SKIPPED):  # a chosen skip is not worth a nag
             await _async_sync_full_control_issue(hass, entry, client)
     else:
         # Paired after limited mode (Reconfigure): the old "full control available" notice is moot.
