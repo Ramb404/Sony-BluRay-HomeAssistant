@@ -81,6 +81,24 @@
           "reconfigure_address": "Alterar o endereço",
           "reconfigure_pair": "Emparelhar para controle total"
         }
+      },
+      "reconfigure_confirm_mac": {
+        "title": "É o mesmo reprodutor?",
+        "description": "O reprodutor em {host} informa o endereço de rede (MAC) {mac}, que não é o salvo para **{name}**. Isso é esperado se o mesmo reprodutor passou de Ethernet para Wi-Fi ou vice-versa.\n\nSe você continuar, **{name}** mantém suas entidades e automações e usa o novo endereço. Feche esta janela se for outro reprodutor.",
+        "data": {
+          "same_player": "É o mesmo reprodutor"
+        }
+      },
+      "quick_start": {
+        "title": "O Quick Start está ativado em {name}?",
+        "description": "O Quick Start é um ajuste do reprodutor que mantém a rede ativa em espera. Se estiver ativado, marque a caixa: com controle total, um reprodutor desconectado da tomada aparece como **indisponível** em vez de desligado, e no modo limitado você também ganha um botão **Despertar**.\n\nSe não tiver certeza, deixe desmarcada. Você pode mudar isso depois nas opções da integração.",
+        "data": {
+          "quick_start": "Ativei a Inicialização rápida no reprodutor"
+        }
+      },
+      "confirm_typed_mac": {
+        "title": "Confira o endereço MAC",
+        "description": "O Home Assistant vai usar **{mac}**. Envie se esse for o endereço do reprodutor. Caso contrário, feche esta janela e comece novamente."
       }
     },
     "error": {
@@ -95,7 +113,8 @@
       "wrong_device": "Esse endereço pertence a outro reprodutor.",
       "limited_confirm": "Marque a caixa para continuar, ou feche esta janela e tente primeiro as configurações do player acima.",
       "skip_unavailable": "O modo limitado não está disponível para este reprodutor, não é possível pular o emparelhamento.",
-      "pin_required": "Digite o PIN ou marque a caixa para pular."
+      "pin_required": "Digite o PIN ou marque a caixa para pular.",
+      "same_player_confirm": "Marque a caixa para continuar ou feche esta janela."
     },
     "abort": {
       "already_configured": "Este reprodutor já está configurado.",

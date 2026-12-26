@@ -81,6 +81,24 @@
           "reconfigure_address": "Het adres wijzigen",
           "reconfigure_pair": "Koppelen voor volledige bediening"
         }
+      },
+      "reconfigure_confirm_mac": {
+        "title": "Is dit dezelfde speler?",
+        "description": "De speler op {host} meldt het netwerkadres (MAC) {mac}. Dat is niet het adres dat voor **{name}** is opgeslagen. Dat is te verwachten als dezelfde speler van ethernet naar wifi is gegaan of andersom.\n\nAls je doorgaat, behoudt **{name}** zijn entiteiten en automatiseringen en gebruikt het het nieuwe adres. Sluit dit venster als het een andere speler is.",
+        "data": {
+          "same_player": "Dit is dezelfde speler"
+        }
+      },
+      "quick_start": {
+        "title": "Is Quick Start ingeschakeld op {name}?",
+        "description": "Quick Start is een instelling van de speler die het netwerk in stand-by actief houdt. Staat die aan, vink dan het vakje aan: met volledige bediening wordt een losgekoppelde speler dan als **niet beschikbaar** getoond in plaats van uit, en in de beperkte modus krijg je ook een knop **Wekken**.\n\nWeet je het niet zeker, laat het vakje dan leeg. Je kunt dit later wijzigen in de opties van de integratie.",
+        "data": {
+          "quick_start": "Ik heb Quick Start op de speler ingeschakeld"
+        }
+      },
+      "confirm_typed_mac": {
+        "title": "Controleer het MAC-adres",
+        "description": "Home Assistant gebruikt **{mac}**. Verzend als dit het adres van de speler is. Sluit anders dit venster en begin opnieuw."
       }
     },
     "error": {
@@ -95,7 +113,8 @@
       "wrong_device": "Dit adres hoort bij een andere speler.",
       "limited_confirm": "Vink het vakje aan om door te gaan, of sluit dit venster en probeer eerst de bovenstaande instellingen op de speler.",
       "skip_unavailable": "De beperkte modus is niet beschikbaar voor deze speler. Het koppelen kan daarom niet worden overgeslagen.",
-      "pin_required": "Voer de pincode in of vink het vakje aan om koppelen over te slaan."
+      "pin_required": "Voer de pincode in of vink het vakje aan om koppelen over te slaan.",
+      "same_player_confirm": "Vink het vakje aan om door te gaan, of sluit dit venster."
     },
     "abort": {
       "already_configured": "Deze speler is al ingesteld.",

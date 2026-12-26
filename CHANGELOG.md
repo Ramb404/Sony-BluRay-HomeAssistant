@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- A MAC address typed without colons is accepted; setup shows it formatted and asks to confirm.
+- Setup now ends by asking whether Quick Start is enabled on the player (unticked by default).
+- A player that moved between Ethernet and Wi-Fi can be kept: *Reconfigure* asks to confirm it is the same player instead of refusing its new network address. Entities and automations stay.
 - A limited-mode player's IP address is now followed when it changes, if *auto discovery* is ticked in its options. No new entities.
 - The *Home*, *Top menu* and *Wake* buttons are now named in your Home Assistant language. Existing entity IDs do not change; new installs in some languages get entity IDs in that language.
 - Changing a limited-mode player's address with *Reconfigure* now checks that the new address leads to the same player.
