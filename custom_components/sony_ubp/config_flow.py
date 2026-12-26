@@ -23,6 +23,7 @@ from homeassistant.const import CONF_HOST
 from homeassistant.core import callback
 from homeassistant.data_entry_flow import section
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
+from homeassistant.helpers.service_info.dhcp import DhcpServiceInfo
 from homeassistant.helpers.service_info.ssdp import (
     ATTR_UPNP_FRIENDLY_NAME,
     SsdpServiceInfo,
@@ -379,6 +380,28 @@ class SonyBdpConfigFlow(ConfigFlow, domain=DOMAIN):
         self._found_name = self._player_name or self._model or DEFAULT_NAME
         self.context["title_placeholders"] = {"name": self._found_name}
         return await self.async_step_confirm()
+
+    async def async_step_dhcp(
+        self, discovery_info: DhcpServiceInfo
+    ) -> ConfigFlowResult:
+        """A configured player's network card showed up, perhaps at a new address.
+
+        This is how a limited-mode player is followed: it does not answer the control ports, so
+        async_step_ssdp cannot recognise it. It never offers to add a new player.
+        """
+        mac = normalize_mac(
+            ":".join(discovery_info.macaddress[i : i + 2] for i in range(0, 12, 2))
+        )
+        for entry in self._async_current_entries(include_ignore=False):
+            if (
+                entry.data.get(CONF_LIMITED)
+                and mac in (entry.unique_id, entry.data.get(CONF_MAC))
+                and entry.options.get(CONF_AUTO_DISCOVERY, True)
+                and entry.data[CONF_HOST] != discovery_info.ip
+            ):
+                await self.async_set_unique_id(entry.unique_id)
+                self._abort_if_unique_id_configured(updates={CONF_HOST: discovery_info.ip})
+        return self.async_abort(reason="already_configured")
 
     async def async_step_confirm(
         self, user_input: dict[str, Any] | None = None
