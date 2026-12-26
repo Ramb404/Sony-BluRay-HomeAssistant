@@ -5,8 +5,7 @@
 [![Tests](https://github.com/Ramb404/Sony-BluRay-HomeAssistant/actions/workflows/tests.yml/badge.svg)](https://github.com/Ramb404/Sony-BluRay-HomeAssistant/actions/workflows/tests.yml)
 [![Open your Home Assistant instance and open a repository inside the Home Assistant Community Store.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=Ramb404&repository=Sony-BluRay-HomeAssistant&category=integration)
 
-Local IP control for Sony Blu-ray players. No cloud, no
-extra dependencies. Used the protocol notes from [kevinclark/sony-bdp-ip](https://github.com/kevinclark/sony-bdp-ip/blob/main/docs/PROTOCOL.md) as a reference to understand the device's network interface, then independently determined the commands, status handling, and implementation details through testing and exploration.
+Local control of Sony Blu-ray and Ultra HD Blu-ray players from Home Assistant: power, playback, remote buttons and apps. No cloud.
 
 ## What you get
 
