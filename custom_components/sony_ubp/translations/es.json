@@ -21,6 +21,9 @@
         "data": {
           "host": "Dirección IP",
           "mac": "Dirección MAC (solo si no se detecta)"
+        },
+        "data_description": {
+          "mac": "Se usa para encender el reproductor a través de la red. Déjelo vacío salvo que se le pida."
         }
       },
       "confirm": {
@@ -47,7 +50,7 @@
       },
       "limited": {
         "title": "Modo limitado para {name}",
-        "description": "Home Assistant ve **{name}** ({host}) pero no puede emparejarse, porque sus puertos de control están cerrados. Algunos modelos más recientes, como el UBP-X800M2, funcionan así.\n\n**Antes de continuar, pruebe esto en el reproductor:** en *Ajustes de red*, active **Auto Home Network Access Permission**, revise **Home Network Access Control** y permita los dispositivos, y compruebe que **Remote Start** está activado. Reinicie el reproductor y añádalo de nuevo. Puede que así obtenga el control completo.\n\n**En modo limitado obtiene:**\n- abrir aplicaciones (Netflix, YouTube y otras) y vídeos y listas de reproducción de YouTube\n- saber si el reproductor de vídeo integrado o una aplicación está abierta (se consulta al reproductor, por lo que puede tardar en notarse)\n- encender el reproductor con Wake-on-LAN (requiere Remote Start)\n\n**No obtiene:**\n- los botones del mando (flechas, Intro, reproducir, pausa, parar, etc.) ni apagar el reproductor\n- información del disco, expulsar ni el estado de la bandeja\n- un estado de encendido/apagado fiable: el reproductor figura como encendido mientras responda en la red, incluso en espera de red\n\nEste modo es nuevo. Si lo usa, abra una incidencia en GitHub con el modelo y la versión de software y cuéntenos cómo le fue.",
+        "description": "Home Assistant ve **{name}** ({host}) pero no puede emparejarse, porque sus puertos de control están cerrados. Algunos modelos más recientes, como el UBP-X800M2, funcionan así.\n\n**Antes de continuar, pruebe esto en el reproductor:** en *Ajustes de red*, active **Auto Home Network Access Permission**, revise **Home Network Access Control** y permita los dispositivos, y compruebe que **Remote Start** está activado. Reinicie el reproductor y añádalo de nuevo. Puede que así obtenga el control completo.\n\n**En modo limitado obtiene:**\n- abrir aplicaciones (Netflix, YouTube y otras) y vídeos y listas de reproducción de YouTube\n- saber si el reproductor de vídeo integrado o una aplicación está abierta (se consulta al reproductor, por lo que puede tardar en notarse)\n- encender el reproductor con Wake-on-LAN (requiere Remote Start)\n\n**No obtiene:**\n- los botones del mando (flechas, Intro, reproducir, pausa, parar, etc.) ni apagar el reproductor\n- información del disco, expulsar ni el estado de la bandeja\n- un estado de encendido/apagado fiable: el reproductor figura como encendido mientras responda en la red, incluso en espera de red\n\nEste modo es nuevo. Si lo usa, abra una incidencia en GitHub con el modelo y la versión de software describiendo cómo le fue.",
         "data": {
           "understand": "Entiendo las limitaciones del modo limitado"
         }
@@ -78,6 +81,24 @@
           "reconfigure_address": "Cambiar la dirección",
           "reconfigure_pair": "Emparejar para control total"
         }
+      },
+      "reconfigure_confirm_mac": {
+        "title": "¿Es el mismo reproductor?",
+        "description": "El reproductor en {host} indica la dirección de red (MAC) {mac}, que no es la guardada para **{name}**. Es normal si el mismo reproductor ha pasado de Ethernet a Wi-Fi o al revés.\n\nSi continúas, **{name}** conserva sus entidades y automatizaciones y usa la nueva dirección. Cierra esta ventana si es otro reproductor.",
+        "data": {
+          "same_player": "Es el mismo reproductor"
+        }
+      },
+      "quick_start": {
+        "title": "¿Está activado Quick Start en {name}?",
+        "description": "Quick Start es un ajuste del reproductor que mantiene la red activa en reposo. Si está activado, marca la casilla: con control total, un reproductor desenchufado aparece como **no disponible** en lugar de apagado, y en modo limitado también obtienes un botón **Despertar**.\n\nSi no estás seguro, déjala sin marcar. Puedes cambiarlo más tarde en las opciones de la integración.",
+        "data": {
+          "quick_start": "He activado Quick Start en el reproductor"
+        }
+      },
+      "confirm_typed_mac": {
+        "title": "Comprueba la dirección MAC",
+        "description": "Home Assistant usará **{mac}**. Envía si es la dirección del reproductor. Si no, cierra esta ventana y vuelve a empezar."
       }
     },
     "error": {
@@ -92,7 +113,8 @@
       "wrong_device": "Esa dirección pertenece a otro reproductor.",
       "limited_confirm": "Marque la casilla para continuar, o cierre esta ventana y pruebe primero los ajustes del reproductor indicados arriba.",
       "skip_unavailable": "El modo limitado no está disponible para este reproductor, no se puede omitir el emparejamiento.",
-      "pin_required": "Escribe el PIN o marca la casilla para omitir."
+      "pin_required": "Escribe el PIN o marca la casilla para omitir.",
+      "same_player_confirm": "Marca la casilla para continuar o cierra esta ventana."
     },
     "abort": {
       "already_configured": "Este reproductor ya está configurado.",
@@ -183,7 +205,7 @@
     },
     "unsupported_remote_commands": {
       "title": "Nuevos comandos de mando encontrados en {name}",
-      "description": "El reproductor ({model}) indica comandos de mando para los que esta integración no tiene un nombre integrado:\n\n{commands}\n\nSe añadieron automáticamente, así que `remote.send_command` los acepta por nombre con los códigos propios del reproductor. Aun así, usa el enlace de este elemento para informarlos en GitHub (el modelo, los nombres y los códigos ya están rellenados), para saber qué hace cada uno y poder añadirlos bien. El aviso permanece hasta que lo ignores."
+      "description": "El reproductor ({model}) indica comandos de mando para los que esta integración no tiene un nombre integrado:\n\n{commands}\n\nSe añadieron automáticamente, así que `remote.send_command` los acepta por nombre con los códigos propios del reproductor. Aun así, usa el enlace de este elemento para informarlos en GitHub (el modelo, los nombres y los códigos ya están rellenados), para que se pueda averiguar qué hace cada uno y añadirlo correctamente. El aviso permanece hasta que lo ignores."
     },
     "full_control_available": {
       "title": "Puede que ahora esté disponible el control completo de {name}",
@@ -217,6 +239,15 @@
     "button": {
       "eject": {
         "name": "Expulsar"
+      },
+      "home": {
+        "name": "Inicio"
+      },
+      "top_menu": {
+        "name": "Menú principal"
+      },
+      "wake": {
+        "name": "Despertar"
       }
     },
     "remote": {

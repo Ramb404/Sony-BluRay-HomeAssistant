@@ -4,8 +4,8 @@
 
 ## Install
 
-> Tested and working on the **Sony UBP-X700** and **BDP-S3700**, and reported working on a **BDP-S6700**. Other models are untested, and the **BDP-S470 is not
-> currently supported**. See [Troubleshooting](troubleshooting.md#supported-models).
+> Tested and working on the [supported models](supported-models.md). Other models are untested, and the **BDP-S470 is not
+> currently supported**.
 
 1. In HACS, search for **Sony UBP** and download it (or copy `custom_components/sony_ubp` into your Home Assistant
    `custom_components` folder, see the README), then restart.
@@ -37,14 +37,15 @@ What it does **not** give you:
 - disc information, eject, the tray state, or the Disc format sensor
 - a reliable on/off state: the player shows as **on** whenever it answers on the network, even in network standby. Only a player that answers nothing (off the network or unplugged) shows as off.
 
-The only entities are the media player and the Activity sensor. If the player's control ports start answering later, a Repairs notice (checked when the integration loads) tells
-you to remove the player and add it again for full control. Limited mode is new, so please
+The only entities are the media player and the Activity sensor, plus the **Wake** button if *Quick Start* is ticked. If the player's control ports start answering later, a Repairs notice (checked when the integration loads) tells
+you to open the player's menu, choose *Reconfigure*, then *Pair for full control*. Limited mode is new, so please
 report how it goes on [GitHub](https://github.com/Ramb404/Sony-BluRay-HomeAssistant/issues) with the model and software version.
 
 ## Power
 
 - **On:** Wake-on-LAN. Requires **Remote Start** to be enabled in the player's network settings.
 - **Off:** the `Power` button, which is a toggle. It is only sent when the player is up.
+- **Quick Start:** the last setup step asks whether it is enabled on the player. It can be changed later in the options.
 - **State:** the player counts as on when it answers on the network. Off or fully shut down means it does not answer. If Quick Start is enabled on the player, turn on **I have enabled Quick Start on the player** in the options and an unplugged player shows as unavailable instead of off (see [Troubleshooting](troubleshooting.md#quick-start-setting)).
 - After a power command the integration polls every 5 s for about a minute so the UI follows boot and shutdown.
 
@@ -62,7 +63,7 @@ same network segment and the player needs to be on. If nothing is found you are 
 
 ## Requirements
 
-Home Assistant **2025.3.0** or newer. The tests run against that version and the latest one on every change.
+Home Assistant **2025.3.0** or newer. The tests run on every change and once a week, against that version and the newest one the Home Assistant test tool supports.
 
 ## Icon
 

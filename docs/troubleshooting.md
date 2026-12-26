@@ -4,10 +4,9 @@
 
 ## Supported models
 
-Confirmed working: **Sony UBP-X700** and **Sony BDP-S3700**, and reported working on a **BDP-S6700**. Anything else is untested.
+See [Supported models](supported-models.md) for what has been tested and what does not work.
 
-**Sony BDP-S470 is not currently supported.** Setup reports "could not reach the player" (or "not currently supported").
-If you have this model, please run the [test tool](testing.md) and open an issue with the report so support can be added.
+## Setup and network problems
 
 ### Reporting a setup failure
 
@@ -27,6 +26,15 @@ Wake-on-LAN needs the player's own network address (MAC). A player on Ethernet a
 addresses. When Home Assistant starts or the integration reloads with the player **on**, it reads the address the player
 reports now and uses it if it differs from the stored one. So if turning the player on stopped working after you changed how it
 connects, turn it on by hand once, then reload the integration (*Settings > Devices & services > the three dots > Reload*).
+
+This applies to full control. A limited-mode player keeps the MAC address it had at setup, so delete it and add it again.
+
+If the switch also changed the player's IP address, use *Reconfigure* and enter the new one. It asks you to confirm that it
+is the same player, then keeps its entities and automations and uses the new MAC address. This works in limited mode too.
+Discovery may also offer the player as a new one; ignore that and use *Reconfigure*.
+
+"That address belongs to a different player" means another player you have already added uses that address. If you added the
+same player a second time, delete the second one first.
 
 ## Known limits
 

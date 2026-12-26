@@ -2,12 +2,20 @@
 
 ## Unreleased
 
+- A MAC address typed without colons is accepted; setup shows it formatted and asks to confirm.
+- Setup now ends by asking whether Quick Start is enabled on the player (unticked by default).
+- A player that moved between Ethernet and Wi-Fi can be kept: *Reconfigure* asks to confirm it is the same player instead of refusing its new network address. Entities and automations stay.
+- The *Home*, *Top menu* and *Wake* buttons are now named in your Home Assistant language. Existing entity IDs do not change; new installs in some languages get entity IDs in that language.
+- Changing a limited-mode player's address with *Reconfigure* now checks that the new address leads to the same player.
+- The MAC address field in setup now explains what it is for.
+- Japanese translation (first draft, corrections from native speakers welcome).
+- The diagnostics download now shows the open app, whether the player is in limited mode, and the remote commands the player lists.
 - *Disc inserted* and *Disc removed* show up when you add a trigger for the player in newer Home Assistant versions. No new entities.
 - Replaced a device lookup that stops working in Home Assistant 2027.8.
 - Changing options no longer uses a reload method that Home Assistant is retiring (it warned "This will stop working in Home Assistant 2026.12.0"). Renaming the player's entry no longer reloads it on newer versions.
 - The eight extra buttons a BDP-S3100 reports (BrowserBack, BrowserForward, BrowserBookmarkList, PartyOn, PartyOff, SEN, ZoomIn, ZoomOut: discontinued browser and streaming features) are now known: they are still accepted by name, but they no longer raise the "unknown commands" notice. Only names nobody has reported do.
 - New option *Advanced > List the player's remote commands*: shows every remote command the player reports (and which ones were added because the integration had no built-in name), to use with `remote.send_command`. The player must be on.
-- Remote commands the player itself lists, but the integration has no built-in name for, are now added automatically: `remote.send_command` accepts them by name (any capitalisation) and sends the player's own code. If the player was off at start, they are learned the first time it is seen on. Names the player does not list are still rejected before anything is sent. The Repairs notice stays, now saying they were added, so we can still learn what they do.
+- Remote commands the player itself lists, but the integration has no built-in name for, are now added automatically: `remote.send_command` accepts them by name (any capitalisation) and sends the player's own code. If the player was off at start, they are learned the first time it is seen on. Names the player does not list are still rejected before anything is sent. The Repairs notice stays, now saying they were added, so what they do can still be learned.
 - A limited-mode player gets a **Wake** button that always sends Wake-on-LAN, whatever state the player is shown in. It appears only when *Quick Start* is ticked in the options (your statement that Remote Start is on). Full-control players do not get it.
 - Limited mode: *turn on* now always sends Wake-on-LAN. Before, it did nothing when the app launcher was answering, which some players keep doing in standby (seen on a BDP-S1700). Home Assistant only shows its power button while the player is shown as off, so use the `media_player.turn_on` action if the button is missing.
 - Confirmed on a **BDP-S1700**: setup offers limited mode and it works. A full port scan shows the player only runs the app launcher, so limited mode is all it can do. Turning it on with Wake-on-LAN works there (Remote Start on); turning it off is not possible.

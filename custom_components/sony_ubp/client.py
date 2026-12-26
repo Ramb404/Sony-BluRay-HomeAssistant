@@ -37,6 +37,7 @@ PING_TIMEOUT = 1.5
 DIAGNOSTIC_PORTS = (50001, 50002, 50004, 50201, 50202, 52323, 54400, 10000)
 IRCC_SERVICE = "urn:schemas-sony-com:service:IRCC:1"
 _IRCC_LOWER = {name.lower(): name for name in IRCC_CODES}
+_BARE_MAC = re.compile(r"[0-9a-fA-F]{12}")
 
 
 class SonyBdpError(Exception):
@@ -71,11 +72,18 @@ class UnknownCommandError(SonyBdpError):
     """Not a known remote button name or IRCC code."""
 
 
+def is_bare_mac(value: str | None) -> bool:
+    """True for a MAC written as twelve hex digits with nothing between them."""
+    return bool(value) and _BARE_MAC.fullmatch(value.strip()) is not None
+
+
 def normalize_mac(value: str | None) -> str | None:
-    """Return a lowercase aa:bb:cc:dd:ee:ff MAC, or None if it is not one."""
+    """Return a lowercase aa:bb:cc:dd:ee:ff MAC, or None if it is not one. Separators may be left out."""
     if not value:
         return None
     cleaned = value.strip().lower().replace("-", ":")
+    if is_bare_mac(cleaned):
+        cleaned = ":".join(cleaned[i : i + 2] for i in range(0, 12, 2))
     parts = cleaned.split(":")
     if len(parts) != 6 or any(len(p) != 2 for p in parts):
         return None

@@ -21,6 +21,9 @@
         "data": {
           "host": "Adres IP",
           "mac": "Adres MAC (tylko jeśli nie został wykryty automatycznie)"
+        },
+        "data_description": {
+          "mac": "Służy do włączania odtwarzacza przez sieć. Pozostaw puste, chyba że pojawi się prośba o podanie adresu."
         }
       },
       "confirm": {
@@ -78,6 +81,24 @@
           "reconfigure_address": "Zmień adres",
           "reconfigure_pair": "Sparuj, aby uzyskać pełne sterowanie"
         }
+      },
+      "reconfigure_confirm_mac": {
+        "title": "Czy to ten sam odtwarzacz?",
+        "description": "Odtwarzacz pod adresem {host} zgłasza adres sieciowy (MAC) {mac}, inny niż zapisany dla **{name}**. To normalne, jeśli ten sam odtwarzacz przeszedł z Ethernetu na Wi-Fi lub odwrotnie.\n\nJeśli kontynuujesz, **{name}** zachowa swoje encje i automatyzacje i będzie używać nowego adresu. Zamknij to okno, jeśli to inny odtwarzacz.",
+        "data": {
+          "same_player": "To ten sam odtwarzacz"
+        }
+      },
+      "quick_start": {
+        "title": "Czy Quick Start jest włączony w {name}?",
+        "description": "Quick Start to ustawienie odtwarzacza, które utrzymuje sieć aktywną w trybie czuwania. Jeśli jest włączone, zaznacz pole: przy pełnej kontroli odłączony od prądu odtwarzacz będzie wtedy pokazywany jako **niedostępny** zamiast wyłączony, a w trybie ograniczonym pojawi się też przycisk **Wybudź**.\n\nJeśli nie masz pewności, nie zaznaczaj pola. Można to później zmienić w opcjach integracji.",
+        "data": {
+          "quick_start": "Włączyłem opcję Quick Start w odtwarzaczu"
+        }
+      },
+      "confirm_typed_mac": {
+        "title": "Sprawdź adres MAC",
+        "description": "Home Assistant użyje adresu **{mac}**. Zatwierdź, jeśli to adres odtwarzacza. W przeciwnym razie zamknij to okno i zacznij od nowa."
       }
     },
     "error": {
@@ -92,7 +113,8 @@
       "wrong_device": "Pod tym adresem znajduje się inne urządzenie.",
       "limited_confirm": "Zaznacz pole, aby kontynuować, albo zamknij to okno i najpierw wypróbuj powyższe ustawienia odtwarzacza.",
       "skip_unavailable": "Tryb ograniczony nie jest dostępny dla tego odtwarzacza, dlatego nie można pominąć parowania.",
-      "pin_required": "Wpisz kod PIN lub zaznacz pole, aby pominąć parowanie."
+      "pin_required": "Wpisz kod PIN lub zaznacz pole, aby pominąć parowanie.",
+      "same_player_confirm": "Zaznacz pole, aby kontynuować, lub zamknij to okno."
     },
     "abort": {
       "already_configured": "Ten odtwarzacz jest już skonfigurowany.",
@@ -183,7 +205,7 @@
     },
     "unsupported_remote_commands": {
       "title": "Wykryto nowe polecenia pilota w urządzeniu {name}",
-      "description": "Odtwarzacz ({model}) zgłasza polecenia pilota, dla których integracja nie ma wbudowanych nazw:\\n\\n{commands}\\n\\nZostały dodane automatycznie, więc `remote.send_command` akceptuje je według nazwy, używając kodów udostępnionych przez odtwarzacz. Mimo to skorzystaj z linku w tym powiadomieniu, aby zgłosić je w GitHub (model, nazwy i kody są już uzupełnione). Dzięki temu dowiemy się, co robi każde polecenie, i będziemy mogli dodać je we właściwy sposób. Powiadomienie pozostanie widoczne, dopóki go nie zignorujesz."
+      "description": "Odtwarzacz ({model}) zgłasza polecenia pilota, dla których integracja nie ma wbudowanych nazw:\\n\\n{commands}\\n\\nZostały dodane automatycznie, więc `remote.send_command` akceptuje je według nazwy, używając kodów udostępnionych przez odtwarzacz. Mimo to skorzystaj z linku w tym powiadomieniu, aby zgłosić je w GitHub (model, nazwy i kody są już uzupełnione). Dzięki temu będzie można ustalić, co robi każde polecenie, i dodać je we właściwy sposób. Powiadomienie pozostanie widoczne, dopóki go nie zignorujesz."
     },
     "full_control_available": {
       "title": "Pełne sterowanie może być już dostępne dla {name}",
@@ -217,6 +239,15 @@
     "button": {
       "eject": {
         "name": "Wysuń"
+      },
+      "home": {
+        "name": "Ekran główny"
+      },
+      "top_menu": {
+        "name": "Menu główne"
+      },
+      "wake": {
+        "name": "Wybudź"
       }
     },
     "remote": {

@@ -3,23 +3,60 @@ name: Tests
 on:
   push:
   pull_request:
+  # Mondays, so a new Home Assistant release that breaks something shows up without a code change.
+  schedule:
+    - cron: "17 14 * * 1"
+  workflow_dispatch:
+  # release.yml runs these before it publishes.
+  workflow_call:
+
+# These jobs only read the code.
+permissions:
+  contents: read
 
 jobs:
   pytest:
     name: pytest (${{ matrix.name }})
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     strategy:
       fail-fast: false
       matrix:
         include:
           - name: latest Home Assistant
             requirements: requirements_test.txt
+            python: "3.14"
           - name: minimum Home Assistant 2025.3.0
             requirements: requirements_test_minimum.txt
+            python: "3.13"
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
         with:
-          python-version: "3.13"
+          python-version: ${{ matrix.python }}
       - run: pip install -r ${{ matrix.requirements }}
+      # pip picks the newest habluetooth, which can be ahead of the one this Home Assistant works with.
+      - run: |
+          constraints="$(python -c 'import homeassistant, pathlib; print(pathlib.Path(homeassistant.__file__).parent / "package_constraints.txt")')"
+          pip install "$(grep '^habluetooth==' "$constraints")"
       - run: pytest
+
+  tool:
+    name: test tool (Windows build)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version: "1.27"
+          cache: false  # no dependencies to cache
+      - name: Vet and build both versions
+        working-directory: tools/sonytool
+        env:
+          GOOS: windows
+          GOARCH: amd64
+        run: |
+          go vet ./...
+          go build -o "$RUNNER_TEMP/sonytool.exe" .
+          go build -o "$RUNNER_TEMP/sonytool-manual.exe" -ldflags="-X main.defaultMode=shell" .

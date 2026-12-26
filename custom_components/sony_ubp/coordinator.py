@@ -50,6 +50,7 @@ from .const import (
     DEFAULT_SCAN_INTERVAL_OFF,
     DEFAULT_SCAN_INTERVAL_ON,
     DOMAIN,
+    EVENT_CONTENT_STARTED,
     EVENT_PLAYER,
     RECOMMENDED_MIN_INTERVAL_OFF,
     RECOMMENDED_MIN_INTERVAL_ON,
@@ -138,6 +139,8 @@ class SonyBdpCoordinator(DataUpdateCoordinator[SonyBdpData]):
         # Nothing answered the ping made before the first poll.
         self.offline_at_startup = False
         self._last_app_scan: float | None = None
+        # The first app scan was left out of the startup poll and still has to run.
+        self.first_scan_pending = False
         # Kept only for the diagnostics download: what the last failed poll looked like.
         self.last_failure: dict[str, str] | None = None
         self.last_success: str | None = None
@@ -169,7 +172,11 @@ class SonyBdpCoordinator(DataUpdateCoordinator[SonyBdpData]):
             self.update_interval = self._interval_on if ready else self._interval_off
 
     async def _async_update_data(self) -> SonyBdpData:
+        # The first poll after a deferred startup scan finds apps that were already open.
+        catching_up = self.first_scan_pending and self.data is not None
         data = await self._poll()
+        if catching_up:
+            self.first_scan_pending = False
         self._tune(data.ready)
         if (
             data.ready
@@ -184,12 +191,16 @@ class SonyBdpCoordinator(DataUpdateCoordinator[SonyBdpData]):
             )
         self._was_ready = data.ready
         if self.data is not None:
-            self._fire_events(self.data, data)
+            # An app that was open before Home Assistant looked has not just been started.
+            quiet = (EVENT_CONTENT_STARTED,) if catching_up and data.app is not None else ()
+            self._fire_events(self.data, data, quiet)
         return data
 
-    def _fire_events(self, old: SonyBdpData, new: SonyBdpData) -> None:
+    def _fire_events(
+        self, old: SonyBdpData, new: SonyBdpData, quiet: tuple[str, ...] = ()
+    ) -> None:
         """Fire bus events for what changed since the last poll (used by device triggers)."""
-        changes = transitions(old, new)
+        changes = [c for c in transitions(old, new) if c[0] not in quiet]
         if not changes:
             return
         registry = dr.async_get(self.hass)
@@ -296,6 +307,10 @@ class SonyBdpCoordinator(DataUpdateCoordinator[SonyBdpData]):
                 return self._running_app
             self._running_app = None
             self._last_app_scan = time.monotonic()
+            return None
+        if self.data is None:
+            # Startup: do not hold up setup with a request per app; scan right after it.
+            self.first_scan_pending = True
             return None
         now = time.monotonic()
         if self._last_app_scan is not None and now - self._last_app_scan < self.app_scan_interval:

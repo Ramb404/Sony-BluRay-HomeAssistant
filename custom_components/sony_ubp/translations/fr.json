@@ -21,6 +21,9 @@
         "data": {
           "host": "Adresse IP",
           "mac": "Adresse MAC (uniquement si elle n'est pas détectée)"
+        },
+        "data_description": {
+          "mac": "Sert à allumer le lecteur via le réseau. Laissez vide sauf si elle vous est demandée."
         }
       },
       "confirm": {
@@ -47,7 +50,7 @@
       },
       "limited": {
         "title": "Mode limité pour {name}",
-        "description": "Home Assistant voit **{name}** ({host}) mais ne peut pas s'appairer, car ses ports de contrôle sont fermés. C'est le cas de certains modèles récents, comme l'UBP-X800M2.\n\n**Avant de continuer, essayez ceci sur le lecteur :** dans *Paramètres réseau*, activez **Auto Home Network Access Permission**, vérifiez **Home Network Access Control** et autorisez les appareils, et assurez-vous que **Remote Start** est activé. Redémarrez le lecteur puis ajoutez-le de nouveau. Vous obtiendrez peut-être le contrôle complet.\n\n**En mode limité, vous obtenez :**\n- l'ouverture des applications (Netflix, YouTube et autres) et des vidéos et listes de lecture YouTube\n- l'information indiquant si le lecteur vidéo intégré ou une application est ouvert (obtenue en interrogeant le lecteur, donc parfois avec un délai)\n- l'allumage par Wake-on-LAN (nécessite Remote Start)\n\n**Vous n'obtenez pas :**\n- les touches de la télécommande (flèches, Entrée, lecture, pause, arrêt, etc.) ni l'extinction\n- les informations sur le disque, l'éjection ou l'état du tiroir\n- un état marche/arrêt fiable : le lecteur est considéré comme allumé dès qu'il répond sur le réseau, même en veille réseau\n\nCe mode est nouveau. Si vous l'utilisez, ouvrez un ticket sur GitHub avec le modèle et la version logicielle et dites-nous comment cela s'est passé.",
+        "description": "Home Assistant voit **{name}** ({host}) mais ne peut pas s'appairer, car ses ports de contrôle sont fermés. C'est le cas de certains modèles récents, comme l'UBP-X800M2.\n\n**Avant de continuer, essayez ceci sur le lecteur :** dans *Paramètres réseau*, activez **Auto Home Network Access Permission**, vérifiez **Home Network Access Control** et autorisez les appareils, et assurez-vous que **Remote Start** est activé. Redémarrez le lecteur puis ajoutez-le de nouveau. Vous obtiendrez peut-être le contrôle complet.\n\n**En mode limité, vous obtenez :**\n- l'ouverture des applications (Netflix, YouTube et autres) et des vidéos et listes de lecture YouTube\n- l'information indiquant si le lecteur vidéo intégré ou une application est ouvert (obtenue en interrogeant le lecteur, donc parfois avec un délai)\n- l'allumage par Wake-on-LAN (nécessite Remote Start)\n\n**Vous n'obtenez pas :**\n- les touches de la télécommande (flèches, Entrée, lecture, pause, arrêt, etc.) ni l'extinction\n- les informations sur le disque, l'éjection ou l'état du tiroir\n- un état marche/arrêt fiable : le lecteur est considéré comme allumé dès qu'il répond sur le réseau, même en veille réseau\n\nCe mode est nouveau. Si vous l'utilisez, ouvrez un ticket sur GitHub avec le modèle et la version logicielle en décrivant comment cela s'est passé.",
         "data": {
           "understand": "Je comprends les limites du mode limité"
         }
@@ -78,6 +81,24 @@
           "reconfigure_address": "Changer l'adresse",
           "reconfigure_pair": "Appairer pour le contrôle complet"
         }
+      },
+      "reconfigure_confirm_mac": {
+        "title": "Est-ce le même lecteur ?",
+        "description": "Le lecteur à l'adresse {host} indique l'adresse réseau (MAC) {mac}, qui n'est pas celle enregistrée pour **{name}**. C'est normal si le même lecteur est passé d'Ethernet au Wi-Fi ou inversement.\n\nSi vous continuez, **{name}** conserve ses entités et ses automatisations et utilise la nouvelle adresse. Fermez cette fenêtre s'il s'agit d'un autre lecteur.",
+        "data": {
+          "same_player": "C'est le même lecteur"
+        }
+      },
+      "quick_start": {
+        "title": "Quick Start est-il activé sur {name} ?",
+        "description": "Quick Start est un réglage du lecteur qui maintient le réseau actif en veille. S'il est activé, cochez la case : avec le contrôle complet, un lecteur débranché apparaît alors comme **indisponible** au lieu d'éteint, et en mode limité vous obtenez aussi un bouton **Réveiller**.\n\nEn cas de doute, laissez la case décochée. Vous pourrez changer ce réglage plus tard dans les options de l'intégration.",
+        "data": {
+          "quick_start": "J'ai activé Quick Start sur le lecteur"
+        }
+      },
+      "confirm_typed_mac": {
+        "title": "Vérifiez l'adresse MAC",
+        "description": "Home Assistant utilisera **{mac}**. Validez s'il s'agit de l'adresse du lecteur. Sinon, fermez cette fenêtre et recommencez."
       }
     },
     "error": {
@@ -92,7 +113,8 @@
       "wrong_device": "Cette adresse appartient à un autre lecteur.",
       "limited_confirm": "Cochez la case pour continuer, ou fermez cette fenêtre et essayez d'abord les réglages du lecteur ci-dessus.",
       "skip_unavailable": "Le mode limité n'est pas disponible pour ce lecteur, l'appairage ne peut pas être ignoré.",
-      "pin_required": "Saisissez le PIN ou cochez la case pour ignorer."
+      "pin_required": "Saisissez le PIN ou cochez la case pour ignorer.",
+      "same_player_confirm": "Cochez la case pour continuer ou fermez cette fenêtre."
     },
     "abort": {
       "already_configured": "Ce lecteur est déjà configuré.",
@@ -183,7 +205,7 @@
     },
     "unsupported_remote_commands": {
       "title": "Nouvelles commandes de télécommande trouvées sur {name}",
-      "description": "Le lecteur ({model}) indique des commandes de télécommande pour lesquelles cette intégration n'a pas de nom intégré :\n\n{commands}\n\nElles ont été ajoutées automatiquement : `remote.send_command` les accepte par leur nom avec les codes propres au lecteur. Utilisez tout de même le lien de cet élément pour les signaler sur GitHub (le modèle, les noms et les codes sont remplis), afin que nous sachions ce qu'elles font et puissions les ajouter correctement. Ce message reste affiché jusqu'à ce que vous l'ignoriez."
+      "description": "Le lecteur ({model}) indique des commandes de télécommande pour lesquelles cette intégration n'a pas de nom intégré :\n\n{commands}\n\nElles ont été ajoutées automatiquement : `remote.send_command` les accepte par leur nom avec les codes propres au lecteur. Utilisez tout de même le lien de cet élément pour les signaler sur GitHub (le modèle, les noms et les codes sont remplis), afin que leur rôle puisse être déterminé et qu'elles soient ajoutées correctement. Ce message reste affiché jusqu'à ce que vous l'ignoriez."
     },
     "full_control_available": {
       "title": "Le contrôle complet est peut-être maintenant disponible pour {name}",
@@ -217,6 +239,15 @@
     "button": {
       "eject": {
         "name": "Éjecter"
+      },
+      "home": {
+        "name": "Accueil"
+      },
+      "top_menu": {
+        "name": "Menu principal"
+      },
+      "wake": {
+        "name": "Réveiller"
       }
     },
     "remote": {
