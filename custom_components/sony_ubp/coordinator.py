@@ -136,6 +136,8 @@ class SonyBdpCoordinator(DataUpdateCoordinator[SonyBdpData]):
             options.get(CONF_APP_SCAN_INTERVAL, DEFAULT_APP_SCAN_INTERVAL)
         )
         self._running_app: str | None = None
+        # Nothing answered the ping made before the first poll.
+        self.offline_at_startup = False
         self._last_app_scan: float | None = None
         # The first app scan was left out of the startup poll and still has to run.
         self.first_scan_pending = False
@@ -240,6 +242,17 @@ class SonyBdpCoordinator(DataUpdateCoordinator[SonyBdpData]):
         return SonyBdpData(ready=True, dial_running=dial == "running", app=app)
 
     async def _poll(self) -> SonyBdpData:
+        # At startup only: do not wait on request timeouts for a player that is not there.
+        # Every later poll asks as usual, so a slow player is picked up on the next one.
+        if self.data is None and not await self.client.ping(limited=self.limited):
+            self.offline_at_startup = True
+            self.last_failure = {
+                "time": dt_util.utcnow().isoformat(timespec="seconds"),
+                "kind": "no_answer_or_other",
+                "error": "No answer to the startup ping",
+            }
+            # As after a timed out poll: with Quick Start, silence means unreachable.
+            return SonyBdpData(ready=False, reachable=self.limited or not self.quick_start)
         if self.limited:
             return await self._poll_limited()
         try:

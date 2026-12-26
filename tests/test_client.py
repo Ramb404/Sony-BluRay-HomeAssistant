@@ -14,7 +14,7 @@ from custom_components.sony_ubp.client import (
     normalize_mac,
     resolve_ircc,
 )
-from custom_components.sony_ubp.const import IRCC_CODES
+from custom_components.sony_ubp.const import IRCC_CODES, PORT_CERS, PORT_DIAL
 
 from .mock_player import DVD, UHD, MockPlayer
 
@@ -122,3 +122,35 @@ async def test_send_ircc(session, mock_player: MockPlayer) -> None:
     with pytest.raises(UnknownCommandError):
         await client.send_ircc("nope")
     assert len(mock_player.ircc) == 2
+
+
+class _Writer:
+    def close(self) -> None:
+        pass
+
+
+@pytest.mark.parametrize(
+    ("limited", "outcomes", "answered", "ports"),
+    [
+        (False, ["open"], True, [PORT_CERS]),
+        (False, ["refused"], True, [PORT_CERS]),
+        (False, ["silent", "open"], True, [PORT_CERS, PORT_DIAL]),
+        (False, ["silent", "silent"], False, [PORT_CERS, PORT_DIAL]),
+        (True, ["silent", "silent"], False, [PORT_DIAL, PORT_DIAL]),
+    ],
+)
+async def test_startup_ping(session, monkeypatch, limited, outcomes, answered, ports) -> None:
+    tried: list[int] = []
+
+    async def open_connection(host: str, port: int):
+        outcome = outcomes[len(tried)]
+        tried.append(port)
+        if outcome == "refused":
+            raise ConnectionRefusedError
+        if outcome == "silent":
+            raise TimeoutError
+        return None, _Writer()
+
+    monkeypatch.setattr("asyncio.open_connection", open_connection)
+    assert await make(session).ping(limited=limited) is answered
+    assert tried == ports
