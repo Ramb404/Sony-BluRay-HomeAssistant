@@ -41,6 +41,8 @@ VIDEO_APP_NAME = "Video Player"
 # After a power command, poll faster for this long so the UI follows boot/shutdown.
 BOOST_SECONDS = 90
 BOOST_INTERVAL = 5
+MISSES_BEFORE_OFF = 2  # unanswered polls in a row before a player that was on is shown as off
+EXPECT_OFF_SECONDS = 60  # after a Power press from here, the first unanswered poll counts
 # Ignore repeated "turn on" requests inside this window (overlapping wake/power
 # commands made the player bounce during testing).
 WAKE_COOLDOWN = 60
