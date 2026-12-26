@@ -81,6 +81,24 @@
           "reconfigure_address": "Modifica l'indirizzo",
           "reconfigure_pair": "Associa per ottenere il controllo completo"
         }
+      },
+      "reconfigure_confirm_mac": {
+        "title": "È lo stesso lettore?",
+        "description": "Il lettore all'indirizzo {host} segnala l'indirizzo di rete (MAC) {mac}, diverso da quello salvato per **{name}**. È normale se lo stesso lettore è passato da Ethernet a Wi-Fi o viceversa.\n\nSe continui, **{name}** mantiene le sue entità e automazioni e usa il nuovo indirizzo. Chiudi questa finestra se è un altro lettore.",
+        "data": {
+          "same_player": "È lo stesso lettore"
+        }
+      },
+      "quick_start": {
+        "title": "Quick Start è attivo su {name}?",
+        "description": "Quick Start è un'impostazione del lettore che mantiene attiva la rete in standby. Se è attiva, spunta la casella: con il controllo completo, un lettore scollegato risulta **non disponibile** invece che spento, e in modalità limitata ottieni anche un pulsante **Riattiva**.\n\nSe non sei sicuro, non spuntarla. Potrai cambiarlo più tardi nelle opzioni dell'integrazione.",
+        "data": {
+          "quick_start": "Ho attivato Quick Start sul lettore"
+        }
+      },
+      "confirm_typed_mac": {
+        "title": "Controlla l'indirizzo MAC",
+        "description": "Home Assistant userà **{mac}**. Invia se è l'indirizzo del lettore. Altrimenti chiudi questa finestra e ricomincia."
       }
     },
     "error": {
@@ -95,7 +113,8 @@
       "wrong_device": "Questo indirizzo appartiene a un altro lettore.",
       "limited_confirm": "Seleziona la casella per continuare oppure chiudi questa finestra e prova prima le impostazioni del lettore indicate sopra.",
       "skip_unavailable": "La modalità limitata non è disponibile per questo lettore, quindi non è possibile saltare l'associazione.",
-      "pin_required": "Inserisci il PIN oppure seleziona la casella per saltare l'associazione."
+      "pin_required": "Inserisci il PIN oppure seleziona la casella per saltare l'associazione.",
+      "same_player_confirm": "Spunta la casella per continuare o chiudi questa finestra."
     },
     "abort": {
       "already_configured": "Questo lettore è già configurato.",

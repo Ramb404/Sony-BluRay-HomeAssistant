@@ -149,7 +149,16 @@ async def finish_pairing(hass: HomeAssistant, flow_id: str):
     result = await hass.config_entries.flow.async_configure(flow_id, {CONF_PIN: "0000"})
     assert result["type"] is FlowResultType.FORM
     assert result["errors"] == {"base": "invalid_auth"}
-    return await hass.config_entries.flow.async_configure(flow_id, {CONF_PIN: "1234"})
+    result = await hass.config_entries.flow.async_configure(flow_id, {CONF_PIN: "1234"})
+    if result.get("step_id") == "quick_start":  # setup asks; pairing from Reconfigure does not
+        return await answer_quick_start(hass, result)
+    return result
+
+
+async def answer_quick_start(hass: HomeAssistant, result, enabled: bool = False):
+    """The last step of every setup."""
+    assert result["type"] is FlowResultType.FORM and result["step_id"] == "quick_start"
+    return await hass.config_entries.flow.async_configure(result["flow_id"], {CONF_QUICK_START: enabled})
 
 
 async def unload_all(hass: HomeAssistant) -> None:
@@ -1849,6 +1858,7 @@ async def test_flow_offers_limited_mode_when_only_the_app_launcher_answers(
     assert result["step_id"] == "limited" and result["errors"] == {"base": "limited_confirm"}
 
     result = await hass.config_entries.flow.async_configure(result["flow_id"], {"understand": True})
+    result = await answer_quick_start(hass, result)
     assert result["type"] is FlowResultType.CREATE_ENTRY
     assert result["data"] == {
         CONF_HOST: "127.0.0.1",
@@ -1864,7 +1874,8 @@ async def test_flow_offers_limited_mode_when_only_the_app_launcher_answers(
 
 async def test_limited_mode_entities_and_commands(hass: HomeAssistant, mock_player: MockPlayer) -> None:
     result = await _limited_entry(hass, mock_player)
-    await hass.config_entries.flow.async_configure(result["flow_id"], {"understand": True})
+    result = await hass.config_entries.flow.async_configure(result["flow_id"], {"understand": True})
+    await answer_quick_start(hass, result)
     await hass.async_block_till_done()
     entry = hass.config_entries.async_entries(DOMAIN)[0]
     assert entry.state is ConfigEntryState.LOADED
@@ -1917,7 +1928,8 @@ async def test_limited_mode_notices_when_full_control_answers(
     from homeassistant.helpers import issue_registry as ir
 
     result = await _limited_entry(hass, mock_player)
-    await hass.config_entries.flow.async_configure(result["flow_id"], {"understand": True})
+    result = await hass.config_entries.flow.async_configure(result["flow_id"], {"understand": True})
+    await answer_quick_start(hass, result)
     await hass.async_block_till_done()
     entry = hass.config_entries.async_entries(DOMAIN)[0]
     issue_id = f"full_control_available_{entry.entry_id}"
@@ -1971,6 +1983,7 @@ async def test_pairing_can_be_skipped_after_a_warning(
     result = await hass.config_entries.flow.async_configure(result["flow_id"], {"understand": False})
     assert result["errors"] == {"base": "limited_confirm"}
     result = await hass.config_entries.flow.async_configure(result["flow_id"], {"understand": True})
+    result = await answer_quick_start(hass, result)
     assert result["type"] is FlowResultType.CREATE_ENTRY
     assert result["data"]["limited"] is True and result["data"]["skipped_pairing"] is True
     assert CONF_PIN not in result["data"] or result["data"][CONF_PIN] is None
@@ -2016,7 +2029,8 @@ async def test_skip_is_refused_when_the_app_launcher_is_down(
 
 async def _limited_entry_created(hass: HomeAssistant, mock_player: MockPlayer):
     result = await _limited_entry(hass, mock_player)
-    await hass.config_entries.flow.async_configure(result["flow_id"], {"understand": True})
+    result = await hass.config_entries.flow.async_configure(result["flow_id"], {"understand": True})
+    await answer_quick_start(hass, result)
     await hass.async_block_till_done()
     return hass.config_entries.async_entries(DOMAIN)[0]
 
@@ -2097,14 +2111,24 @@ async def test_reconfigure_of_a_limited_player_accepts_the_same_player(
     await unload_all(hass)
 
 
-async def test_reconfigure_of_a_limited_player_refuses_another_player(
+async def test_reconfigure_of_a_limited_player_asks_about_a_new_address(
     hass: HomeAssistant, mock_player: MockPlayer
 ) -> None:
     entry = await _limited_entry_at_an_old_address(hass, mock_player)
     mock_player.mac = "11:22:33:44:55:66"  # a different Sony player answers at the new address
     result = await _new_address_for_limited(hass, entry, "127.0.0.1")
-    assert result["type"] is FlowResultType.FORM and result["errors"] == {"base": "wrong_device"}
+    assert result["type"] is FlowResultType.FORM and result["step_id"] == "reconfigure_confirm_mac"
+    assert result["description_placeholders"]["mac"] == "11:22:33:44:55:66"
+    result = await hass.config_entries.flow.async_configure(result["flow_id"], {"same_player": False})
+    assert result["errors"] == {"base": "same_player_confirm"}
     assert entry.data[CONF_HOST] == "192.0.2.9" and entry.data[CONF_MAC] == MAC
+
+    result = await hass.config_entries.flow.async_configure(result["flow_id"], {"same_player": True})
+    await hass.async_block_till_done(wait_background_tasks=True)
+    assert result["type"] is FlowResultType.ABORT and result["reason"] == "reconfigure_successful"
+    assert entry.data[CONF_HOST] == "127.0.0.1" and entry.data[CONF_MAC] == "11:22:33:44:55:66"
+    assert entry.unique_id == MAC
+    await unload_all(hass)
 
 
 async def test_reconfigure_of_a_normal_player_goes_straight_to_the_address(
@@ -2126,7 +2150,8 @@ async def test_limited_turn_on_sends_wake_on_lan_even_when_the_launcher_answers(
     hass: HomeAssistant, mock_player: MockPlayer
 ) -> None:
     result = await _limited_entry(hass, mock_player)
-    await hass.config_entries.flow.async_configure(result["flow_id"], {"understand": True})
+    result = await hass.config_entries.flow.async_configure(result["flow_id"], {"understand": True})
+    await answer_quick_start(hass, result)
     await hass.async_block_till_done()
     mp = entity_id(hass, "media_player", "media_player")
     assert hass.states.get(mp).state == "idle"  # the launcher answers, as in some standby modes
@@ -2145,7 +2170,8 @@ async def test_limited_players_get_a_wake_button_only_with_quick_start(
 
     hass.config.language = "de"
     result = await _limited_entry(hass, mock_player)
-    await hass.config_entries.flow.async_configure(result["flow_id"], {"understand": True})
+    result = await hass.config_entries.flow.async_configure(result["flow_id"], {"understand": True})
+    await answer_quick_start(hass, result)
     await hass.async_block_till_done()
     entry = hass.config_entries.async_entries(DOMAIN)[0]
     registry = er.async_get(hass)
@@ -2286,6 +2312,122 @@ async def test_reloads_once_without_a_deprecated_listener(
     assert setup.runtime_data is not before
     assert setup.runtime_data.update_interval.total_seconds() == 33
     assert "update listener" not in caplog.text
+
+
+NEW_MAC = "11:22:33:44:55:66"
+
+
+def _reports(mac: str):
+    from custom_components.sony_ubp.client import SonyBdpClient
+
+    info = {"name": "BDPlayer", "generation": "2017", "mac": mac}
+    return patch.object(SonyBdpClient, "get_system_info", AsyncMock(return_value=info))
+
+
+async def _reconfigure(hass: HomeAssistant, entry, host: str = "127.0.0.1"):
+    result = await hass.config_entries.flow.async_init(
+        DOMAIN, context={"source": "reconfigure", "entry_id": entry.entry_id}
+    )
+    return await hass.config_entries.flow.async_configure(result["flow_id"], {CONF_HOST: host})
+
+
+async def test_a_player_that_changed_its_network_address_is_kept(
+    hass: HomeAssistant, mock_player: MockPlayer, setup
+) -> None:
+    before = {e.entity_id for e in er.async_entries_for_config_entry(er.async_get(hass), setup.entry_id)}
+    with _reports(NEW_MAC):
+        # Discovery offers it as a new player: it cannot know better.
+        offered = await hass.config_entries.flow.async_init(
+            DOMAIN, context={"source": SOURCE_SSDP}, data=ssdp_info()
+        )
+        assert offered["step_id"] == "confirm"
+        result = await _reconfigure(hass, setup)
+        assert result["step_id"] == "reconfigure_confirm_mac"
+        result = await hass.config_entries.flow.async_configure(result["flow_id"], {"same_player": True})
+        await hass.async_block_till_done(wait_background_tasks=True)
+        assert result["reason"] == "reconfigure_successful"
+        assert setup.unique_id == MAC and setup.data[CONF_MAC] == NEW_MAC
+        assert hass.config_entries.flow.async_progress_by_handler(DOMAIN) == []  # the card is gone
+
+        # From now on the new address is recognised, by discovery and by hand.
+        result = await hass.config_entries.flow.async_init(
+            DOMAIN, context={"source": SOURCE_SSDP}, data=ssdp_info()
+        )
+        assert result["reason"] == "already_configured"
+        result = await _reconfigure(hass, setup)
+        assert result["reason"] == "reconfigure_successful"
+        await hass.async_block_till_done(wait_background_tasks=True)
+    after = {e.entity_id for e in er.async_entries_for_config_entry(er.async_get(hass), setup.entry_id)}
+    assert before == after
+
+
+async def test_adding_a_known_player_by_its_new_address_does_not_duplicate_it(
+    hass: HomeAssistant, mock_player: MockPlayer
+) -> None:
+    entry = make_entry(host="192.0.2.9")
+    entry.add_to_hass(hass)
+    hass.config_entries.async_update_entry(entry, data={**entry.data, CONF_MAC: NEW_MAC})
+    with _reports(NEW_MAC):
+        result = await hass.config_entries.flow.async_init(DOMAIN, context={"source": SOURCE_USER})
+        result = await hass.config_entries.flow.async_configure(result["flow_id"], {CONF_AUTO_DISCOVERY: False})
+        result = await hass.config_entries.flow.async_configure(result["flow_id"], {CONF_HOST: "127.0.0.1"})
+        await hass.async_block_till_done(wait_background_tasks=True)
+    assert result["reason"] == "already_configured"
+    assert entry.data[CONF_HOST] == "127.0.0.1" and len(hass.config_entries.async_entries(DOMAIN)) == 1
+    await unload_all(hass)
+
+
+async def test_reconfigure_refuses_the_address_of_another_added_player(
+    hass: HomeAssistant, mock_player: MockPlayer, setup
+) -> None:
+    other = MockConfigEntry(
+        domain=DOMAIN, unique_id=NEW_MAC, data={CONF_HOST: "192.0.2.9", CONF_MAC: NEW_MAC}
+    )
+    other.add_to_hass(hass)
+    with _reports(NEW_MAC):
+        result = await _reconfigure(hass, setup)
+    assert result["step_id"] == "reconfigure_address" and result["errors"] == {"base": "wrong_device"}
+    assert setup.data[CONF_MAC] == MAC
+
+
+@pytest.mark.parametrize("enabled", [True, False])
+async def test_setup_asks_about_quick_start(
+    hass: HomeAssistant, mock_player: MockPlayer, enabled: bool
+) -> None:
+    result = await _pair_step(hass)
+    result = await hass.config_entries.flow.async_configure(result["flow_id"], {CONF_PIN: "1234"})
+    assert result["step_id"] == "quick_start"
+    assert not hass.config_entries.async_entries(DOMAIN)  # nothing is added before it is answered
+    result = await answer_quick_start(hass, result, enabled)
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    assert result["options"][CONF_QUICK_START] is enabled
+    assert result["data"][CONF_PIN] == "1234"
+    await unload_all(hass)
+
+
+@pytest.mark.parametrize(
+    ("typed", "asks"), [("AABBCCDDEEFF", True), ("aa:bb:cc:dd:ee:ff", False), ("aa-bb-cc-dd-ee-ff", False)]
+)
+async def test_a_mac_typed_without_colons_is_confirmed(
+    hass: HomeAssistant, mock_player: MockPlayer, typed: str, asks: bool
+) -> None:
+    from custom_components.sony_ubp.client import SonyBdpClient
+
+    no_mac = {"name": "BDPlayer", "generation": "2017", "mac": None}
+    with patch.object(SonyBdpClient, "get_system_info", AsyncMock(return_value=no_mac)):
+        result = await hass.config_entries.flow.async_init(DOMAIN, context={"source": SOURCE_USER})
+        result = await hass.config_entries.flow.async_configure(result["flow_id"], {CONF_AUTO_DISCOVERY: False})
+        result = await hass.config_entries.flow.async_configure(
+            result["flow_id"], {CONF_HOST: "127.0.0.1", CONF_MAC: typed}
+        )
+        if asks:
+            assert result["step_id"] == "confirm_typed_mac"
+            assert result["description_placeholders"]["mac"] == MAC
+            result = await hass.config_entries.flow.async_configure(result["flow_id"], {})
+        assert result["step_id"] == "pair"
+        result = await finish_pairing(hass, result["flow_id"])
+    assert result["type"] is FlowResultType.CREATE_ENTRY and result["data"][CONF_MAC] == MAC
+    await unload_all(hass)
 
 
 async def test_eject_action_exists_without_a_loaded_player(hass: HomeAssistant) -> None:

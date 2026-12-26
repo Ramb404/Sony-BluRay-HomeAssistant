@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- A MAC address typed without colons is accepted; setup shows it formatted and asks to confirm.
+- Setup now ends by asking whether Quick Start is enabled on the player (unticked by default).
+- A player that moved between Ethernet and Wi-Fi can be kept: *Reconfigure* asks to confirm it is the same player instead of refusing its new network address. Entities and automations stay.
 - **Requires Home Assistant 2025.10.0 or newer** (was 2025.3.0).
 - The `sony_ubp.eject` action now exists as soon as the integration starts, even if no player loaded.
 - The *Home*, *Top menu* and *Wake* buttons are now named in your Home Assistant language. Existing entity IDs do not change; new installs in some languages get entity IDs in that language.

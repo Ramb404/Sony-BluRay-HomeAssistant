@@ -13,6 +13,7 @@ import voluptuous as vol
 
 from homeassistant.components import ssdp
 from homeassistant.config_entries import (
+    SOURCE_SSDP,
     ConfigEntry,
     ConfigFlow,
     ConfigFlowResult,
@@ -35,6 +36,7 @@ from .client import (
     SonyBdpError,
     SonyBdpRefusedError,
     SonyBdpUnsupportedError,
+    is_bare_mac,
     normalize_mac,
 )
 from .const import (
@@ -98,6 +100,9 @@ class SonyBdpConfigFlow(ConfigFlow, domain=DOMAIN):
         self._auto_discovery = True
         self._limited = False
         self._skipped = False
+        self._confirm_mac = False  # a MAC typed without separators is in use
+        self._after_confirm_mac = ""
+        self._new_address: tuple[str, str] = ("", "")  # host and MAC awaiting confirmation
         self._placeholders = {"diagnostic": "", "reason": ""}
 
     @staticmethod
@@ -113,6 +118,24 @@ class SonyBdpConfigFlow(ConfigFlow, domain=DOMAIN):
             host,
             f"homeassistant-{uuid.uuid4().hex[:12]}",
         )
+
+    def _entry_using(self, mac: str | None) -> ConfigEntry | None:
+        """The configured player with this address: its identity, or the address it reports now.
+
+        The two differ once a player has moved between Ethernet and Wi-Fi.
+        """
+        if mac is None:
+            return None
+        entries = self._async_current_entries(include_ignore=False)
+        return next(
+            (e for e in entries if e.unique_id == mac),
+            next((e for e in entries if e.data.get(CONF_MAC) == mac), None),
+        )
+
+    async def _async_identify(self, mac: str) -> None:
+        """Use the identity of the configured player that has this address, if one does."""
+        entry = self._entry_using(mac)
+        await self.async_set_unique_id(entry.unique_id if entry else mac)
 
     async def _probe_system_info(self, client: SonyBdpClient) -> dict[str, Any]:
         """getSystemInformation, retried a few times when the player does not answer."""
@@ -169,10 +192,11 @@ class SonyBdpConfigFlow(ConfigFlow, domain=DOMAIN):
                 if limited is not None:
                     return limited
             return await self._async_classify(client, err)
+        self._confirm_mac = info["mac"] is None and is_bare_mac(manual_mac)
         mac = info["mac"] or normalize_mac(manual_mac)
         if mac is None:
             return "mac_required"
-        await self.async_set_unique_id(mac)
+        await self._async_identify(mac)
         self._abort_if_unique_id_configured(updates={CONF_HOST: host})
         self._client = client
         self._host = host
@@ -194,10 +218,11 @@ class SonyBdpConfigFlow(ConfigFlow, domain=DOMAIN):
             dial = await client.get_dial_info()
         except SonyBdpError:
             return None
+        self._confirm_mac = dial["mac"] is None and is_bare_mac(manual_mac)
         mac = dial["mac"] or normalize_mac(manual_mac)
         if mac is None:
             return "mac_required"
-        await self.async_set_unique_id(mac)
+        await self._async_identify(mac)
         self._abort_if_unique_id_configured(updates={CONF_HOST: host})
         descriptor = await client.get_descriptor()
         self._client = client
@@ -223,7 +248,9 @@ class SonyBdpConfigFlow(ConfigFlow, domain=DOMAIN):
     async def _async_find_players(self) -> dict[str, str]:
         """Players SSDP has seen, as {host: label}. Anything that is not a BDP-CE player is dropped."""
         infos = await ssdp.async_get_discovery_info_by_st(self.hass, IRCC_SSDP_ST)
-        configured = {entry.unique_id for entry in self._async_current_entries()}
+        entries = self._async_current_entries()
+        configured = {entry.unique_id for entry in entries}
+        configured |= {entry.data.get(CONF_MAC) for entry in entries}
         found: dict[str, str] = {}
         for info in infos:
             host = _host_from_location(info.ssdp_location)
@@ -293,12 +320,29 @@ class SonyBdpConfigFlow(ConfigFlow, domain=DOMAIN):
             error = await self._async_validate_host(
                 user_input[CONF_HOST].strip(), user_input.get(CONF_MAC)
             )
+            if error in (None, "limited") and self._confirm_mac:
+                self._after_confirm_mac = error or "pair"
+                return await self.async_step_confirm_typed_mac()
             if error is None:
                 return await self.async_step_pair()
             if error == "limited":
                 return await self.async_step_limited()
             errors["base"] = error
         return self._show_manual(errors)
+
+    async def async_step_confirm_typed_mac(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Show the typed MAC the way it will be stored, then carry on."""
+        if user_input is None:
+            return self.async_show_form(
+                step_id="confirm_typed_mac",
+                data_schema=vol.Schema({}),
+                description_placeholders={"mac": self._mac or ""},
+            )
+        if self._after_confirm_mac == "limited":
+            return await self.async_step_limited()
+        return await self.async_step_pair()
 
     async def async_step_ssdp(
         self, discovery_info: SsdpServiceInfo
@@ -316,8 +360,8 @@ class SonyBdpConfigFlow(ConfigFlow, domain=DOMAIN):
         if mac is None:
             return self.async_abort(reason="not_supported")
 
-        await self.async_set_unique_id(mac)
-        entry = self.hass.config_entries.async_entry_for_domain_unique_id(DOMAIN, mac)
+        await self._async_identify(mac)
+        entry = self.hass.config_entries.async_entry_for_domain_unique_id(DOMAIN, self.unique_id)
         if entry is not None:
             # Known player: follow its address if auto discovery is on for it.
             if entry.options.get(CONF_AUTO_DISCOVERY, True):
@@ -358,7 +402,7 @@ class SonyBdpConfigFlow(ConfigFlow, domain=DOMAIN):
             except SonyBdpError:
                 return self.async_abort(reason="cannot_connect")
             if not needs_pin:
-                return self._create_entry(None)
+                return await self.async_step_quick_start()
         elif user_input.get("skip_pairing"):
             return await self.async_step_skip_pairing()
         elif not user_input.get(CONF_PIN, "").strip():
@@ -374,7 +418,7 @@ class SonyBdpConfigFlow(ConfigFlow, domain=DOMAIN):
                 errors["base"] = "cannot_connect"
             else:
                 if paired:
-                    return self._create_entry(self._client.pin)
+                    return await self.async_step_quick_start()
                 errors["base"] = "invalid_auth"
                 try:
                     # A wrong PIN needs a fresh one: restart registration.
@@ -409,7 +453,7 @@ class SonyBdpConfigFlow(ConfigFlow, domain=DOMAIN):
             self._limited = True
             self._skipped = True
         elif user_input.get("understand"):
-            return self._create_entry(None)
+            return await self.async_step_quick_start()
         else:
             errors["base"] = "limited_confirm"
         return self.async_show_form(
@@ -428,7 +472,7 @@ class SonyBdpConfigFlow(ConfigFlow, domain=DOMAIN):
         errors: dict[str, str] = {}
         if user_input is not None:
             if user_input.get("understand"):
-                return self._create_entry(None)
+                return await self.async_step_quick_start()
             errors["base"] = "limited_confirm"
         return self.async_show_form(
             step_id="limited",
@@ -440,12 +484,26 @@ class SonyBdpConfigFlow(ConfigFlow, domain=DOMAIN):
             },
         )
 
-    def _create_entry(self, pin: str | None) -> ConfigFlowResult:
+    async def async_step_quick_start(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Last step of every setup: the integration cannot read this setting from the player."""
+        if user_input is None:
+            return self.async_show_form(
+                step_id="quick_start",
+                data_schema=vol.Schema({vol.Required(CONF_QUICK_START, default=False): bool}),
+                description_placeholders={
+                    "name": self._player_name or self._model or DEFAULT_NAME
+                },
+            )
+        return self._create_entry(user_input[CONF_QUICK_START])
+
+    def _create_entry(self, quick_start: bool) -> ConfigFlowResult:
         assert self._client is not None
         data: dict[str, Any] = {
             CONF_HOST: self._host,
             CONF_CLIENT_ID: self._client.client_id,
-            CONF_PIN: pin,
+            CONF_PIN: self._client.pin,  # None when the player did not ask for one
             CONF_MAC: self._mac,
             CONF_MODEL: self._model,
             CONF_GENERATION: self._generation,
@@ -462,7 +520,7 @@ class SonyBdpConfigFlow(ConfigFlow, domain=DOMAIN):
         return self.async_create_entry(
             title=self._player_name or self._model or DEFAULT_NAME,
             data=data,
-            options={CONF_AUTO_DISCOVERY: self._auto_discovery, CONF_QUICK_START: False},
+            options={CONF_AUTO_DISCOVERY: self._auto_discovery, CONF_QUICK_START: quick_start},
         )
 
     # -------------------------------------------------------------------- reauth
@@ -552,25 +610,20 @@ class SonyBdpConfigFlow(ConfigFlow, domain=DOMAIN):
                 except SonyBdpError as err:
                     errors["base"] = await self._async_classify(client, err)
                 else:
-                    known = (entry.unique_id, entry.data.get(CONF_MAC))
-                    if dial["mac"] and dial["mac"] not in known:
-                        errors["base"] = "wrong_device"
-                    else:
-                        return self.async_update_reload_and_abort(
-                            entry, data_updates={CONF_HOST: host}
-                        )
+                    result = self._async_move_to(entry, host, dial["mac"])
+                    if result is not None:
+                        return result
+                    errors["base"] = "wrong_device"
             else:
                 try:
                     info = await self._probe_system_info(client)
                 except SonyBdpError as err:
                     errors["base"] = await self._async_classify(client, err)
                 else:
-                    if info["mac"] and info["mac"] != entry.unique_id:
-                        errors["base"] = "wrong_device"
-                    else:
-                        return self.async_update_reload_and_abort(
-                            entry, data_updates={CONF_HOST: host}
-                        )
+                    result = self._async_move_to(entry, host, info["mac"])
+                    if result is not None:
+                        return result
+                    errors["base"] = "wrong_device"
         return self.async_show_form(
             step_id="reconfigure_address",
             data_schema=vol.Schema(
@@ -579,6 +632,49 @@ class SonyBdpConfigFlow(ConfigFlow, domain=DOMAIN):
             errors=errors,
             description_placeholders=self._placeholders,
         )
+
+    def _async_move_to(
+        self, entry: ConfigEntry, host: str, mac: str | None
+    ) -> ConfigFlowResult | None:
+        """Point the entry at the player found at host. None: it is another configured player."""
+        other = self._entry_using(mac)
+        if other is not None and other.entry_id != entry.entry_id:
+            return None
+        if mac and mac not in (entry.unique_id, entry.data.get(CONF_MAC)):
+            # Another network connection of the same player, or a different player: ask.
+            self._new_address = (host, mac)
+            return self._show_confirm_mac(entry)
+        return self._save_address(entry, host, mac)
+
+    def _save_address(self, entry: ConfigEntry, host: str, mac: str | None) -> ConfigFlowResult:
+        updates = {CONF_HOST: host}
+        if mac:
+            updates[CONF_MAC] = mac  # what Wake-on-LAN has to use from here on
+            # A pending "new player" card for this address is this player.
+            for flow in self._async_in_progress(include_uninitialized=True):
+                context = flow["context"]
+                if context.get("unique_id") == mac and context.get("source") == SOURCE_SSDP:
+                    self.hass.config_entries.flow.async_abort(flow["flow_id"])
+        return self.async_update_reload_and_abort(entry, data_updates=updates)
+
+    def _show_confirm_mac(
+        self, entry: ConfigEntry, errors: dict[str, str] | None = None
+    ) -> ConfigFlowResult:
+        host, mac = self._new_address
+        return self.async_show_form(
+            step_id="reconfigure_confirm_mac",
+            data_schema=vol.Schema({vol.Required("same_player", default=False): bool}),
+            errors=errors or {},
+            description_placeholders={"name": entry.title, "host": host, "mac": mac},
+        )
+
+    async def async_step_reconfigure_confirm_mac(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        entry = self._get_reconfigure_entry()
+        if user_input is None or not user_input.get("same_player"):
+            return self._show_confirm_mac(entry, {"base": "same_player_confirm"})
+        return self._save_address(entry, *self._new_address)
 
     async def async_step_reconfigure_pair(
         self, user_input: dict[str, Any] | None = None
