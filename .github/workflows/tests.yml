@@ -26,7 +26,7 @@ jobs:
           - name: latest Home Assistant
             requirements: requirements_test.txt
             python: "3.14"
-          - name: minimum Home Assistant 2025.3.0
+          - name: minimum Home Assistant 2025.10.0
             requirements: requirements_test_minimum.txt
             python: "3.13"
     steps:

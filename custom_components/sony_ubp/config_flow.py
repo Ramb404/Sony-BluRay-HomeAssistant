@@ -11,13 +11,13 @@ from urllib.parse import urlparse
 
 import voluptuous as vol
 
-from homeassistant import config_entries
 from homeassistant.components import ssdp
 from homeassistant.config_entries import (
+    SOURCE_SSDP,
     ConfigEntry,
     ConfigFlow,
     ConfigFlowResult,
-    OptionsFlow,
+    OptionsFlowWithReload,
 )
 from homeassistant.const import CONF_HOST
 from homeassistant.core import callback
@@ -81,8 +81,6 @@ MANUAL_CHOICE = "__manual__"
 def _host_from_location(location: str | None) -> str | None:
     return urlparse(location or "").hostname
 
-# Reloads the entry when the options change. Before Home Assistant 2025.8 an update listener does that.
-OptionsFlowBase: type[OptionsFlow] = getattr(config_entries, "OptionsFlowWithReload", OptionsFlow)
 
 
 class SonyBdpConfigFlow(ConfigFlow, domain=DOMAIN):
@@ -655,7 +653,7 @@ class SonyBdpConfigFlow(ConfigFlow, domain=DOMAIN):
             # A pending "new player" card for this address is this player.
             for flow in self._async_in_progress(include_uninitialized=True):
                 context = flow["context"]
-                if context.get("unique_id") == mac and context.get("source") == config_entries.SOURCE_SSDP:
+                if context.get("unique_id") == mac and context.get("source") == SOURCE_SSDP:
                     self.hass.config_entries.flow.async_abort(flow["flow_id"])
         return self.async_update_reload_and_abort(entry, data_updates=updates)
 
@@ -739,7 +737,7 @@ class SonyBdpConfigFlow(ConfigFlow, domain=DOMAIN):
 _interval_validator = vol.All(vol.Coerce(float), vol.Range(min=0, min_included=False))
 
 
-class SonyBdpOptionsFlow(OptionsFlowBase):
+class SonyBdpOptionsFlow(OptionsFlowWithReload):
     """Polling interval and auto discovery."""
 
     _flat: dict[str, Any]
