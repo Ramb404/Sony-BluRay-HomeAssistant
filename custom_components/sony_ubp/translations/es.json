@@ -81,6 +81,24 @@
           "reconfigure_address": "Cambiar la dirección",
           "reconfigure_pair": "Emparejar para control total"
         }
+      },
+      "reconfigure_confirm_mac": {
+        "title": "¿Es el mismo reproductor?",
+        "description": "El reproductor en {host} indica la dirección de red (MAC) {mac}, que no es la guardada para **{name}**. Es normal si el mismo reproductor ha pasado de Ethernet a Wi-Fi o al revés.\n\nSi continúas, **{name}** conserva sus entidades y automatizaciones y usa la nueva dirección. Cierra esta ventana si es otro reproductor.",
+        "data": {
+          "same_player": "Es el mismo reproductor"
+        }
+      },
+      "quick_start": {
+        "title": "¿Está activado Quick Start en {name}?",
+        "description": "Quick Start es un ajuste del reproductor que mantiene la red activa en reposo. Si está activado, marca la casilla: con control total, un reproductor desenchufado aparece como **no disponible** en lugar de apagado, y en modo limitado también obtienes un botón **Despertar**.\n\nSi no estás seguro, déjala sin marcar. Puedes cambiarlo más tarde en las opciones de la integración.",
+        "data": {
+          "quick_start": "He activado Quick Start en el reproductor"
+        }
+      },
+      "confirm_typed_mac": {
+        "title": "Comprueba la dirección MAC",
+        "description": "Home Assistant usará **{mac}**. Envía si es la dirección del reproductor. Si no, cierra esta ventana y vuelve a empezar."
       }
     },
     "error": {
@@ -95,7 +113,8 @@
       "wrong_device": "Esa dirección pertenece a otro reproductor.",
       "limited_confirm": "Marque la casilla para continuar, o cierre esta ventana y pruebe primero los ajustes del reproductor indicados arriba.",
       "skip_unavailable": "El modo limitado no está disponible para este reproductor, no se puede omitir el emparejamiento.",
-      "pin_required": "Escribe el PIN o marca la casilla para omitir."
+      "pin_required": "Escribe el PIN o marca la casilla para omitir.",
+      "same_player_confirm": "Marca la casilla para continuar o cierra esta ventana."
     },
     "abort": {
       "already_configured": "Este reproductor ya está configurado.",
