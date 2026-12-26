@@ -81,6 +81,24 @@
           "reconfigure_address": "Changer l'adresse",
           "reconfigure_pair": "Appairer pour le contrôle complet"
         }
+      },
+      "reconfigure_confirm_mac": {
+        "title": "Est-ce le même lecteur ?",
+        "description": "Le lecteur à l'adresse {host} indique l'adresse réseau (MAC) {mac}, qui n'est pas celle enregistrée pour **{name}**. C'est normal si le même lecteur est passé d'Ethernet au Wi-Fi ou inversement.\n\nSi vous continuez, **{name}** conserve ses entités et ses automatisations et utilise la nouvelle adresse. Fermez cette fenêtre s'il s'agit d'un autre lecteur.",
+        "data": {
+          "same_player": "C'est le même lecteur"
+        }
+      },
+      "quick_start": {
+        "title": "Quick Start est-il activé sur {name} ?",
+        "description": "Quick Start est un réglage du lecteur qui maintient le réseau actif en veille. S'il est activé, cochez la case : avec le contrôle complet, un lecteur débranché apparaît alors comme **indisponible** au lieu d'éteint, et en mode limité vous obtenez aussi un bouton **Réveiller**.\n\nEn cas de doute, laissez la case décochée. Vous pourrez changer ce réglage plus tard dans les options de l'intégration.",
+        "data": {
+          "quick_start": "J'ai activé Quick Start sur le lecteur"
+        }
+      },
+      "confirm_typed_mac": {
+        "title": "Vérifiez l'adresse MAC",
+        "description": "Home Assistant utilisera **{mac}**. Validez s'il s'agit de l'adresse du lecteur. Sinon, fermez cette fenêtre et recommencez."
       }
     },
     "error": {
@@ -95,7 +113,8 @@
       "wrong_device": "Cette adresse appartient à un autre lecteur.",
       "limited_confirm": "Cochez la case pour continuer, ou fermez cette fenêtre et essayez d'abord les réglages du lecteur ci-dessus.",
       "skip_unavailable": "Le mode limité n'est pas disponible pour ce lecteur, l'appairage ne peut pas être ignoré.",
-      "pin_required": "Saisissez le PIN ou cochez la case pour ignorer."
+      "pin_required": "Saisissez le PIN ou cochez la case pour ignorer.",
+      "same_player_confirm": "Cochez la case pour continuer ou fermez cette fenêtre."
     },
     "abort": {
       "already_configured": "Ce lecteur est déjà configuré.",

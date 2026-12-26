@@ -81,6 +81,24 @@
           "reconfigure_address": "Change the address",
           "reconfigure_pair": "Pair for full control"
         }
+      },
+      "reconfigure_confirm_mac": {
+        "title": "Is this the same player?",
+        "description": "The player at {host} reports the network address (MAC) {mac}, which is not the one stored for **{name}**. That is expected if the same player moved between Ethernet and Wi-Fi.\n\nIf you continue, **{name}** keeps its entities and automations and uses the new address. Close this window if it is a different player.",
+        "data": {
+          "same_player": "This is the same player"
+        }
+      },
+      "quick_start": {
+        "title": "Is Quick Start enabled on {name}?",
+        "description": "Quick Start is a setting on the player that keeps its network on in standby. If it is on, tick the box: with full control, an unplugged player then shows as **unavailable** instead of off, and in limited mode you also get a **Wake** button.\n\nIf you are not sure, leave it unticked. You can change this later in the integration's options.",
+        "data": {
+          "quick_start": "I have enabled Quick Start on the player"
+        }
+      },
+      "confirm_typed_mac": {
+        "title": "Check the MAC address",
+        "description": "Home Assistant will use **{mac}**. Submit if that is the player's address. Otherwise close this window and start again."
       }
     },
     "error": {
@@ -95,7 +113,8 @@
       "wrong_device": "That address belongs to a different player.",
       "limited_confirm": "Tick the box to continue, or close this window and try the player settings above first.",
       "skip_unavailable": "Limited mode is not available for this player, so pairing cannot be skipped.",
-      "pin_required": "Enter the PIN, or tick the skip box."
+      "pin_required": "Enter the PIN, or tick the skip box.",
+      "same_player_confirm": "Tick the box to continue, or close this window."
     },
     "abort": {
       "already_configured": "This player is already set up.",

@@ -81,6 +81,24 @@
           "reconfigure_address": "更改地址",
           "reconfigure_pair": "配对以获得完整控制"
         }
+      },
+      "reconfigure_confirm_mac": {
+        "title": "这是同一台播放器吗？",
+        "description": "{host} 处的播放器报告的网络地址（MAC）为 {mac}，与为 **{name}** 保存的地址不同。如果同一台播放器在有线网络和 Wi-Fi 之间切换过，这是正常现象。\n\n继续操作后，**{name}** 会保留其实体和自动化，并使用新地址。如果这是另一台播放器，请关闭此窗口。",
+        "data": {
+          "same_player": "这是同一台播放器"
+        }
+      },
+      "quick_start": {
+        "title": "{name} 是否已启用 Quick Start？",
+        "description": "Quick Start 是播放器上的一项设置，可让网络在待机时保持开启。如果已启用，请勾选方框：在完全控制模式下，拔掉电源的播放器将显示为**不可用**而不是关闭；在受限模式下还会增加一个**唤醒**按钮。\n\n如果不确定，请不要勾选。以后可以在集成选项中更改。",
+        "data": {
+          "quick_start": "我已在播放器上启用了 Quick Start"
+        }
+      },
+      "confirm_typed_mac": {
+        "title": "检查 MAC 地址",
+        "description": "Home Assistant 将使用 **{mac}**。如果这是播放器的地址，请提交。否则请关闭此窗口并重新开始。"
       }
     },
     "error": {
@@ -95,7 +113,8 @@
       "wrong_device": "该地址属于另一台播放器。",
       "limited_confirm": "请勾选复选框以继续，或关闭此窗口并先尝试上面的播放器设置。",
       "skip_unavailable": "此播放器不支持受限模式，无法跳过配对。",
-      "pin_required": "请输入 PIN，或勾选跳过。"
+      "pin_required": "请输入 PIN，或勾选跳过。",
+      "same_player_confirm": "请勾选方框以继续，或关闭此窗口。"
     },
     "abort": {
       "already_configured": "此播放器已经设置过了。",
