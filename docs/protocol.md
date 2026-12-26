@@ -142,6 +142,8 @@ or the port 54400 headers (checked on a UBP-X700). It is only on the player's ow
 
 A full TCP scan (nmap, software with the player on) found only four open ports: 50201 and 50202 (the DIAL app launcher), 52323 (a UPnP/DLNA renderer that names itself UBP-X800M2) and 54400 (an http media client).
 The other 65,531 ports, including 50001, 50002, 50004 and 10000, answer with a reset, so nothing listens there. The player cannot be paired.
-Limited mode (apps, YouTube and Wake-on-LAN) works on it, confirmed by a user.
+Limited mode (apps, YouTube and Wake-on-LAN) works on it.
 
 The DLNA renderer on 52323 only exposes controls for streamed (DLNA) media, not for the disc or built-in apps, so it does not replace the control ports.
+
+The BDP-S1700 had identical results.
