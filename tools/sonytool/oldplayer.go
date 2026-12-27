@@ -16,14 +16,15 @@ import (
 )
 
 // Some older players (the 2010 generation, e.g. BDP-S470) answer HTTP 403 to every request on the
-// control port, so the usual pairing never starts. Other libraries that control players of that age
-// (KHerron/SonyAPILib, alexmohr/sonyapilib) differ from this tool in three ways, and this check tries
-// each of them:
+// control port, so the usual pairing never starts. Other code that controls Sony devices of that age
+// (KHerron/SonyAPILib, alexmohr/sonyapilib, the openHAB Sony binding, chr15m/media-remote,
+// lmc/ruby-cers-tv) differs from this tool in these ways, and this check tries each of them:
 //
 //   - they read the player's own description (Ircc.xml) and follow the action list address in it,
 //     instead of assuming one;
 //   - the action list says which "register" address and mode to use (mode 1 and 2 need no PIN);
-//   - they name themselves like Sony's apps did, e.g. "TVSideView:aa-bb-cc-dd-ee-ff".
+//   - they name themselves like Sony's apps did, e.g. "MediaRemote:aa-bb-cc-dd-ee-ff";
+//   - on some devices of that time the same interface is on port 80, under /cers/.
 //
 // It runs once with the player at its normal screen and, if nothing answers, once with the player's
 // "BD Remote Device Registration" screen open. Finally it can try a remote button without pairing.
@@ -47,10 +48,15 @@ func randomMAC() string {
 
 func oldIdentities() []identity {
 	mac := randomMAC()
+	// The Media Remote strings are copied from captures of Sony's apps published in chr15m/media-remote
+	// (Android) and lmc/ruby-cers-tv (iPhone). Sony's instructions for these players name that app.
 	return []identity{
+		{"Media Remote app, Android", "MediaRemote:" + mac, "Android4.0.4/MediaRemoteForAndroid3.4.3/SoftwinerEvb",
+			"Dalvik/1.6.0 (Linux; U; Android 4.0.4; SoftwinerEvb Build/IMM76D)"},
+		{"Media Remote app, iPhone", "MediaRemote:" + mac, "iPhone OS5.0.1/3.0.1/iPhone3,3",
+			"MediaRemote/3.0.1 CFNetwork/548.0.4 Darwin/11.0.0"},
 		{"TVSideView style", "TVSideView:" + mac, "Android4.03/TVSideViewForAndroid2.7.1/EVO",
 			"Dalvik/1.6.0 (Linux; u; Android 4.0.3; EVO Build/IML74K)"},
-		{"MediaRemote style (a guess)", "MediaRemote:" + mac, "Media Remote", ""},
 		{"address only", mac, mac, ""},
 		{"this tool's own name", cfg.ClientID, cfg.ClientID, ""},
 	}
@@ -206,10 +212,18 @@ type registration struct {
 }
 
 // tryRegistering works through the identities until one gets past "forbidden". It returns nil if none do.
-func tryRegistering(d playerDesc, ids []identity) *registration {
+// web adds the addresses some devices have on port 80.
+func tryRegistering(d playerDesc, ids []identity, web bool) *registration {
 	lists := []string{fmt.Sprintf("http://%s/actionList", hostPort(portCERS))}
 	if d.actionList != "" && d.actionList != lists[0] {
 		lists = append([]string{d.actionList}, lists...)
+	}
+	standard := []playerAction{{"", fmt.Sprintf("http://%s/register", hostPort(portCERS))}}
+	if web {
+		if at := fmt.Sprintf("http://%s/cers/ActionList.xml", hostPort(80)); at != d.actionList {
+			lists = append(lists, at)
+		}
+		standard = append(standard, playerAction{"", fmt.Sprintf("http://%s/cers/api/register", hostPort(80))})
 	}
 	answers := map[string]int{}
 	report := func(label, at string, h map[string]string) (int, string) {
@@ -231,42 +245,51 @@ func tryRegistering(d playerDesc, ids []identity) *registration {
 		return code, body
 	}
 	defer func() { fact("Older-player check: answers by HTTP status: %v", answers) }()
+	short := func(at string) string { return strings.TrimPrefix(at, "http://"+cfg.Host) }
 
 	for _, who := range ids {
 		fmt.Println("\n  as: " + who.label)
-		var actions map[string]playerAction
+		actions := map[string]playerAction{}
+		var targets []playerAction
 		for _, at := range lists {
-			code, body := report("action list "+strings.TrimPrefix(at, "http://"+cfg.Host), at, who.headers(""))
-			if code == 200 {
-				if a := parseActions(body, at); len(a) > 0 {
-					actions = a
-					break
+			code, body := report("action list "+short(at), at, who.headers(""))
+			if code != 200 {
+				continue
+			}
+			for name, a := range parseActions(body, at) {
+				if _, ok := actions[name]; !ok {
+					actions[name] = a
+				}
+				if name == "register" {
+					fact("Older-player check: action list %s gives register mode %q", short(at), a.mode)
+					targets = append(targets, a)
 				}
 			}
 		}
-		base := fmt.Sprintf("http://%s/register", hostPort(portCERS))
-		mode := ""
-		if a, ok := actions["register"]; ok {
-			base, mode = a.url, a.mode
-			fact("Older-player check: action list gives register mode %q", mode)
-		}
-		common := "name=" + url.QueryEscape(cfg.Name) + "&deviceId=" + url.QueryEscape(who.id) + "&registrationType="
-		queries := []struct{ mode, label, q string }{
-			{"3", "register (initial, wolSupport)", common + "initial&wolSupport=true"},
-			{"1", "register (initial)", common + "initial"},
-			{"2", "register (new)", common + "new"},
-		}
-		for i, q := range queries { // the mode the player asked for goes first
-			if q.mode == mode && i > 0 {
-				queries[0], queries[i] = queries[i], queries[0]
+		tried := map[string]bool{}
+		for _, to := range append(targets, standard...) {
+			if tried[to.url] {
+				continue
 			}
-		}
-		for _, q := range queries {
-			at := withQuery(base, q.q)
-			code, _ := report(q.label, at, who.headers(""))
-			if code == 200 || code == 401 {
-				fact("Older-player check: %s got HTTP %d with %s", q.label, code, who.label)
-				return &registration{who, at, code, actions}
+			tried[to.url] = true
+			common := "name=" + url.QueryEscape(cfg.Name) + "&deviceId=" + url.QueryEscape(who.id) + "&registrationType="
+			queries := []struct{ mode, label, q string }{
+				{"3", "initial, wolSupport", common + "initial&wolSupport=true"},
+				{"1", "initial", common + "initial"},
+				{"2", "new", common + "new"},
+			}
+			for i, q := range queries { // the mode the player asked for goes first
+				if q.mode == to.mode && i > 0 {
+					queries[0], queries[i] = queries[i], queries[0]
+				}
+			}
+			for _, q := range queries {
+				label := fmt.Sprintf("register %s (%s)", short(to.url), q.label)
+				code, _ := report(label, withQuery(to.url, q.q), who.headers(""))
+				if code == 200 || code == 401 {
+					fact("Older-player check: %s got HTTP %d with %s", label, code, who.label)
+					return &registration{who, withQuery(to.url, q.q), code, actions}
+				}
 			}
 		}
 	}
@@ -278,6 +301,24 @@ func tryRegistering(d playerDesc, ids []identity) *registration {
 		fact("Older-player check: ?action=register got HTTP %d", code)
 	}
 	return nil
+}
+
+// besideRegister is where a command is usually found when no action list names it: next to "register".
+func besideRegister(register, name string) string {
+	at, _, _ := strings.Cut(register, "?")
+	if dir, ok := strings.CutSuffix(at, "/register"); ok {
+		return dir + "/" + name
+	}
+	return fmt.Sprintf("http://%s/%s", hostPort(portCERS), name)
+}
+
+func hasPort(list, port string) bool {
+	for _, p := range strings.Fields(list) {
+		if p == port {
+			return true
+		}
+	}
+	return false
 }
 
 // afterRegistering finishes a PIN if one is asked for, then reads what the player now answers.
@@ -297,7 +338,7 @@ func afterRegistering(r *registration) {
 		}
 	}
 	for _, name := range []string{"getSystemInformation", "getRemoteCommandList", "getStatus"} {
-		at := fmt.Sprintf("http://%s/%s", hostPort(portCERS), name)
+		at := besideRegister(r.url, name)
 		if a, ok := r.actions[name]; ok {
 			at = a.url
 		}
@@ -394,6 +435,7 @@ func runOldPlayerCheck() {
 	fmt.Println("Older-player check. The player answers HTTP 403 to everything, so the normal pairing cannot start.")
 	fmt.Println("This introduces itself to the player in several ways. It may ask the player to remember a device")
 	fmt.Println("called", cfg.Name, "(which can be removed in the player's settings).")
+	pause("\nTurn the player on and leave it on its Home menu, then")
 
 	fmt.Println("\n--- 1. what the player says about itself  [" + time.Now().Format("15:04:05") + "]")
 	before := openPorts()
@@ -402,12 +444,12 @@ func runOldPlayerCheck() {
 	ids := oldIdentities()
 
 	fmt.Println("\n--- 2. registering, player at its normal screen  [" + time.Now().Format("15:04:05") + "]")
-	got := tryRegistering(d, ids)
+	got := tryRegistering(d, ids, hasPort(before, "80"))
 
 	if got == nil {
-		fmt.Println("\nNow on the PLAYER: open its settings and find  'BD Remote Device Registration'")
-		fmt.Println("(your manual lists it; it is usually under the network or system settings).")
-		fmt.Println("Open it and start the registration, so the player shows it is waiting for a device.")
+		fmt.Println("\nNow on the PLAYER: Setup > Network Settings > BD Remote Device Registration")
+		fmt.Println("(some models call it 'Media Remote Device Registration'). Choose to start the")
+		fmt.Println("registration, so the player shows it is searching or waiting for a device.")
 		screen := ask("Describe in a few words what the player's screen says (or type 'none' if you cannot find it): ", "")
 		fact("Older-player check: registration screen says: %s", screen)
 		if strings.ToLower(strings.TrimSpace(screen)) != "none" {
@@ -419,7 +461,7 @@ func runOldPlayerCheck() {
 				fact("Older-player check: open ports changed with the registration screen: %q -> %q", before, during)
 				d = readDescription()
 			}
-			got = tryRegistering(d, ids)
+			got = tryRegistering(d, ids, hasPort(during, "80"))
 		}
 		fact("Older-player check: TV showed: %s",
 			ask("\nDid anything appear on the TV during this (a PIN, a message, a device list)? One line: ", ""))

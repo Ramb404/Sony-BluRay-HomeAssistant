@@ -2,9 +2,10 @@
 
 ## Unreleased
 
-- Test tool version 19: the older-player check (`oldplayer`, for players such as the BDP-S470) probes much more. It follows the
+- Test tool version 20: the older-player check (`oldplayer`, for players such as the BDP-S470) probes much more. It follows the
   addresses in the player's own description file, registers using the names and modes that other libraries for players of this
-  age use, finishes a PIN if the player asks for one, and tries a remote button without pairing if everything is refused.
+  age use (including the names Sony's Media Remote app used), tries port 80 when it is open, finishes a PIN if the player asks
+  for one, and tries a remote button without pairing if everything is refused.
 - Error messages from actions and *Enter an address manually* in setup are shown in your Home Assistant language.
 - On newer Home Assistant versions the `sony_ubp.eject` action exists as soon as the integration starts, even if no player loaded.
 - The *Activity* sensor values (off, home screen, content) are shown in your Home Assistant language. The underlying values are unchanged, so automations keep working.
