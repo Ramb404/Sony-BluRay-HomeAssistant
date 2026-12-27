@@ -38,6 +38,13 @@ Run `sonytool.exe shell` (or `go run . shell`) for the interactive prompt. Type 
 `info`, `pair`, `status`, `probe`, `cmds`, `apps`, `send`, `ports`, `paths`, `tcp`, `raw`, `lite`, `wake` and more.
 `report` runs the full automatic report.
 
+`oldplayer` (no pairing needed) is for players that answer HTTP 403 to everything, such as the BDP-S470. The full report offers it when that
+happens. It reads the player's own description file and follows the addresses in it, then tries to register while naming itself in the
+ways other libraries for players of this age do (for example `TVSideView:` followed by a made-up address), first at the normal screen and
+then with *BD Remote Device Registration* open. If the player asks for a PIN, type it in. A successful registration stays in the player's
+list of remote devices until removed there. If everything is refused, it offers to press the Right arrow without pairing. It saves
+`sony-bluray-oldplayer-<date>.txt` to Downloads.
+
 `notify` (paired players only) is a guided test of the player's "Notification" feature: it subscribes to the player's UPnP event
 feeds, asks you to press Pause, Play and Stop on the remote, tries a few `getStatus` variants that might wait for a change, and
 saves `sony-bluray-notify-<date>.txt` to Downloads. It presses no buttons itself. Allow it through the Windows firewall on private

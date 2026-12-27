@@ -1071,7 +1071,7 @@ const help = `Commands
   tray                     guided test: can the tray position (open / closed) be read? presses Eject for you,
                            needs pairing, saves a file to Downloads
   oldplayer                guided check for older players (e.g. BDP-S470) that answer 403 to everything: tries other
-                           address shapes, with and without the player's registration screen open; saves a file
+                           names and addresses, with the registration screen open too, and a button without pairing
   dlna                     read-only look at the network-playback side, plus an optional test video; saves a file
   tcp <port> [text]        raw TCP poke, e.g. tcp 50004
   paths <port>             gently GET a list of common paths on a port, one at a time

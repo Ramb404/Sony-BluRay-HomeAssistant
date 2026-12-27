@@ -25,7 +25,7 @@ import (
 	"time"
 )
 
-const toolVersion = "18 (full report)"
+const toolVersion = "19 (full report)"
 
 // hc3 is a quicker client for probing ports that may not speak HTTP at all.
 var hc3 = &http.Client{Timeout: 3 * time.Second}
@@ -576,10 +576,10 @@ func pairWizard() bool {
 	case 401:
 	default:
 		fact("Pairing: first register call returned HTTP %d", code)
-		if code == 403 && askYN("  The player refuses everything (HTTP 403). Run the older-player check now? (about 2 minutes)", true) {
+		if code == 403 && askYN("  The player refuses everything (HTTP 403). Run the older-player check now? (about 5 minutes)", true) {
 			runOldPlayerCheck()
 		}
-		fmt.Println("  Unexpected answer. Pairing skipped; the rest of the report will still run.")
+		fmt.Println("  Pairing is skipped here; the rest of the report will still run.")
 		return false
 	}
 	for attempt := 1; attempt <= 3; attempt++ {
