@@ -158,6 +158,8 @@ class SonyBdpCoordinator(DataUpdateCoordinator[SonyBdpData]):
         self._boost_until = 0.0
         self._last_wake: float | None = None
         self._misses = 0  # polls in a row the player did not answer
+        self._app_misses = 0  # the same for the open app's own check
+        self._video_misses = 0  # and for the built-in video player's
         self._off_expected_until = 0.0
 
     # ------------------------------------------------------------------ polling
@@ -306,13 +308,26 @@ class SonyBdpCoordinator(DataUpdateCoordinator[SonyBdpData]):
                 self.apps = await self.client.list_apps()
             except SonyBdpError as err:
                 _LOGGER.debug("Could not load the app list yet: %s", err)
-        app = await self._detect_app(status["viewing"], dial == "running")
+        video = self._video_running(dial)
+        app = await self._detect_app(status["viewing"], video)
         return SonyBdpData(
             ready=True,
             viewing=status["viewing"],
             disc=status["disc"],
-            dial_running=dial == "running",
+            dial_running=video,
             app=app,
+        )
+
+    def _video_running(self, dial: str | None) -> bool:
+        """Whether the built-in video player is open, riding out one unanswered check."""
+        if dial is not None:
+            self._video_misses = 0
+            return dial == "running"
+        self._video_misses += 1
+        return (
+            self._video_misses < MISSES_BEFORE_OFF
+            and self.data is not None
+            and self.data.dial_running
         )
 
     async def _detect_app(self, viewing: bool, video_player_running: bool) -> str | None:
@@ -331,8 +346,15 @@ class SonyBdpCoordinator(DataUpdateCoordinator[SonyBdpData]):
             return None
         if self._running_app is not None:
             app_id = self.apps.get(self._running_app)
-            if app_id and await self.client.dial_state(app_id) == "running":
+            state = await self.client.dial_state(app_id) if app_id else "stopped"
+            if state == "running":
+                self._app_misses = 0
                 return self._running_app
+            if state is None:
+                # No answer is not "closed": wait for a second one before saying it stopped.
+                self._app_misses += 1
+                if self._app_misses < MISSES_BEFORE_OFF:
+                    return self._running_app
             self._running_app = None
             self._last_app_scan = time.monotonic()
             return None
@@ -349,6 +371,7 @@ class SonyBdpCoordinator(DataUpdateCoordinator[SonyBdpData]):
                 continue
             if await self.client.dial_state(app_id) == "running":
                 self._running_app = name
+                self._app_misses = 0
                 return name
             await asyncio.sleep(APP_SCAN_GAP)
         return None

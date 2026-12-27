@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- One unanswered check of an open app or the built-in video player no longer reports playback as stopped; it takes two in a row. Closing it is still shown on the first check that says so.
 - Error messages from actions and *Enter an address manually* in setup are shown in your Home Assistant language.
 - On newer Home Assistant versions the `sony_ubp.eject` action exists as soon as the integration starts, even if no player loaded.
 - The *Activity* sensor values (off, home screen, content) are shown in your Home Assistant language. The underlying values are unchanged, so automations keep working.

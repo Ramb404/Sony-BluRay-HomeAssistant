@@ -625,6 +625,42 @@ async def test_open_apps_are_found_gently(hass: HomeAssistant, mock_player: Mock
     assert "com.sony.iptv.type.ytleanback" in mock_player.dial_requests
 
 
+@pytest.mark.parametrize("app_id", [NETFLIX, "com.sony.videoplayer"])
+async def test_one_unanswered_check_does_not_stop_playback(
+    hass: HomeAssistant, mock_player: MockPlayer, setup, app_id: str
+) -> None:
+    coordinator = setup.runtime_data
+    player = entity_id(hass, "media_player", "media_player")
+    events: list[str] = []
+    hass.bus.async_listen(EVENT_PLAYER, lambda e: events.append(e.data["type"]))
+    if app_id == NETFLIX:
+        mock_player.app_states[NETFLIX] = "running"
+        coordinator._last_app_scan = None
+    else:
+        mock_player.dial = "running"
+    await refresh(hass, setup)
+    assert hass.states.get(player).state == "playing"
+
+    real = coordinator.client.dial_state
+    silent = True
+
+    async def dial_state(asked: str = "com.sony.videoplayer") -> str | None:
+        return None if silent and asked == app_id else await real(asked)
+
+    coordinator.client.dial_state = dial_state
+    # One miss, an answer, one miss: never two in a row, so nothing changes.
+    for silent in (True, False, True):
+        await refresh(hass, setup)
+        assert hass.states.get(player).state == "playing"
+    assert events == ["content_started"]
+
+    # A second miss in a row is believed.
+    silent = True
+    await refresh(hass, setup)
+    assert hass.states.get(player).state == "idle"
+    assert events == ["content_started", "content_stopped"]
+
+
 async def test_apps_are_not_scanned_while_a_disc_plays(
     hass: HomeAssistant, mock_player: MockPlayer, setup
 ) -> None:
