@@ -270,5 +270,50 @@
       "name": "Disco extraído",
       "description": "Se activa cuando se extrae un disco del reproductor."
     }
+  },
+  "selector": {
+    "player": {
+      "options": {
+        "manual": "Introducir una dirección manualmente"
+      }
+    }
+  },
+  "exceptions": {
+    "player_off": {
+      "message": "El reproductor está apagado o no responde. Enciéndelo primero."
+    },
+    "unknown_command": {
+      "message": "Comando de mando desconocido: {command}"
+    },
+    "invalid_video": {
+      "message": "No es un vídeo, una lista de reproducción ni un enlace de YouTube: {value}. Usa PlayYouTube: seguido del id de un vídeo (por ejemplo PlayYouTube:jNQXAC9IVRw), el id de una lista o un enlace."
+    },
+    "limited_buttons": {
+      "message": "Este reproductor está en modo limitado: los botones del mando no están disponibles. Solo funcionan abrir aplicaciones y PlayYouTube (vídeo o lista)."
+    },
+    "pairing_lost": {
+      "message": "Se ha perdido el emparejamiento con el reproductor. Vuelve a autenticarte en Ajustes."
+    },
+    "send_failed": {
+      "message": "No se pudo enviar {command}: {error}"
+    },
+    "no_mac": {
+      "message": "No hay ninguna dirección MAC guardada, así que no se puede enviar Wake-on-LAN."
+    },
+    "wake_failed": {
+      "message": "No se pudo enviar Wake-on-LAN: {error}"
+    },
+    "limited_power_off": {
+      "message": "En el modo limitado no se puede apagar el reproductor."
+    },
+    "unknown_app": {
+      "message": "Aplicación desconocida: {app}"
+    },
+    "launch_failed": {
+      "message": "No se pudo abrir {app}: {error}"
+    },
+    "unsupported_media_type": {
+      "message": "Tipo de contenido no admitido: {media_type}. Usa media_type youtube."
+    }
   }
 }

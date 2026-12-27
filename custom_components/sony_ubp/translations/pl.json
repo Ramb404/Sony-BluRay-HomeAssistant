@@ -270,5 +270,50 @@
       "name": "Wyjęto płytę",
       "description": "Uruchamia się po wyjęciu płyty z odtwarzacza."
     }
+  },
+  "selector": {
+    "player": {
+      "options": {
+        "manual": "Wprowadź adres ręcznie"
+      }
+    }
+  },
+  "exceptions": {
+    "player_off": {
+      "message": "Odtwarzacz jest wyłączony lub nie odpowiada. Najpierw go włącz."
+    },
+    "unknown_command": {
+      "message": "Nieznane polecenie pilota: {command}"
+    },
+    "invalid_video": {
+      "message": "To nie jest film, playlista ani link z YouTube: {value}. Użyj PlayYouTube: z identyfikatorem filmu (na przykład PlayYouTube:jNQXAC9IVRw), identyfikatorem playlisty lub linkiem."
+    },
+    "limited_buttons": {
+      "message": "Ten odtwarzacz działa w trybie ograniczonym: przyciski pilota są niedostępne. Działa tylko otwieranie aplikacji i PlayYouTube (film lub playlista)."
+    },
+    "pairing_lost": {
+      "message": "Utracono parowanie z odtwarzaczem. Uwierzytelnij ponownie w Ustawieniach."
+    },
+    "send_failed": {
+      "message": "Nie udało się wysłać {command}: {error}"
+    },
+    "no_mac": {
+      "message": "Brak zapisanego adresu MAC, więc nie można wysłać Wake-on-LAN."
+    },
+    "wake_failed": {
+      "message": "Nie udało się wysłać Wake-on-LAN: {error}"
+    },
+    "limited_power_off": {
+      "message": "W trybie ograniczonym nie można wyłączyć odtwarzacza."
+    },
+    "unknown_app": {
+      "message": "Nieznana aplikacja: {app}"
+    },
+    "launch_failed": {
+      "message": "Nie udało się uruchomić {app}: {error}"
+    },
+    "unsupported_media_type": {
+      "message": "Nieobsługiwany typ multimediów {media_type}. Użyj media_type youtube."
+    }
   }
 }

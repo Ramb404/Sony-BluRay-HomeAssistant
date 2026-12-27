@@ -270,5 +270,50 @@
       "name": "Disc removed",
       "description": "Triggers when a disc is removed from the player."
     }
+  },
+  "selector": {
+    "player": {
+      "options": {
+        "manual": "Enter an address manually"
+      }
+    }
+  },
+  "exceptions": {
+    "player_off": {
+      "message": "The player is off or not responding. Turn it on first."
+    },
+    "unknown_command": {
+      "message": "Unknown remote command: {command}"
+    },
+    "invalid_video": {
+      "message": "Not a YouTube video, playlist or link: {value}. Use PlayYouTube: followed by a video id (for example PlayYouTube:jNQXAC9IVRw), a playlist id or a link."
+    },
+    "limited_buttons": {
+      "message": "This player is in limited mode: remote buttons are not available. Only opening apps and PlayYouTube (video or playlist) work."
+    },
+    "pairing_lost": {
+      "message": "Pairing with the player was lost. Re-authenticate in Settings."
+    },
+    "send_failed": {
+      "message": "Could not send {command}: {error}"
+    },
+    "no_mac": {
+      "message": "No MAC address is stored, so Wake-on-LAN cannot be sent."
+    },
+    "wake_failed": {
+      "message": "Could not send Wake-on-LAN: {error}"
+    },
+    "limited_power_off": {
+      "message": "Turning the player off is not available in limited mode."
+    },
+    "unknown_app": {
+      "message": "Unknown app: {app}"
+    },
+    "launch_failed": {
+      "message": "Could not launch {app}: {error}"
+    },
+    "unsupported_media_type": {
+      "message": "Unsupported media type {media_type}. Use media_type youtube."
+    }
   }
 }

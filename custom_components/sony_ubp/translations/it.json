@@ -270,5 +270,50 @@
       "name": "Disco rimosso",
       "description": "Si attiva quando un disco viene rimosso dal lettore."
     }
+  },
+  "selector": {
+    "player": {
+      "options": {
+        "manual": "Inserisci un indirizzo manualmente"
+      }
+    }
+  },
+  "exceptions": {
+    "player_off": {
+      "message": "Il lettore è spento o non risponde. Accendilo prima."
+    },
+    "unknown_command": {
+      "message": "Comando del telecomando sconosciuto: {command}"
+    },
+    "invalid_video": {
+      "message": "Non è un video, una playlist o un link di YouTube: {value}. Usa PlayYouTube: seguito dall'id di un video (per esempio PlayYouTube:jNQXAC9IVRw), dall'id di una playlist o da un link."
+    },
+    "limited_buttons": {
+      "message": "Questo lettore è in modalità limitata: i tasti del telecomando non sono disponibili. Funzionano solo l'apertura delle app e PlayYouTube (video o playlist)."
+    },
+    "pairing_lost": {
+      "message": "L'associazione con il lettore è andata persa. Esegui di nuovo l'autenticazione nelle impostazioni."
+    },
+    "send_failed": {
+      "message": "Impossibile inviare {command}: {error}"
+    },
+    "no_mac": {
+      "message": "Nessun indirizzo MAC salvato: impossibile inviare il Wake-on-LAN."
+    },
+    "wake_failed": {
+      "message": "Impossibile inviare il Wake-on-LAN: {error}"
+    },
+    "limited_power_off": {
+      "message": "In modalità limitata non è possibile spegnere il lettore."
+    },
+    "unknown_app": {
+      "message": "App sconosciuta: {app}"
+    },
+    "launch_failed": {
+      "message": "Impossibile avviare {app}: {error}"
+    },
+    "unsupported_media_type": {
+      "message": "Tipo di contenuto non supportato: {media_type}. Usa media_type youtube."
+    }
   }
 }

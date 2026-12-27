@@ -2,7 +2,7 @@
 
 [Documentation index](README.md) · [Project README](../README.md)
 
-Setup, options, notices and most entity names follow your Home Assistant language. Any other language shows English.
+Setup, options, notices, error messages and most entity names follow your Home Assistant language. Any other language shows English.
 
 | Language | Code |
 | --- | --- |

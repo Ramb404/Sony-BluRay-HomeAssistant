@@ -270,5 +270,50 @@
       "name": "已取出光盘",
       "description": "当光盘从播放器取出时触发。"
     }
+  },
+  "selector": {
+    "player": {
+      "options": {
+        "manual": "手动输入地址"
+      }
+    }
+  },
+  "exceptions": {
+    "player_off": {
+      "message": "播放器已关闭或没有响应。请先打开它。"
+    },
+    "unknown_command": {
+      "message": "未知的遥控器命令：{command}"
+    },
+    "invalid_video": {
+      "message": "不是 YouTube 视频、播放列表或链接：{value}。请使用 PlayYouTube: 加视频 ID（例如 PlayYouTube:jNQXAC9IVRw）、播放列表 ID 或链接。"
+    },
+    "limited_buttons": {
+      "message": "此播放器处于受限模式：遥控器按键不可用。只能打开应用和使用 PlayYouTube（视频或播放列表）。"
+    },
+    "pairing_lost": {
+      "message": "与播放器的配对已丢失。请在设置中重新验证。"
+    },
+    "send_failed": {
+      "message": "无法发送 {command}：{error}"
+    },
+    "no_mac": {
+      "message": "未保存 MAC 地址，无法发送 Wake-on-LAN。"
+    },
+    "wake_failed": {
+      "message": "无法发送 Wake-on-LAN：{error}"
+    },
+    "limited_power_off": {
+      "message": "受限模式下无法关闭播放器。"
+    },
+    "unknown_app": {
+      "message": "未知应用：{app}"
+    },
+    "launch_failed": {
+      "message": "无法启动 {app}：{error}"
+    },
+    "unsupported_media_type": {
+      "message": "不支持的媒体类型 {media_type}。请使用 media_type youtube。"
+    }
   }
 }

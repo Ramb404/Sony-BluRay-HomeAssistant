@@ -218,7 +218,8 @@ async def test_flow_with_discovery_on_lists_players(
             result["flow_id"], {CONF_AUTO_DISCOVERY: True}
         )
     assert result["type"] is FlowResultType.FORM and result["step_id"] == "discover"
-    choices = result["data_schema"].schema[CONF_HOST].container
+    options = result["data_schema"].schema[CONF_HOST].config["options"]
+    choices = {option["value"]: option["label"] for option in options}
     assert "127.0.0.1" in choices and MANUAL_CHOICE in choices
     assert "Family Room UHD Blu Ray" in choices["127.0.0.1"]
 

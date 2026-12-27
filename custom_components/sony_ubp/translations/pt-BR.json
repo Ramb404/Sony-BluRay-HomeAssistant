@@ -270,5 +270,50 @@
       "name": "Disco removido",
       "description": "É acionado quando um disco é removido do player."
     }
+  },
+  "selector": {
+    "player": {
+      "options": {
+        "manual": "Digitar um endereço manualmente"
+      }
+    }
+  },
+  "exceptions": {
+    "player_off": {
+      "message": "O reprodutor está desligado ou não responde. Ligue-o primeiro."
+    },
+    "unknown_command": {
+      "message": "Comando de controle remoto desconhecido: {command}"
+    },
+    "invalid_video": {
+      "message": "Não é um vídeo, uma playlist ou um link do YouTube: {value}. Use PlayYouTube: seguido do id de um vídeo (por exemplo PlayYouTube:jNQXAC9IVRw), do id de uma playlist ou de um link."
+    },
+    "limited_buttons": {
+      "message": "Este reprodutor está no modo limitado: os botões do controle remoto não estão disponíveis. Só funcionam a abertura de apps e o PlayYouTube (vídeo ou playlist)."
+    },
+    "pairing_lost": {
+      "message": "O pareamento com o reprodutor foi perdido. Autentique novamente nas Configurações."
+    },
+    "send_failed": {
+      "message": "Não foi possível enviar {command}: {error}"
+    },
+    "no_mac": {
+      "message": "Nenhum endereço MAC salvo, então não é possível enviar o Wake-on-LAN."
+    },
+    "wake_failed": {
+      "message": "Não foi possível enviar o Wake-on-LAN: {error}"
+    },
+    "limited_power_off": {
+      "message": "Não é possível desligar o reprodutor no modo limitado."
+    },
+    "unknown_app": {
+      "message": "App desconhecido: {app}"
+    },
+    "launch_failed": {
+      "message": "Não foi possível abrir {app}: {error}"
+    },
+    "unsupported_media_type": {
+      "message": "Tipo de mídia não suportado: {media_type}. Use media_type youtube."
+    }
   }
 }

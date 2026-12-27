@@ -270,5 +270,50 @@
       "name": "Disc entnommen",
       "description": "Löst aus, wenn eine Disc aus dem Player entnommen wird."
     }
+  },
+  "selector": {
+    "player": {
+      "options": {
+        "manual": "Adresse manuell eingeben"
+      }
+    }
+  },
+  "exceptions": {
+    "player_off": {
+      "message": "Der Player ist aus oder antwortet nicht. Schalte ihn zuerst ein."
+    },
+    "unknown_command": {
+      "message": "Unbekannter Fernbedienungsbefehl: {command}"
+    },
+    "invalid_video": {
+      "message": "Kein YouTube-Video, keine Playlist und kein Link: {value}. Verwende PlayYouTube: gefolgt von einer Video-ID (zum Beispiel PlayYouTube:jNQXAC9IVRw), einer Playlist-ID oder einem Link."
+    },
+    "limited_buttons": {
+      "message": "Dieser Player ist im eingeschränkten Modus: Fernbedienungstasten sind nicht verfügbar. Nur das Öffnen von Apps und PlayYouTube (Video oder Playlist) funktionieren."
+    },
+    "pairing_lost": {
+      "message": "Die Kopplung mit dem Player ist verloren gegangen. Authentifiziere dich in den Einstellungen erneut."
+    },
+    "send_failed": {
+      "message": "{command} konnte nicht gesendet werden: {error}"
+    },
+    "no_mac": {
+      "message": "Es ist keine MAC-Adresse gespeichert, daher kann kein Wake-on-LAN gesendet werden."
+    },
+    "wake_failed": {
+      "message": "Wake-on-LAN konnte nicht gesendet werden: {error}"
+    },
+    "limited_power_off": {
+      "message": "Das Ausschalten des Players ist im eingeschränkten Modus nicht möglich."
+    },
+    "unknown_app": {
+      "message": "Unbekannte App: {app}"
+    },
+    "launch_failed": {
+      "message": "{app} konnte nicht gestartet werden: {error}"
+    },
+    "unsupported_media_type": {
+      "message": "Nicht unterstützter Medientyp {media_type}. Verwende media_type youtube."
+    }
   }
 }

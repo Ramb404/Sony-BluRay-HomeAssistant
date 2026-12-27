@@ -14,7 +14,7 @@ from homeassistant.exceptions import ServiceValidationError
 from homeassistant.helpers import entity_platform, service
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
-from .const import VIDEO_APP_NAME
+from .const import DOMAIN, VIDEO_APP_NAME
 from .coordinator import SonyBdpConfigEntry, SonyBdpCoordinator
 from .entity import SonyBdpEntity
 
@@ -145,7 +145,9 @@ class SonyBdpMediaPlayer(SonyBdpEntity, MediaPlayerEntity):
         """Open a YouTube video or playlist: media_type "youtube", media_id a video id, playlist id or link."""
         if media_type.lower() != "youtube":
             raise ServiceValidationError(
-                f"Unsupported media type {media_type!r}. Use media_type youtube."
+                translation_domain=DOMAIN,
+                translation_key="unsupported_media_type",
+                translation_placeholders={"media_type": repr(media_type)},
             )
         await self.coordinator.async_send(f"PlayYouTube:{media_id}")
 

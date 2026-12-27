@@ -270,5 +270,50 @@
       "name": "ディスクが取り出された",
       "description": "プレーヤーからディスクが取り出されたときにトリガーします。"
     }
+  },
+  "selector": {
+    "player": {
+      "options": {
+        "manual": "アドレスを手動で入力"
+      }
+    }
+  },
+  "exceptions": {
+    "player_off": {
+      "message": "プレーヤーの電源が切れているか、応答がありません。先に電源を入れてください。"
+    },
+    "unknown_command": {
+      "message": "不明なリモコンコマンドです: {command}"
+    },
+    "invalid_video": {
+      "message": "YouTube の動画、再生リスト、リンクではありません: {value}。PlayYouTube: の後に動画 ID（例: PlayYouTube:jNQXAC9IVRw）、再生リスト ID、またはリンクを指定してください。"
+    },
+    "limited_buttons": {
+      "message": "このプレーヤーは制限モードのため、リモコンボタンは使えません。アプリの起動と PlayYouTube（動画または再生リスト）のみ使えます。"
+    },
+    "pairing_lost": {
+      "message": "プレーヤーとのペアリングが解除されました。設定で再認証してください。"
+    },
+    "send_failed": {
+      "message": "{command} を送信できませんでした: {error}"
+    },
+    "no_mac": {
+      "message": "MAC アドレスが保存されていないため、Wake-on-LAN を送信できません。"
+    },
+    "wake_failed": {
+      "message": "Wake-on-LAN を送信できませんでした: {error}"
+    },
+    "limited_power_off": {
+      "message": "制限モードではプレーヤーの電源を切ることはできません。"
+    },
+    "unknown_app": {
+      "message": "不明なアプリです: {app}"
+    },
+    "launch_failed": {
+      "message": "{app} を起動できませんでした: {error}"
+    },
+    "unsupported_media_type": {
+      "message": "対応していないメディアタイプです: {media_type}。media_type には youtube を指定してください。"
+    }
   }
 }

@@ -270,5 +270,50 @@
       "name": "Disque retiré",
       "description": "Se déclenche lorsqu'un disque est retiré du lecteur."
     }
+  },
+  "selector": {
+    "player": {
+      "options": {
+        "manual": "Saisir une adresse manuellement"
+      }
+    }
+  },
+  "exceptions": {
+    "player_off": {
+      "message": "Le lecteur est éteint ou ne répond pas. Allumez-le d'abord."
+    },
+    "unknown_command": {
+      "message": "Commande de télécommande inconnue : {command}"
+    },
+    "invalid_video": {
+      "message": "Ce n'est pas une vidéo, une playlist ni un lien YouTube : {value}. Utilisez PlayYouTube: suivi de l'identifiant d'une vidéo (par exemple PlayYouTube:jNQXAC9IVRw), de celui d'une playlist ou d'un lien."
+    },
+    "limited_buttons": {
+      "message": "Ce lecteur est en mode limité : les boutons de la télécommande ne sont pas disponibles. Seuls l'ouverture d'applications et PlayYouTube (vidéo ou playlist) fonctionnent."
+    },
+    "pairing_lost": {
+      "message": "L'association avec le lecteur est perdue. Authentifiez-vous à nouveau dans les paramètres."
+    },
+    "send_failed": {
+      "message": "Impossible d'envoyer {command} : {error}"
+    },
+    "no_mac": {
+      "message": "Aucune adresse MAC n'est enregistrée : impossible d'envoyer le Wake-on-LAN."
+    },
+    "wake_failed": {
+      "message": "Impossible d'envoyer le Wake-on-LAN : {error}"
+    },
+    "limited_power_off": {
+      "message": "L'extinction du lecteur n'est pas disponible en mode limité."
+    },
+    "unknown_app": {
+      "message": "Application inconnue : {app}"
+    },
+    "launch_failed": {
+      "message": "Impossible de lancer {app} : {error}"
+    },
+    "unsupported_media_type": {
+      "message": "Type de média non pris en charge : {media_type}. Utilisez media_type youtube."
+    }
   }
 }

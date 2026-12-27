@@ -23,6 +23,12 @@ from homeassistant.const import CONF_HOST
 from homeassistant.core import callback
 from homeassistant.data_entry_flow import section
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
+from homeassistant.helpers.selector import (
+    SelectOptionDict,
+    SelectSelector,
+    SelectSelectorConfig,
+    SelectSelectorMode,
+)
 from homeassistant.helpers.service_info.dhcp import DhcpServiceInfo
 from homeassistant.helpers.service_info.ssdp import (
     ATTR_UPNP_FRIENDLY_NAME,
@@ -76,7 +82,7 @@ PIN_SCHEMA = vol.Schema({vol.Required(CONF_PIN): str})
 PAIR_SCHEMA = vol.Schema(
     {vol.Optional(CONF_PIN, default=""): str, vol.Required("skip_pairing", default=False): bool}
 )
-MANUAL_CHOICE = "__manual__"
+MANUAL_CHOICE = "manual"
 
 
 def _host_from_location(location: str | None) -> str | None:
@@ -308,8 +314,15 @@ class SonyBdpConfigFlow(ConfigFlow, domain=DOMAIN):
             step_id="discover",
             data_schema=vol.Schema(
                 {
-                    vol.Required(CONF_HOST): vol.In(
-                        {**players, MANUAL_CHOICE: "Enter an address manually"}
+                    vol.Required(CONF_HOST): SelectSelector(
+                        SelectSelectorConfig(
+                            options=[
+                                SelectOptionDict(value=value, label=label)
+                                for value, label in {**players, MANUAL_CHOICE: "Enter an address manually"}.items()
+                            ],
+                            mode=SelectSelectorMode.LIST,
+                            translation_key="player",
+                        )
                     )
                 }
             ),

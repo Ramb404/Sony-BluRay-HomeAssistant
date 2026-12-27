@@ -281,7 +281,9 @@ class SonyBdpCoordinator(DataUpdateCoordinator[SonyBdpData]):
         try:
             status = await self.client.get_status()
         except SonyBdpAuthError as err:
-            raise ConfigEntryAuthFailed("Pairing with the player was lost") from err
+            raise ConfigEntryAuthFailed(
+                translation_domain=DOMAIN, translation_key="pairing_lost"
+            ) from err
         except SonyBdpConnectionError as err:
             # Off, asleep or still booting: a normal state, not an error.
             self.last_failure = {
@@ -367,7 +369,7 @@ class SonyBdpCoordinator(DataUpdateCoordinator[SonyBdpData]):
     def require_ready(self) -> None:
         if self.data is not None and not self.data.ready:
             raise HomeAssistantError(
-                "The player is off or not responding. Turn it on first."
+                translation_domain=DOMAIN, translation_key="player_off"
             )
 
     async def async_send(self, *commands: str, delay: float = 0.4) -> None:
@@ -380,16 +382,16 @@ class SonyBdpCoordinator(DataUpdateCoordinator[SonyBdpData]):
                     resolve_ircc(command)
                 steps.append((command, payload))
         except UnknownCommandError as err:
-            raise ServiceValidationError(f"Unknown remote command: {err}") from err
+            raise ServiceValidationError(
+                translation_domain=DOMAIN, translation_key="unknown_command", translation_placeholders={"command": str(err)}
+            ) from err
         except InvalidVideoError as err:
             raise ServiceValidationError(
-                f"Not a YouTube video, playlist or link: {err}. Use PlayYouTube:<video id>, "
-                "for example PlayYouTube:jNQXAC9IVRw, or a playlist id or link"
+                translation_domain=DOMAIN, translation_key="invalid_video", translation_placeholders={"value": str(err)}
             ) from err
         if self.limited and any(payload is None for _, payload in steps):
             raise ServiceValidationError(
-                "This player is in limited mode: remote buttons are not available. "
-                "Only opening apps and PlayYouTube:<video or playlist> work."
+                translation_domain=DOMAIN, translation_key="limited_buttons"
             )
         self.require_ready()
         for index, (command, payload) in enumerate(steps):
@@ -407,10 +409,12 @@ class SonyBdpCoordinator(DataUpdateCoordinator[SonyBdpData]):
             except SonyBdpAuthError as err:
                 self.config_entry.async_start_reauth(self.hass)
                 raise HomeAssistantError(
-                    "Pairing with the player was lost. Re-authenticate in Settings."
+                    translation_domain=DOMAIN, translation_key="pairing_lost"
                 ) from err
             except SonyBdpError as err:
-                raise HomeAssistantError(f"Could not send {command}: {err}") from err
+                raise HomeAssistantError(
+                    translation_domain=DOMAIN, translation_key="send_failed", translation_placeholders={"command": command, "error": str(err)}
+                ) from err
             if index < len(steps) - 1:
                 await asyncio.sleep(delay)
         await self.async_request_refresh()
@@ -429,7 +433,9 @@ class SonyBdpCoordinator(DataUpdateCoordinator[SonyBdpData]):
         ):
             return
         if not self.mac:
-            raise HomeAssistantError("No MAC address stored, cannot send Wake-on-LAN")
+            raise HomeAssistantError(
+                translation_domain=DOMAIN, translation_key="no_mac"
+            )
         now = time.monotonic()
         if self._last_wake is not None and now - self._last_wake < WAKE_COOLDOWN:
             _LOGGER.debug("Ignoring turn-on: a wake was sent moments ago")
@@ -439,13 +445,17 @@ class SonyBdpCoordinator(DataUpdateCoordinator[SonyBdpData]):
         try:
             await async_send_magic_packet(self.mac, self.client.host)
         except (OSError, ValueError) as err:
-            raise HomeAssistantError(f"Could not send Wake-on-LAN: {err}") from err
+            raise HomeAssistantError(
+                translation_domain=DOMAIN, translation_key="wake_failed", translation_placeholders={"error": str(err)}
+            ) from err
         self.boost()
 
     async def async_power_off(self) -> None:
         """Send the Power toggle, but only if the player is up."""
         if self.limited:
-            raise HomeAssistantError("Turning the player off is not available in limited mode.")
+            raise HomeAssistantError(
+                translation_domain=DOMAIN, translation_key="limited_power_off"
+            )
         if self._misses and self.data is not None and self.data.ready:
             await self.async_refresh()  # the last poll went unanswered: look again before toggling
         if self.data is None or not self.data.ready:
@@ -458,12 +468,16 @@ class SonyBdpCoordinator(DataUpdateCoordinator[SonyBdpData]):
         """Launch a DIAL app by display name (restarts it if already running)."""
         app_id = self.apps.get(name)
         if app_id is None:
-            raise ServiceValidationError(f"Unknown app: {name}")
+            raise ServiceValidationError(
+                translation_domain=DOMAIN, translation_key="unknown_app", translation_placeholders={"app": name}
+            )
         self.require_ready()
         try:
             await self.client.launch_app(app_id)
         except SonyBdpError as err:
-            raise HomeAssistantError(f"Could not launch {name}: {err}") from err
+            raise HomeAssistantError(
+                translation_domain=DOMAIN, translation_key="launch_failed", translation_placeholders={"app": name, "error": str(err)}
+            ) from err
         await self.async_request_refresh()
 
 

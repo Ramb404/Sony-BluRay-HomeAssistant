@@ -270,5 +270,50 @@
       "name": "Schijf verwijderd",
       "description": "Wordt geactiveerd wanneer een disc uit de speler wordt verwijderd."
     }
+  },
+  "selector": {
+    "player": {
+      "options": {
+        "manual": "Handmatig een adres invoeren"
+      }
+    }
+  },
+  "exceptions": {
+    "player_off": {
+      "message": "De speler staat uit of reageert niet. Zet hem eerst aan."
+    },
+    "unknown_command": {
+      "message": "Onbekend afstandsbedieningscommando: {command}"
+    },
+    "invalid_video": {
+      "message": "Geen YouTube-video, -afspeellijst of -link: {value}. Gebruik PlayYouTube: gevolgd door een video-id (bijvoorbeeld PlayYouTube:jNQXAC9IVRw), een afspeellijst-id of een link."
+    },
+    "limited_buttons": {
+      "message": "Deze speler staat in beperkte modus: de knoppen van de afstandsbediening zijn niet beschikbaar. Alleen apps openen en PlayYouTube (video of afspeellijst) werken."
+    },
+    "pairing_lost": {
+      "message": "De koppeling met de speler is verbroken. Verifieer opnieuw in Instellingen."
+    },
+    "send_failed": {
+      "message": "Kon {command} niet verzenden: {error}"
+    },
+    "no_mac": {
+      "message": "Er is geen MAC-adres opgeslagen, dus Wake-on-LAN kan niet worden verzonden."
+    },
+    "wake_failed": {
+      "message": "Kon Wake-on-LAN niet verzenden: {error}"
+    },
+    "limited_power_off": {
+      "message": "De speler uitzetten is niet mogelijk in beperkte modus."
+    },
+    "unknown_app": {
+      "message": "Onbekende app: {app}"
+    },
+    "launch_failed": {
+      "message": "Kon {app} niet starten: {error}"
+    },
+    "unsupported_media_type": {
+      "message": "Niet-ondersteund mediatype {media_type}. Gebruik media_type youtube."
+    }
   }
 }
