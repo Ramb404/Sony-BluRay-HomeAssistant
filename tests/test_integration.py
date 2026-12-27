@@ -2,10 +2,15 @@
 
 from __future__ import annotations
 
+from datetime import timedelta
 from unittest.mock import AsyncMock, patch
 
 import pytest
-from pytest_homeassistant_custom_component.common import MockConfigEntry, async_mock_service
+from pytest_homeassistant_custom_component.common import (
+    MockConfigEntry,
+    async_fire_time_changed,
+    async_mock_service,
+)
 
 from homeassistant import config_entries
 from homeassistant.config_entries import SOURCE_DHCP, SOURCE_SSDP, SOURCE_USER, ConfigEntryState
@@ -21,6 +26,7 @@ from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
 from homeassistant.setup import async_setup_component
+from homeassistant.util import dt as dt_util
 from homeassistant.helpers.service_info.ssdp import SsdpServiceInfo
 
 from custom_components.sony_ubp import trigger
@@ -1018,6 +1024,23 @@ async def test_turn_on_wakes_once(hass: HomeAssistant, mock_player: MockPlayer, 
         wake.assert_awaited_once_with(MAC, "127.0.0.1")
     # Boosted polling after a wake.
     assert setup.runtime_data.update_interval.total_seconds() == 5
+
+
+async def test_fast_polling_starts_at_turn_on(
+    hass: HomeAssistant, mock_player: MockPlayer, setup
+) -> None:
+    mp = entity_id(hass, "media_player", "media_player")
+    mock_player.on = False
+    await refresh_until_off(hass, setup)
+    with patch("custom_components.sony_ubp.coordinator.async_send_magic_packet", new=AsyncMock()):
+        await hass.services.async_call("media_player", "turn_on", {"entity_id": mp}, blocking=True)
+    await hass.async_block_till_done(wait_background_tasks=True)
+
+    mock_player.on = True
+    # Well before the 30 s "off" interval that was pending at the time of the turn-on.
+    async_fire_time_changed(hass, dt_util.utcnow() + timedelta(seconds=7))
+    await hass.async_block_till_done(wait_background_tasks=True)
+    assert hass.states.get(mp).state != "off"
 
 
 async def test_turn_on_noop_when_already_on(hass: HomeAssistant, mock_player: MockPlayer, setup) -> None:

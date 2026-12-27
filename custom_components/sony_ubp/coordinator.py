@@ -449,6 +449,11 @@ class SonyBdpCoordinator(DataUpdateCoordinator[SonyBdpData]):
                 translation_domain=DOMAIN, translation_key="wake_failed", translation_placeholders={"error": str(err)}
             ) from err
         self.boost()
+        # The next poll is already scheduled at the slow "off" interval. Poll once now, so the
+        # fast interval starts here. Not awaited: turning on must not wait for a booting player.
+        self.config_entry.async_create_background_task(
+            self.hass, self.async_request_refresh(), "sony_ubp poll after wake"
+        )
 
     async def async_power_off(self) -> None:
         """Send the Power toggle, but only if the player is up."""
