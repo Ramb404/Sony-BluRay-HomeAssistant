@@ -2,15 +2,15 @@
 
 ## Unreleased
 
+- Error messages from actions and *Enter an address manually* in setup are shown in your Home Assistant language.
+- After *turn on*, the faster checking starts right away instead of after the next slow check, so the player shows as on sooner.
 - Test tool version 20: the older-player check (`oldplayer`, for players such as the BDP-S470) probes much more. It follows the
   addresses in the player's own description file, registers using the names and modes that other libraries for players of this
   age use (including the names Sony's Media Remote app used), tries port 80 when it is open, finishes a PIN if the player asks
   for one, and tries a remote button without pairing if everything is refused.
-- Error messages from actions and *Enter an address manually* in setup are shown in your Home Assistant language.
 - On newer Home Assistant versions the `sony_ubp.eject` action exists as soon as the integration starts, even if no player loaded.
 - The *Activity* sensor values (off, home screen, content) are shown in your Home Assistant language. The underlying values are unchanged, so automations keep working.
 - Setup and docs now say that turning the player on needs Quick Start.
-- After *turn on*, the faster checking starts right away instead of after the next slow check, so the player shows as on sooner.
 - A MAC address typed without colons is accepted; setup shows it formatted and asks to confirm.
 - Setup now ends by asking whether Quick Start is enabled on the player (unticked by default).
 - A player that moved between Ethernet and Wi-Fi can be kept: *Reconfigure* asks to confirm it is the same player instead of refusing its new network address. Entities and automations stay.
@@ -24,17 +24,37 @@
 - *Disc inserted* and *Disc removed* show up when you add a trigger for the player in newer Home Assistant versions. No new entities.
 - Replaced a device lookup that stops working in Home Assistant 2027.8.
 - Changing options no longer uses a reload method that Home Assistant is retiring (it warned "This will stop working in Home Assistant 2026.12.0"). Renaming the player's entry no longer reloads it on newer versions.
+- Test tool version 18: new `oldplayer` command (also offered by the full report when the player answers HTTP 403 to everything, as the BDP-S470 does). It tries a few other address shapes and header variants, once at the player's normal screen and once with its *BD Remote Device Registration* screen open, and saves what the player answers. Version 17: if port 10000 is open, the full report now sends about 45 read-only requests to the player's JSON interface (the method lists, version lists, power status, system information, app list, volume, USB or storage content and more), one every 0.4 seconds, and stops if the player stops answering. Nothing is written or registered. Version 16: new `tray` command presses Eject for you and records what the player reports while the tray opens and closes, to find out whether the tray position can be read. Version 15: the `deeplink` command now also tests YouTube playlists (a playlist alone, starting at a chosen entry, with a start time, a Mix, and one of your own).
+
+## v0.1.8
+
 - The eight extra buttons a BDP-S3100 reports (BrowserBack, BrowserForward, BrowserBookmarkList, PartyOn, PartyOff, SEN, ZoomIn, ZoomOut: discontinued browser and streaming features) are now known: they are still accepted by name, but they no longer raise the "unknown commands" notice. Only names nobody has reported do.
 - New option *Advanced > List the player's remote commands*: shows every remote command the player reports (and which ones were added because the integration had no built-in name), to use with `remote.send_command`. The player must be on.
 - Remote commands the player itself lists, but the integration has no built-in name for, are now added automatically: `remote.send_command` accepts them by name (any capitalisation) and sends the player's own code. If the player was off at start, they are learned the first time it is seen on. Names the player does not list are still rejected before anything is sent. The Repairs notice stays, now saying they were added, so what they do can still be learned.
+- Confirmed on a **BDP-S1700**: setup offers limited mode and it works. A full port scan shows the player only runs the app launcher, so limited mode is all it can do. Turning it on with Wake-on-LAN works there (Remote Start on); turning it off is not possible.
+- Test tool version 18: new `oldplayer` command (also offered by the full report when the player answers HTTP 403 to everything, as the BDP-S470 does). It tries a few other address shapes and header variants, once at the player's normal screen and once with its *BD Remote Device Registration* screen open, and saves what the player answers. Version 17: if port 10000 is open, the full report now sends about 45 read-only requests to the player's JSON interface (the method lists, version lists, power status, system information, app list, volume, USB or storage content and more), one every 0.4 seconds, and stops if the player stops answering. Nothing is written or registered. Version 16: new `tray` command presses Eject for you and records what the player reports while the tray opens and closes, to find out whether the tray position can be read. Version 15: the `deeplink` command now also tests YouTube playlists (a playlist alone, starting at a chosen entry, with a start time, a Mix, and one of your own).
+
+## v0.1.7
+
 - A limited-mode player gets a **Wake** button that always sends Wake-on-LAN, whatever state the player is shown in. It appears only when *Quick Start* is ticked in the options (your statement that Remote Start is on). Full-control players do not get it.
 - Limited mode: *turn on* now always sends Wake-on-LAN. Before, it did nothing when the app launcher was answering, which some players keep doing in standby (seen on a BDP-S1700). Home Assistant only shows its power button while the player is shown as off, so use the `media_player.turn_on` action if the button is missing.
-- Confirmed on a **BDP-S1700**: setup offers limited mode and it works. A full port scan shows the player only runs the app launcher, so limited mode is all it can do. Turning it on with Wake-on-LAN works there (Remote Start on); turning it off is not possible.
 - A player set up in limited mode (or with pairing skipped) can be paired later: open the player's menu, choose *Reconfigure*, then *Pair for full control* and enter the PIN. The limited-mode notice that full control may be available now points there instead of asking you to remove and re-add the player. If the control ports are still closed, it tells you which network settings to turn on.
 - The PIN step has a *Skip pairing (not recommended)* box for people who want limited mode on a player that could be paired. It warns first that you lose most control (no remote buttons, no power off, no disc information). A player set up this way does not get the "full control may be available" notice.
 - At every start the integration reads the player's own remote command list. If the player lists commands the integration does not support, one item
   appears under *Settings > Repairs* with their names. Its link opens a GitHub report with your model, the command names and codes already filled in.
   Nothing is blocked. The item stays across restarts until you ignore it, and goes away once the integration supports every command. A command that appears later (for example after a firmware update) raises a fresh item. *Advanced > Scan for unused commands now* checks right away and tells you whether it found anything. See [troubleshooting](docs/troubleshooting.md).
+- The media player's title now shows what is up: **Home** on the home screen, the app's name in an app, **Blu-ray** or **DVD** for a disc.
+- **Show diagnostic sensors** moved into the Advanced section of the options.
+- The recommended minimum for the polling interval while off is now 10 seconds (was 15).
+- Device triggers no longer depend on Home Assistant's internal event-trigger module, which may have stopped them being listed on newer Home Assistant versions.
+- **Limited mode** for players that answer on the network but keep their control ports closed (reported on a UBP-X800M2): if pairing is impossible and the app launcher
+  answers, setup explains the limits (and recommends enabling *Home Network Access Control*, *Auto Home Network Access Permission* and *Remote Start* on the player first), then
+  lets you continue. Limited mode gives apps, YouTube video and playlist links, open-app detection and Wake-on-LAN, but no remote buttons, turning off, disc info or reliable on/off.
+  A Repairs notice appears if the control ports answer later. See [setup](docs/setup.md#limited-mode).
+- Test tool version 17: if port 10000 is open, the full report now sends about 45 read-only requests to the player's JSON interface (the method lists, version lists, power status, system information, app list, volume, USB or storage content and more), one every 0.4 seconds, and stops if the player stops answering. Nothing is written or registered. Version 16: new `tray` command presses Eject for you and records what the player reports while the tray opens and closes, to find out whether the tray position can be read. Version 15: the `deeplink` command now also tests YouTube playlists (a playlist alone, starting at a chosen entry, with a start time, a Mix, and one of your own).
+
+## v0.1.6
+
 - The integration now notices when an app (Netflix, YouTube, Prime Video and others) is open. The player does not report this, so it asks about each app
   about once a minute, only while the player is on and no disc is playing, and only checks the open app on normal polls. The media player then shows
   `playing` with the app as its source, and the content started and stopped triggers fire for apps too. The interval is an option under *Advanced*
@@ -44,15 +64,7 @@
   dashboards that use them. The **Power** sensor is now a diagnostic sensor, hidden until *Show diagnostic sensors* is ticked, like the CERS and DIAL ones.
 - Apps that share a name (the player's three "This Service will be terminated on 12/31/2026" placeholders) now each appear in the source list, with the end of their id added to tell them apart. They were collapsing into one entry.
 - `PlayYouTube:` now also takes a YouTube playlist (a playlist id or link, optionally starting at an entry, or a video that carries on into its playlist) and a start time (`t=90`), and works from `media_player.play_media` with `media_content_type: youtube`. See [remote commands](docs/remote-commands.md).
-- The media player's title now shows what is up: **Home** on the home screen, the app's name in an app, **Blu-ray** or **DVD** for a disc.
-- **Show diagnostic sensors** moved into the Advanced section of the options.
-- The recommended minimum for the polling interval while off is now 10 seconds (was 15).
-- Device triggers no longer depend on Home Assistant's internal event-trigger module, which may have stopped them being listed on newer Home Assistant versions.
-- **Limited mode** for players that answer on the network but keep their control ports closed (reported on a UBP-X800M2): if pairing is impossible and the app launcher
-  answers, setup explains the limits (and recommends enabling *Home Network Access Control*, *Auto Home Network Access Permission* and *Remote Start* on the player first), then
-  lets you continue. Limited mode gives apps, YouTube video and playlist links, open-app detection and Wake-on-LAN, but no remote buttons, turning off, disc info or reliable on/off.
-  A Repairs notice appears if the control ports answer later. See [setup](docs/setup.md#limited-mode).
-- Test tool version 18: new `oldplayer` command (also offered by the full report when the player answers HTTP 403 to everything, as the BDP-S470 does). It tries a few other address shapes and header variants, once at the player's normal screen and once with its *BD Remote Device Registration* screen open, and saves what the player answers. Version 17: if port 10000 is open, the full report now sends about 45 read-only requests to the player's JSON interface (the method lists, version lists, power status, system information, app list, volume, USB or storage content and more), one every 0.4 seconds, and stops if the player stops answering. Nothing is written or registered. Version 16: new `tray` command presses Eject for you and records what the player reports while the tray opens and closes, to find out whether the tray position can be read. Version 15: the `deeplink` command now also tests YouTube playlists (a playlist alone, starting at a chosen entry, with a start time, a Mix, and one of your own).
+- Test tool version 15: the `deeplink` command now also tests YouTube playlists (a playlist alone, starting at a chosen entry, with a start time, a Mix, and one of your own).
 
 ## v0.1.5
 
