@@ -9,9 +9,6 @@ import pytest
 from custom_components.sony_ubp import client as client_module
 from tests.mock_player import MockPlayer
 
-pytest_plugins = "pytest_homeassistant_custom_component"
-
-
 @pytest.fixture(autouse=True)
 def auto_enable_custom_integrations(enable_custom_integrations):
     """Let Home Assistant load custom_components/ in tests."""

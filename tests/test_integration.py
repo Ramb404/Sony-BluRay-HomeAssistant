@@ -6,12 +6,6 @@ from datetime import timedelta
 from unittest.mock import AsyncMock, patch
 
 import pytest
-from pytest_homeassistant_custom_component.common import (
-    MockConfigEntry,
-    async_fire_time_changed,
-    async_mock_service,
-)
-
 from homeassistant import config_entries
 from homeassistant.config_entries import SOURCE_DHCP, SOURCE_SSDP, SOURCE_USER, ConfigEntryState
 from homeassistant.components.device_automation import (
@@ -59,6 +53,7 @@ from custom_components.sony_ubp.const import (
 )
 from custom_components.sony_ubp.diagnostics import async_get_config_entry_diagnostics
 
+from .ha_helpers import MockConfigEntry, async_fire_time_changed, async_mock_service
 from .mock_player import DVD, UHD, MockPlayer
 
 MAC = "aa:bb:cc:dd:ee:ff"
