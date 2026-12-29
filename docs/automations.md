@@ -5,10 +5,7 @@
 *Disc removed* for the disc. The device triggers described below are then found under *By type > Generic: Device*,
 and existing automations that use them keep working.
 
-The player offers **device triggers**. They add no entities. In the automation editor, choose *Device* as the trigger type, pick your
-player, and choose one of the events below from the list. Events are noticed when the integration polls the player, so they can arrive a
-few seconds after the change (see [polling](polling.md)). Nothing fires for the state the player was already in when Home Assistant
-started, and nothing fires while the player cannot be reached.
+The player offers **device triggers**. In the automation editor, choose *Device* as the trigger type, pick your player, and choose one of the events below from the list. Events are noticed when the integration polls the player, so they can arrive a few seconds after the change (see [polling](polling.md)). Nothing fires for the state the player was already in when Home Assistant started, and nothing fires while the player cannot be reached.
 
 | Trigger (`type`) | When |
 | --- | --- |
