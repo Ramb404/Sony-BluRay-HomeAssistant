@@ -21,7 +21,7 @@ Automation triggers (no extra entities): power on or off, disc inserted or remov
 
 ## Supported Devices
 
-Most Sony Blu-ray players either work or are expected to work. Some only work in limited mode, and the **BDP-S470 does not work** yet. See [Supported models](docs/supported-models.md) for the list.
+Most Sony Blu-ray players either work or are expected to work. Some only work in limited mode, and the **BDP-S470 does not work** yet. Six models are confirmed to have at least partial functionality. See [Supported models](docs/supported-models.md) for the list.
 
 ## Quick install
 
