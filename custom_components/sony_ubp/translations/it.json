@@ -11,13 +11,14 @@
       },
       "discover": {
         "title": "Scegli il lettore",
+        "description": "Accendi il lettore e lascialo sulla schermata iniziale, senza dischi o app in esecuzione, in modo che possa mostrare sul televisore il PIN di associazione.",
         "data": {
           "host": "Lettore"
         }
       },
       "manual": {
         "title": "Inserisci l'indirizzo del lettore",
-        "description": "Accendi il lettore, quindi inserisci il suo indirizzo IP (si consiglia una prenotazione DHCP). Sul lettore, 'Remote Start' è necessario solo per accenderlo da Home Assistant.",
+        "description": "Accendi il lettore e lascialo sulla schermata iniziale, quindi inserisci il suo indirizzo IP (si consiglia una prenotazione DHCP). Sul lettore, 'Remote Start' è necessario solo per accenderlo da Home Assistant.",
         "data": {
           "host": "Indirizzo IP",
           "mac": "Indirizzo MAC (solo se non viene rilevato)"
@@ -28,11 +29,11 @@
       },
       "confirm": {
         "title": "Configurare {name}?",
-        "description": "È stato trovato un lettore Blu-ray Sony all'indirizzo {host}. Assicurati che sia acceso; nel passaggio successivo lo assocerai usando un PIN mostrato sul televisore."
+        "description": "È stato trovato un lettore Blu-ray Sony all'indirizzo {host}. Assicurati che sia acceso e sulla schermata iniziale, senza dischi o app in esecuzione; nel passaggio successivo lo assocerai usando un PIN mostrato sul televisore."
       },
       "pair": {
         "title": "Associa il lettore",
-        "description": "Il lettore dovrebbe ora mostrare un PIN sul televisore. Inseriscilo qui.",
+        "description": "Il lettore dovrebbe ora mostrare un PIN sul televisore. Inseriscilo qui. Se non compare alcun PIN, torna alla schermata iniziale sul lettore, chiudi questa finestra e riprova.",
         "data": {
           "pin": "PIN",
           "skip_pairing": "Salta l'associazione (non consigliato)"
@@ -43,7 +44,7 @@
       },
       "reauth_confirm": {
         "title": "Associa di nuovo",
-        "description": "Il lettore non riconosce più Home Assistant. Assicurati che sia acceso, quindi inserisci il PIN visualizzato sul televisore.",
+        "description": "Il lettore non riconosce più Home Assistant. Assicurati che sia acceso, quindi inserisci il PIN visualizzato sul televisore. Se non compare alcun PIN, torna alla schermata iniziale sul lettore, chiudi questa finestra e riprova.",
         "data": {
           "pin": "PIN"
         }
@@ -70,7 +71,7 @@
       },
       "reconfigure_pair": {
         "title": "Associa per ottenere il controllo completo",
-        "description": "Il lettore dovrebbe ora mostrare un PIN sul televisore. Inseriscilo qui per passare dalla modalità limitata al controllo completo.",
+        "description": "Il lettore dovrebbe ora mostrare un PIN sul televisore. Inseriscilo qui per passare dalla modalità limitata al controllo completo. Se non compare alcun PIN, torna alla schermata iniziale sul lettore, chiudi questa finestra e riprova.",
         "data": {
           "pin": "PIN"
         }

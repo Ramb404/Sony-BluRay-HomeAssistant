@@ -11,13 +11,14 @@
       },
       "discover": {
         "title": "Choose your player",
+        "description": "Turn the player on and leave it on its Home screen, with no disc or app running, so that it can show the pairing PIN on the TV.",
         "data": {
           "host": "Player"
         }
       },
       "manual": {
         "title": "Enter the player's address",
-        "description": "Turn the player on, then enter its IP address (a DHCP reservation is recommended). 'Remote Start' on the player is only needed to power it on from Home Assistant.",
+        "description": "Turn the player on and leave it on its Home screen, then enter its IP address (a DHCP reservation is recommended). 'Remote Start' on the player is only needed to power it on from Home Assistant.",
         "data": {
           "host": "IP address",
           "mac": "MAC address (only if it is not detected)"
@@ -28,11 +29,11 @@
       },
       "confirm": {
         "title": "Set up {name}?",
-        "description": "A Sony Blu-ray player was found at {host}. Make sure it is on; you will pair with a PIN shown on the TV next."
+        "description": "A Sony Blu-ray player was found at {host}. Make sure it is on and showing its Home screen, with no disc or app running; you will pair with a PIN shown on the TV next."
       },
       "pair": {
         "title": "Pair with the player",
-        "description": "The player should now be showing a PIN on the TV. Enter it here.",
+        "description": "The player should now be showing a PIN on the TV. Enter it here. If no PIN appears, go to the Home screen on the player, close this window and try again.",
         "data": {
           "pin": "PIN",
           "skip_pairing": "Skip pairing (not recommended)"
@@ -43,7 +44,7 @@
       },
       "reauth_confirm": {
         "title": "Pair again",
-        "description": "The player no longer recognises Home Assistant. Make sure it is on, then enter the PIN it shows on the TV.",
+        "description": "The player no longer recognises Home Assistant. Make sure it is on, then enter the PIN it shows on the TV. If no PIN appears, go to the Home screen on the player, close this window and try again.",
         "data": {
           "pin": "PIN"
         }
@@ -70,7 +71,7 @@
       },
       "reconfigure_pair": {
         "title": "Pair for full control",
-        "description": "The player should now be showing a PIN on the TV. Enter it here to switch this player from limited mode to full control.",
+        "description": "The player should now be showing a PIN on the TV. Enter it here to switch this player from limited mode to full control. If no PIN appears, go to the Home screen on the player, close this window and try again.",
         "data": {
           "pin": "PIN"
         }

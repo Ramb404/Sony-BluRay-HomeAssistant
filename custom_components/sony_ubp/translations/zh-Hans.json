@@ -11,13 +11,14 @@
       },
       "discover": {
         "title": "选择你的播放器",
+        "description": "请打开播放器并让它停留在主屏幕，且没有正在运行的光盘或应用，这样它才能在电视上显示配对用的 PIN 码。",
         "data": {
           "host": "播放器"
         }
       },
       "manual": {
         "title": "输入播放器的地址",
-        "description": "请先打开播放器，然后输入其 IP 地址（建议设置 DHCP 地址保留）。只有在需要通过 Home Assistant 开机时，才需要在播放器上启用“Remote Start”。",
+        "description": "请先打开播放器并让它停留在主屏幕，然后输入其 IP 地址（建议设置 DHCP 地址保留）。只有在需要通过 Home Assistant 开机时，才需要在播放器上启用“Remote Start”。",
         "data": {
           "host": "IP 地址",
           "mac": "MAC 地址（仅在未能自动检测到时填写）"
@@ -28,11 +29,11 @@
       },
       "confirm": {
         "title": "要设置 {name} 吗？",
-        "description": "在 {host} 发现了一台 Sony 蓝光播放机。请确认它已开机；接下来你需要使用电视上显示的 PIN 码进行配对。"
+        "description": "在 {host} 发现了一台 Sony 蓝光播放机。请确认它已开机并停留在主屏幕，且没有正在运行的光盘或应用；接下来你需要使用电视上显示的 PIN 码进行配对。"
       },
       "pair": {
         "title": "与播放器配对",
-        "description": "播放器此时应在电视上显示一个 PIN 码。请在此处输入。",
+        "description": "播放器此时应在电视上显示一个 PIN 码。请在此处输入。如果没有出现 PIN 码，请在播放器上返回主屏幕，关闭此窗口后重试。",
         "data": {
           "pin": "PIN 码",
           "skip_pairing": "跳过配对（不推荐）"
@@ -43,7 +44,7 @@
       },
       "reauth_confirm": {
         "title": "重新配对",
-        "description": "播放器已无法识别 Home Assistant。请确认它已开机，然后输入电视上显示的 PIN 码。",
+        "description": "播放器已无法识别 Home Assistant。请确认它已开机，然后输入电视上显示的 PIN 码。如果没有出现 PIN 码，请在播放器上返回主屏幕，关闭此窗口后重试。",
         "data": {
           "pin": "PIN 码"
         }
@@ -70,7 +71,7 @@
       },
       "reconfigure_pair": {
         "title": "配对以获得完整控制",
-        "description": "播放器此时应在电视上显示 PIN。请在此输入，将此播放器从受限模式切换为完整控制。",
+        "description": "播放器此时应在电视上显示 PIN。请在此输入，将此播放器从受限模式切换为完整控制。如果没有出现 PIN 码，请在播放器上返回主屏幕，关闭此窗口后重试。",
         "data": {
           "pin": "PIN 码"
         }

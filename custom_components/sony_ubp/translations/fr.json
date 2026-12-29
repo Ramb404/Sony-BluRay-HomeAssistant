@@ -11,13 +11,14 @@
       },
       "discover": {
         "title": "Choisissez votre lecteur",
+        "description": "Allumez le lecteur et laissez-le sur son écran d'accueil, sans disque ni application en cours, pour qu'il puisse afficher le code PIN d'association sur le téléviseur.",
         "data": {
           "host": "Lecteur"
         }
       },
       "manual": {
         "title": "Saisissez l'adresse du lecteur",
-        "description": "Allumez le lecteur, puis saisissez son adresse IP (une réservation DHCP est recommandée). « Remote Start » sur le lecteur n'est nécessaire que pour l'allumer depuis Home Assistant.",
+        "description": "Allumez le lecteur et laissez-le sur son écran d'accueil, puis saisissez son adresse IP (une réservation DHCP est recommandée). « Remote Start » sur le lecteur n'est nécessaire que pour l'allumer depuis Home Assistant.",
         "data": {
           "host": "Adresse IP",
           "mac": "Adresse MAC (uniquement si elle n'est pas détectée)"
@@ -28,11 +29,11 @@
       },
       "confirm": {
         "title": "Configurer {name} ?",
-        "description": "Un lecteur Blu-ray Sony a été trouvé à l'adresse {host}. Vérifiez qu'il est allumé ; vous l'associerez ensuite avec un code PIN affiché sur le téléviseur."
+        "description": "Un lecteur Blu-ray Sony a été trouvé à l'adresse {host}. Vérifiez qu'il est allumé et sur son écran d'accueil, sans disque ni application en cours ; vous l'associerez ensuite avec un code PIN affiché sur le téléviseur."
       },
       "pair": {
         "title": "Associer le lecteur",
-        "description": "Le lecteur devrait maintenant afficher un code PIN sur le téléviseur. Saisissez-le ici.",
+        "description": "Le lecteur devrait maintenant afficher un code PIN sur le téléviseur. Saisissez-le ici. Si aucun code PIN n'apparaît, revenez à l'écran d'accueil du lecteur, fermez cette fenêtre et réessayez.",
         "data": {
           "pin": "Code PIN",
           "skip_pairing": "Ignorer l'appairage (déconseillé)"
@@ -43,7 +44,7 @@
       },
       "reauth_confirm": {
         "title": "Associer à nouveau",
-        "description": "Le lecteur ne reconnaît plus Home Assistant. Vérifiez qu'il est allumé, puis saisissez le code PIN qu'il affiche sur le téléviseur.",
+        "description": "Le lecteur ne reconnaît plus Home Assistant. Vérifiez qu'il est allumé, puis saisissez le code PIN qu'il affiche sur le téléviseur. Si aucun code PIN n'apparaît, revenez à l'écran d'accueil du lecteur, fermez cette fenêtre et réessayez.",
         "data": {
           "pin": "Code PIN"
         }
@@ -70,7 +71,7 @@
       },
       "reconfigure_pair": {
         "title": "Appairer pour le contrôle complet",
-        "description": "Le lecteur devrait maintenant afficher un PIN sur le téléviseur. Saisissez-le ici pour passer ce lecteur du mode limité au contrôle complet.",
+        "description": "Le lecteur devrait maintenant afficher un PIN sur le téléviseur. Saisissez-le ici pour passer ce lecteur du mode limité au contrôle complet. Si aucun code PIN n'apparaît, revenez à l'écran d'accueil du lecteur, fermez cette fenêtre et réessayez.",
         "data": {
           "pin": "Code PIN"
         }

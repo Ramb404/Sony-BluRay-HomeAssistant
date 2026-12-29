@@ -11,13 +11,14 @@
       },
       "discover": {
         "title": "Wybierz odtwarzacz",
+        "description": "Włącz odtwarzacz i pozostaw go na ekranie głównym, bez odtwarzanej płyty ani uruchomionej aplikacji, aby mógł wyświetlić na telewizorze kod PIN do parowania.",
         "data": {
           "host": "Odtwarzacz"
         }
       },
       "manual": {
         "title": "Wprowadź adres odtwarzacza",
-        "description": "Włącz odtwarzacz, a następnie wprowadź jego adres IP (zalecana jest rezerwacja DHCP). Opcja „Remote Start” w odtwarzaczu jest potrzebna tylko do włączania go z poziomu Home Assistant.",
+        "description": "Włącz odtwarzacz i pozostaw go na ekranie głównym, a następnie wprowadź jego adres IP (zalecana jest rezerwacja DHCP). Opcja „Remote Start” w odtwarzaczu jest potrzebna tylko do włączania go z poziomu Home Assistant.",
         "data": {
           "host": "Adres IP",
           "mac": "Adres MAC (tylko jeśli nie został wykryty automatycznie)"
@@ -28,11 +29,11 @@
       },
       "confirm": {
         "title": "Skonfigurować {name}?",
-        "description": "Znaleziono odtwarzacz Blu-ray Sony pod adresem {host}. Upewnij się, że jest włączony; w następnym kroku sparujesz go za pomocą kodu PIN wyświetlanego na telewizorze."
+        "description": "Znaleziono odtwarzacz Blu-ray Sony pod adresem {host}. Upewnij się, że jest włączony i wyświetla ekran główny, bez odtwarzanej płyty ani uruchomionej aplikacji; w następnym kroku sparujesz go za pomocą kodu PIN wyświetlanego na telewizorze."
       },
       "pair": {
         "title": "Sparuj z odtwarzaczem",
-        "description": "Na ekranie telewizora powinien być teraz widoczny kod PIN. Wpisz go tutaj.",
+        "description": "Na ekranie telewizora powinien być teraz widoczny kod PIN. Wpisz go tutaj. Jeśli kod PIN się nie pojawi, przejdź na odtwarzaczu do ekranu głównego, zamknij to okno i spróbuj ponownie.",
         "data": {
           "pin": "Kod PIN",
           "skip_pairing": "Pomiń parowanie (niezalecane)"
@@ -43,7 +44,7 @@
       },
       "reauth_confirm": {
         "title": "Sparuj ponownie",
-        "description": "Odtwarzacz nie rozpoznaje już Home Assistant. Upewnij się, że jest włączony, a następnie wpisz kod PIN wyświetlany na telewizorze.",
+        "description": "Odtwarzacz nie rozpoznaje już Home Assistant. Upewnij się, że jest włączony, a następnie wpisz kod PIN wyświetlany na telewizorze. Jeśli kod PIN się nie pojawi, przejdź na odtwarzaczu do ekranu głównego, zamknij to okno i spróbuj ponownie.",
         "data": {
           "pin": "Kod PIN"
         }
@@ -70,7 +71,7 @@
       },
       "reconfigure_pair": {
         "title": "Sparuj, aby uzyskać pełne sterowanie",
-        "description": "Na ekranie telewizora powinien być teraz widoczny kod PIN. Wpisz go tutaj, aby przełączyć ten odtwarzacz z trybu ograniczonego na pełne sterowanie.",
+        "description": "Na ekranie telewizora powinien być teraz widoczny kod PIN. Wpisz go tutaj, aby przełączyć ten odtwarzacz z trybu ograniczonego na pełne sterowanie. Jeśli kod PIN się nie pojawi, przejdź na odtwarzaczu do ekranu głównego, zamknij to okno i spróbuj ponownie.",
         "data": {
           "pin": "Kod PIN"
         }

@@ -12,6 +12,8 @@
 2. Turn the player **on**, then *Settings > Devices & services > Add integration > Sony UBP / BDP-CE*.
 3. Choose whether to search for the player automatically (see below) or enter its IP address by hand
    (give it a DHCP reservation). The player shows a **PIN on the TV**; enter it.
+   Leave the player on its **Home screen**, with no disc or app running. If no PIN appears, go to the Home screen, close the
+   setup window and try again.
 
 ## Limited mode
 
