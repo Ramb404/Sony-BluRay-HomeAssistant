@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- One unanswered check of an open app or the built-in video player no longer reports playback as stopped; it takes two in a row. Closing it is still shown on the first check that says so.
 - Error messages from actions and *Enter an address manually* in setup are shown in your Home Assistant language.
 - After *turn on*, the faster checking starts right away instead of after the next slow check, so the player shows as on sooner.
 - Test tool version 20: the older-player check (`oldplayer`, for players such as the BDP-S470) probes much more. It follows the
