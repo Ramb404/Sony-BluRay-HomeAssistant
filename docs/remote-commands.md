@@ -5,7 +5,7 @@
 
 Use these names with `remote.send_command` (case-insensitive). Raw base64 IRCC codes are also accepted.
 
-**Which buttons exist depends on your player.** The [list below](#commands) is the set known so far. Your player may have more, and some of these may do nothing on it. See [Commands only your player has](#commands-only-your-player-has) to find out what yours reports.
+**Which buttons exist depends on your player.** The [list below](#commands) is the complete set of possible actions. Your player may have more, and some of these may do nothing on it. See [Commands only your player has](#commands-only-your-player-has) to find out what yours reports.
 
 ```yaml
 action: remote.send_command
