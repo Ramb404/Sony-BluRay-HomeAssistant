@@ -11,13 +11,14 @@
       },
       "discover": {
         "title": "Elige tu reproductor",
+        "description": "Enciende el reproductor y déjalo en la pantalla de inicio, sin ningún disco ni aplicación en marcha, para que pueda mostrar en el televisor el PIN de emparejamiento.",
         "data": {
           "host": "Reproductor"
         }
       },
       "manual": {
         "title": "Introduce la dirección del reproductor",
-        "description": "Enciende el reproductor y luego introduce su dirección IP (se recomienda una reserva DHCP). «Remote Start» en el reproductor solo es necesario para encenderlo desde Home Assistant.",
+        "description": "Enciende el reproductor, déjalo en la pantalla de inicio y luego introduce su dirección IP (se recomienda una reserva DHCP). «Remote Start» en el reproductor solo es necesario para encenderlo desde Home Assistant.",
         "data": {
           "host": "Dirección IP",
           "mac": "Dirección MAC (solo si no se detecta)"
@@ -28,11 +29,11 @@
       },
       "confirm": {
         "title": "¿Configurar {name}?",
-        "description": "Se encontró un reproductor Blu-ray de Sony en {host}. Asegúrate de que esté encendido; a continuación lo emparejarás con un PIN que se muestra en el televisor."
+        "description": "Se encontró un reproductor Blu-ray de Sony en {host}. Asegúrate de que esté encendido y en la pantalla de inicio, sin ningún disco ni aplicación en marcha; a continuación lo emparejarás con un PIN que se muestra en el televisor."
       },
       "pair": {
         "title": "Emparejar con el reproductor",
-        "description": "El reproductor debería mostrar ahora un PIN en el televisor. Introdúcelo aquí.",
+        "description": "El reproductor debería mostrar ahora un PIN en el televisor. Introdúcelo aquí. Si no aparece ningún PIN, ve a la pantalla de inicio en el reproductor, cierra esta ventana y vuelve a intentarlo.",
         "data": {
           "pin": "PIN",
           "skip_pairing": "Omitir el emparejamiento (no recomendado)"
@@ -43,7 +44,7 @@
       },
       "reauth_confirm": {
         "title": "Emparejar de nuevo",
-        "description": "El reproductor ya no reconoce a Home Assistant. Asegúrate de que esté encendido y luego introduce el PIN que muestra en el televisor.",
+        "description": "El reproductor ya no reconoce a Home Assistant. Asegúrate de que esté encendido y luego introduce el PIN que muestra en el televisor. Si no aparece ningún PIN, ve a la pantalla de inicio en el reproductor, cierra esta ventana y vuelve a intentarlo.",
         "data": {
           "pin": "PIN"
         }
@@ -70,7 +71,7 @@
       },
       "reconfigure_pair": {
         "title": "Emparejar para control total",
-        "description": "El reproductor debería mostrar ahora un PIN en el televisor. Escríbelo aquí para pasar este reproductor del modo limitado al control total.",
+        "description": "El reproductor debería mostrar ahora un PIN en el televisor. Escríbelo aquí para pasar este reproductor del modo limitado al control total. Si no aparece ningún PIN, ve a la pantalla de inicio en el reproductor, cierra esta ventana y vuelve a intentarlo.",
         "data": {
           "pin": "PIN"
         }

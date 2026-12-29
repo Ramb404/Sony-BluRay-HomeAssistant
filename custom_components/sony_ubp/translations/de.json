@@ -11,13 +11,14 @@
       },
       "discover": {
         "title": "Wähle deinen Player",
+        "description": "Schalte den Player ein und lass ihn auf dem Startbildschirm, ohne dass eine Disc oder App läuft, damit er die Kopplungs-PIN auf dem Fernseher anzeigen kann.",
         "data": {
           "host": "Player"
         }
       },
       "manual": {
         "title": "Adresse des Players eingeben",
-        "description": "Schalte den Player ein und gib dann seine IP-Adresse ein (eine DHCP-Reservierung wird empfohlen). „Remote Start“ am Player wird nur benötigt, um ihn von Home Assistant aus einzuschalten.",
+        "description": "Schalte den Player ein, lass ihn auf dem Startbildschirm und gib dann seine IP-Adresse ein (eine DHCP-Reservierung wird empfohlen). „Remote Start“ am Player wird nur benötigt, um ihn von Home Assistant aus einzuschalten.",
         "data": {
           "host": "IP-Adresse",
           "mac": "MAC-Adresse (nur wenn sie nicht erkannt wird)"
@@ -28,11 +29,11 @@
       },
       "confirm": {
         "title": "{name} einrichten?",
-        "description": "Unter {host} wurde ein Sony Blu-ray-Player gefunden. Stelle sicher, dass er eingeschaltet ist. Als Nächstes koppelst du ihn mit einer PIN, die auf dem Fernseher angezeigt wird."
+        "description": "Unter {host} wurde ein Sony Blu-ray-Player gefunden. Stelle sicher, dass er eingeschaltet ist und den Startbildschirm anzeigt, ohne dass eine Disc oder App läuft. Als Nächstes koppelst du ihn mit einer PIN, die auf dem Fernseher angezeigt wird."
       },
       "pair": {
         "title": "Mit dem Player koppeln",
-        "description": "Der Player sollte jetzt eine PIN auf dem Fernseher anzeigen. Gib sie hier ein.",
+        "description": "Der Player sollte jetzt eine PIN auf dem Fernseher anzeigen. Gib sie hier ein. Falls keine PIN erscheint, wechsle am Player zum Startbildschirm, schließe dieses Fenster und versuche es erneut.",
         "data": {
           "pin": "PIN",
           "skip_pairing": "Kopplung überspringen (nicht empfohlen)"
@@ -43,7 +44,7 @@
       },
       "reauth_confirm": {
         "title": "Erneut koppeln",
-        "description": "Der Player erkennt Home Assistant nicht mehr. Stelle sicher, dass er eingeschaltet ist, und gib dann die PIN ein, die er auf dem Fernseher anzeigt.",
+        "description": "Der Player erkennt Home Assistant nicht mehr. Stelle sicher, dass er eingeschaltet ist, und gib dann die PIN ein, die er auf dem Fernseher anzeigt. Falls keine PIN erscheint, wechsle am Player zum Startbildschirm, schließe dieses Fenster und versuche es erneut.",
         "data": {
           "pin": "PIN"
         }
@@ -70,7 +71,7 @@
       },
       "reconfigure_pair": {
         "title": "Für volle Kontrolle koppeln",
-        "description": "Der Player sollte jetzt eine PIN auf dem Fernseher anzeigen. Gib sie hier ein, um diesen Player vom eingeschränkten Modus auf volle Kontrolle umzustellen.",
+        "description": "Der Player sollte jetzt eine PIN auf dem Fernseher anzeigen. Gib sie hier ein, um diesen Player vom eingeschränkten Modus auf volle Kontrolle umzustellen. Falls keine PIN erscheint, wechsle am Player zum Startbildschirm, schließe dieses Fenster und versuche es erneut.",
         "data": {
           "pin": "PIN"
         }

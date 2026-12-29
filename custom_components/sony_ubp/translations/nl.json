@@ -11,13 +11,14 @@
       },
       "discover": {
         "title": "Kies je speler",
+        "description": "Zet de speler aan en laat hem op het beginscherm staan, zonder dat er een disc of app actief is, zodat hij de koppelpincode op de tv kan tonen.",
         "data": {
           "host": "Speler"
         }
       },
       "manual": {
         "title": "Voer het adres van de speler in",
-        "description": "Zet de speler aan en voer daarna het IP-adres in (een DHCP-reservering wordt aanbevolen). 'Remote Start' op de speler is alleen nodig om hem vanuit Home Assistant aan te zetten.",
+        "description": "Zet de speler aan, laat hem op het beginscherm staan en voer daarna het IP-adres in (een DHCP-reservering wordt aanbevolen). 'Remote Start' op de speler is alleen nodig om hem vanuit Home Assistant aan te zetten.",
         "data": {
           "host": "IP-adres",
           "mac": "MAC-adres (alleen als dit niet automatisch wordt gevonden)"
@@ -28,11 +29,11 @@
       },
       "confirm": {
         "title": "{name} instellen?",
-        "description": "Er is een Sony Blu-rayspeler gevonden op {host}. Controleer of hij aanstaat; hierna koppel je hem met een pincode die op de tv wordt weergegeven."
+        "description": "Er is een Sony Blu-rayspeler gevonden op {host}. Controleer of hij aanstaat en het beginscherm toont, zonder dat er een disc of app actief is; hierna koppel je hem met een pincode die op de tv wordt weergegeven."
       },
       "pair": {
         "title": "De speler koppelen",
-        "description": "De speler zou nu een pincode op de tv moeten tonen. Voer deze hier in.",
+        "description": "De speler zou nu een pincode op de tv moeten tonen. Voer deze hier in. Verschijnt er geen pincode, ga dan op de speler naar het beginscherm, sluit dit venster en probeer het opnieuw.",
         "data": {
           "pin": "Pincode",
           "skip_pairing": "Koppelen overslaan (niet aanbevolen)"
@@ -43,7 +44,7 @@
       },
       "reauth_confirm": {
         "title": "Opnieuw koppelen",
-        "description": "De speler herkent Home Assistant niet meer. Controleer of hij aanstaat en voer daarna de pincode in die op de tv wordt weergegeven.",
+        "description": "De speler herkent Home Assistant niet meer. Controleer of hij aanstaat en voer daarna de pincode in die op de tv wordt weergegeven. Verschijnt er geen pincode, ga dan op de speler naar het beginscherm, sluit dit venster en probeer het opnieuw.",
         "data": {
           "pin": "Pincode"
         }
@@ -70,7 +71,7 @@
       },
       "reconfigure_pair": {
         "title": "Koppelen voor volledige bediening",
-        "description": "De speler zou nu een pincode op de tv moeten tonen. Voer deze hier in om deze speler van de beperkte modus naar volledige bediening over te schakelen.",
+        "description": "De speler zou nu een pincode op de tv moeten tonen. Voer deze hier in om deze speler van de beperkte modus naar volledige bediening over te schakelen. Verschijnt er geen pincode, ga dan op de speler naar het beginscherm, sluit dit venster en probeer het opnieuw.",
         "data": {
           "pin": "Pincode"
         }

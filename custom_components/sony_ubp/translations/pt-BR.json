@@ -11,13 +11,14 @@
       },
       "discover": {
         "title": "Escolha seu reprodutor",
+        "description": "Ligue o reprodutor e deixe-o na tela inicial, sem nenhum disco ou aplicativo em execução, para que ele possa exibir na TV o PIN de pareamento.",
         "data": {
           "host": "Reprodutor"
         }
       },
       "manual": {
         "title": "Insira o endereço do reprodutor",
-        "description": "Ligue o reprodutor e insira seu endereço IP (recomenda-se uma reserva DHCP). A opção 'Início remoto' no reprodutor só é necessária para ligá-lo pelo Home Assistant.",
+        "description": "Ligue o reprodutor, deixe-o na tela inicial e insira seu endereço IP (recomenda-se uma reserva DHCP). A opção 'Início remoto' no reprodutor só é necessária para ligá-lo pelo Home Assistant.",
         "data": {
           "host": "Endereço IP",
           "mac": "Endereço MAC (somente se não for detectado)"
@@ -28,11 +29,11 @@
       },
       "confirm": {
         "title": "Configurar {name}?",
-        "description": "Um reprodutor de Blu-ray Sony foi encontrado em {host}. Certifique-se de que ele esteja ligado; em seguida, você fará o pareamento usando um PIN exibido na TV."
+        "description": "Um reprodutor de Blu-ray Sony foi encontrado em {host}. Certifique-se de que ele esteja ligado e na tela inicial, sem nenhum disco ou aplicativo em execução; em seguida, você fará o pareamento usando um PIN exibido na TV."
       },
       "pair": {
         "title": "Parear com o reprodutor",
-        "description": "O reprodutor deve estar exibindo um PIN na TV. Insira-o aqui.",
+        "description": "O reprodutor deve estar exibindo um PIN na TV. Insira-o aqui. Se nenhum PIN aparecer, vá para a tela inicial no reprodutor, feche esta janela e tente novamente.",
         "data": {
           "pin": "PIN",
           "skip_pairing": "Pular o emparelhamento (não recomendado)"
@@ -43,7 +44,7 @@
       },
       "reauth_confirm": {
         "title": "Parear novamente",
-        "description": "O reprodutor não reconhece mais o Home Assistant. Certifique-se de que ele esteja ligado e insira o PIN exibido na TV.",
+        "description": "O reprodutor não reconhece mais o Home Assistant. Certifique-se de que ele esteja ligado e insira o PIN exibido na TV. Se nenhum PIN aparecer, vá para a tela inicial no reprodutor, feche esta janela e tente novamente.",
         "data": {
           "pin": "PIN"
         }
@@ -70,7 +71,7 @@
       },
       "reconfigure_pair": {
         "title": "Emparelhar para controle total",
-        "description": "O reprodutor deve estar mostrando um PIN na TV. Digite-o aqui para mudar este reprodutor do modo limitado para o controle total.",
+        "description": "O reprodutor deve estar mostrando um PIN na TV. Digite-o aqui para mudar este reprodutor do modo limitado para o controle total. Se nenhum PIN aparecer, vá para a tela inicial no reprodutor, feche esta janela e tente novamente.",
         "data": {
           "pin": "PIN"
         }
