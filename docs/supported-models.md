@@ -2,7 +2,7 @@
 
 [Documentation index](README.md) · [Project README](../README.md)
 
-Most Sony Blu-ray players from the same generations as the ones below work or should work. **Only the models in this table are confirmed to work.** Anything else is untested and may fail to set up.
+Most Sony Blu-ray players from the same generations as the ones below work or should work. **Only the models in this table are confirmed to work.** Anything else is untested and may fail to set up. Most, if not all, players should work in at least limited mode.
 
 | Model | Status |
 | --- | --- |
