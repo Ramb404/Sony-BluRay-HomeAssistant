@@ -1,2 +1,3 @@
-pytest-homeassistant-custom-component
+# Home Assistant's own test package. Each release of it installs the Home Assistant release with the same number.
+pytest-homeassistant
 async-upnp-client
