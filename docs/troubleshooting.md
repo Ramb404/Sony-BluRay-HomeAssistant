@@ -91,7 +91,7 @@ so the integration does this sparingly:
 
 Drawbacks of looking for apps:
 
-- The player's network stack is fragile and the scan is extra traffic, about ten requests per interval. A very small interval is at your own risk.
-- One slow app can delay an update by a few seconds. In testing, one app (Spotify) once took longer than 4 seconds to answer.
-- A newly opened app can take up to the interval to be noticed. While the player is idle it can therefore show as idle for up to a minute after you open an app.
+- The player's network stack is fragile and the scan creates extra traffic, and depending on the amount of apps that are installed, it can be about ten requests per interval. A short interval may cause issues.
+- One slow app can delay an update by a few seconds.
+- For a newly opened app to be detected, the delay between polling must end. The player can therefore show as idle for up to a minute after you open an app.
 - Apps that are not in the player's app list are never found. Apps that stop without the player noticing can show as open until the next poll.
