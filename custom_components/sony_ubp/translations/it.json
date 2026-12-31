@@ -173,7 +173,7 @@
       },
       "list_commands": {
         "title": "Comandi del telecomando del lettore",
-        "description": "Il lettore segnala {count} comandi del telecomando. Puoi inviarli con `remote.send_command` usando il loro nome (le maiuscole non fanno differenza):\n\n{commands}\n\nComandi aggiunti dall'elenco del tuo lettore perché questa integrazione non aveva un nome predefinito: {added}\n\nAnche l'elenco interno dell'integrazione (vedi la documentazione) funziona, persino per i pulsanti che il lettore non segnala."
+        "description": "Il lettore segnala {count} comandi del telecomando. Puoi inviarli con `remote.send_command` usando il loro nome (le maiuscole non fanno differenza):\n\n{commands}\n\nComandi aggiunti dall'elenco del tuo lettore perché questa integrazione non aveva un nome predefinito: {added}\n\nTra i tasti dell'integrazione, solo quelli di riproduzione e navigazione vengono inviati anche se il lettore non li elenca."
       }
     },
     "error": {
@@ -282,6 +282,9 @@
   "exceptions": {
     "player_off": {
       "message": "Il lettore è spento o non risponde. Accendilo prima."
+    },
+    "unreported_command": {
+      "message": "Il lettore non elenca il comando {command}, quindi non è stato inviato."
     },
     "unknown_command": {
       "message": "Comando del telecomando sconosciuto: {command}"

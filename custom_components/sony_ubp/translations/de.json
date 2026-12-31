@@ -173,7 +173,7 @@
       },
       "list_commands": {
         "title": "Fernbedienungsbefehle des Players",
-        "description": "Der Player meldet {count} Fernbedienungsbefehle. Sende sie mit `remote.send_command` per Namen (Groß- und Kleinschreibung egal):\n\n{commands}\n\nAus deinem Player hinzugefügt, weil diese Integration keinen eingebauten Namen dafür hatte: {added}\n\nDie eigene Liste der Integration (siehe Dokumentation) funktioniert ebenfalls, auch für Tasten, die dein Player nicht meldet."
+        "description": "Der Player meldet {count} Fernbedienungsbefehle. Sende sie mit `remote.send_command` per Namen (Groß- und Kleinschreibung egal):\n\n{commands}\n\nAus deinem Player hinzugefügt, weil diese Integration keinen eingebauten Namen dafür hatte: {added}\n\nVon den eigenen Tasten der Integration werden nur Wiedergabe- und Navigationstasten auch dann gesendet, wenn dein Player sie nicht aufführt."
       }
     },
     "error": {
@@ -282,6 +282,9 @@
   "exceptions": {
     "player_off": {
       "message": "Der Player ist aus oder antwortet nicht. Schalte ihn zuerst ein."
+    },
+    "unreported_command": {
+      "message": "Dein Player führt den Befehl {command} nicht auf, daher wurde er nicht gesendet."
     },
     "unknown_command": {
       "message": "Unbekannter Fernbedienungsbefehl: {command}"

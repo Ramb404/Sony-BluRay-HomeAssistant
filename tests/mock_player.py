@@ -6,6 +6,8 @@ import base64
 
 from aiohttp import web
 
+from custom_components.sony_ubp.const import IRCC_CODES
+
 SYSTEM_INFO = """<?xml version="1.0" encoding="UTF-8"?>
 <systemInformation>
   <name>BDPlayer</name>
@@ -58,10 +60,7 @@ class MockPlayer:
         self.launch_bodies: list[str] = []
         self.requests: list[tuple[str, str]] = []
         self.soap_actions: list[str] = []
-        self.remote_commands = {
-            "Play": "AAAAAwAAHFoAAAAaAw==",
-            "Pause": "AAAAAwAAHFoAAAAZAw==",
-        }
+        self.remote_commands = dict(IRCC_CODES)  # a real player lists every built-in button
 
     # ------------------------------------------------------------------ helpers
 

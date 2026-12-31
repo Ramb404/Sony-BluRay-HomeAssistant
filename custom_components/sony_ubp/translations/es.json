@@ -173,7 +173,7 @@
       },
       "list_commands": {
         "title": "Comandos de mando del reproductor",
-        "description": "El reproductor informa de {count} comandos de mando. Envíalos con `remote.send_command` por su nombre (las mayúsculas no importan):\n\n{commands}\n\nAñadidos desde tu reproductor porque esta integración no tenía un nombre integrado para ellos: {added}\n\nLa lista propia de la integración (consulta la documentación) también funciona, incluso para botones que tu reproductor no informa."
+        "description": "El reproductor informa de {count} comandos de mando. Envíalos con `remote.send_command` por su nombre (las mayúsculas no importan):\n\n{commands}\n\nAñadidos desde tu reproductor porque esta integración no tenía un nombre integrado para ellos: {added}\n\nDe los botones propios de la integración, solo los de reproducción y navegación se envían aunque tu reproductor no los incluya."
       }
     },
     "error": {
@@ -282,6 +282,9 @@
   "exceptions": {
     "player_off": {
       "message": "El reproductor está apagado o no responde. Enciéndelo primero."
+    },
+    "unreported_command": {
+      "message": "Tu reproductor no incluye el comando {command} en su lista, así que no se ha enviado."
     },
     "unknown_command": {
       "message": "Comando de mando desconocido: {command}"

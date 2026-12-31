@@ -173,7 +173,7 @@
       },
       "list_commands": {
         "title": "Commandes de télécommande du lecteur",
-        "description": "Le lecteur indique {count} commandes de télécommande. Envoyez-les avec `remote.send_command` par leur nom (la casse n'importe pas) :\n\n{commands}\n\nAjoutées depuis votre lecteur car cette intégration n'avait pas de nom intégré pour elles : {added}\n\nLa liste propre à l'intégration (voir la documentation) fonctionne aussi, même pour des touches que votre lecteur n'indique pas."
+        "description": "Le lecteur indique {count} commandes de télécommande. Envoyez-les avec `remote.send_command` par leur nom (la casse n'importe pas) :\n\n{commands}\n\nAjoutées depuis votre lecteur car cette intégration n'avait pas de nom intégré pour elles : {added}\n\nParmi les touches propres à l'intégration, seules la lecture et la navigation sont envoyées même si votre lecteur ne les indique pas."
       }
     },
     "error": {
@@ -282,6 +282,9 @@
   "exceptions": {
     "player_off": {
       "message": "Le lecteur est éteint ou ne répond pas. Allumez-le d'abord."
+    },
+    "unreported_command": {
+      "message": "Votre lecteur n'indique pas la commande {command}, elle n'a donc pas été envoyée."
     },
     "unknown_command": {
       "message": "Commande de télécommande inconnue : {command}"

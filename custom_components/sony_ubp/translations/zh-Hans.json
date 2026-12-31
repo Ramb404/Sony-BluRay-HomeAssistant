@@ -173,7 +173,7 @@
       },
       "list_commands": {
         "title": "播放器的遥控命令",
-        "description": "播放器报告了 {count} 个遥控命令。可通过 `remote.send_command` 按名称发送（不区分大小写）：\n\n{commands}\n\n因此集成没有内置名称而从你的播放器添加的命令：{added}\n\n集成自带的列表（见文档）同样可用，即使播放器没有报告这些按键。"
+        "description": "播放器报告了 {count} 个遥控命令。可通过 `remote.send_command` 按名称发送（不区分大小写）：\n\n{commands}\n\n因此集成没有内置名称而从你的播放器添加的命令：{added}\n\n在本集成自带的按键中，只有播放和导航按键在播放器未列出时也会发送。"
       }
     },
     "error": {
@@ -282,6 +282,9 @@
   "exceptions": {
     "player_off": {
       "message": "播放器已关闭或没有响应。请先打开它。"
+    },
+    "unreported_command": {
+      "message": "播放器的命令列表中没有 {command}，因此未发送。"
     },
     "unknown_command": {
       "message": "未知的遥控器命令：{command}"

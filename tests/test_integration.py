@@ -1079,6 +1079,38 @@ async def test_remote_rejects_unknown_before_sending(hass: HomeAssistant, mock_p
     assert mock_player.ircc == []  # nothing sent, even the valid first command
 
 
+async def test_unlisted_buttons_are_held_back_except_playback_and_navigation(
+    hass: HomeAssistant, mock_player: MockPlayer, setup
+) -> None:
+    remote = entity_id(hass, "remote", "remote")
+    coordinator = setup.runtime_data
+    coordinator.player_commands = {"num1": IRCC_CODES["Num1"]}  # a player that lists only this
+
+    async def send(*commands: str) -> None:
+        await hass.services.async_call(
+            "remote", "send_command", {"entity_id": remote, "command": list(commands), "delay_secs": 0}, blocking=True
+        )
+
+    await send("Up", "eject", "Num1", IRCC_CODES["Red"])
+    assert mock_player.ircc == [IRCC_CODES[n] for n in ("Up", "Eject", "Num1", "Red")]
+
+    mock_player.ircc.clear()
+    for unlisted in ("Num2", "Netflix", "Power"):
+        with pytest.raises(ServiceValidationError, match="does not list"):
+            await send("Play", unlisted)
+    assert mock_player.ircc == []  # nothing sent, not even the valid button before it
+
+    await coordinator.async_power_off()  # turning off still works
+    assert mock_player.ircc == [IRCC_CODES["Power"]]
+
+    mock_player.ircc.clear()
+    mock_player.on = True
+    coordinator.player_commands = {}  # no list to go by
+    await coordinator.async_refresh()
+    await send("Num2")
+    assert mock_player.ircc == [IRCC_CODES["Num2"]]
+
+
 async def test_commands_fail_cleanly_when_off(hass: HomeAssistant, mock_player: MockPlayer, setup) -> None:
     remote = entity_id(hass, "remote", "remote")
     mock_player.on = False

@@ -36,6 +36,7 @@ from .client import (
     resolve_ircc,
 )
 from .const import (
+    ALWAYS_SENT_FOLDED,
     BOOST_INTERVAL,
     APP_SCAN_GAP,
     BOOST_SECONDS,
@@ -372,8 +373,24 @@ class SonyBdpCoordinator(DataUpdateCoordinator[SonyBdpData]):
                 translation_domain=DOMAIN, translation_key="player_off"
             )
 
-    async def async_send(self, *commands: str, delay: float = 0.4) -> None:
-        """Press remote buttons and run "PlayYouTube:<id>" commands in order, validated up front."""
+    def _not_reported(self, command: str) -> bool:
+        """A built-in button that needs the player to list it, and the player's list does not.
+
+        With no list to go by (not read yet, or the player would not give one) nothing is held back.
+        Raw IRCC codes are not names, so they are sent as given.
+        """
+        name = command.strip().casefold()
+        if not self.player_commands or name in ALWAYS_SENT_FOLDED:
+            return False
+        if name not in {known.casefold() for known in IRCC_CODES}:
+            return False
+        return name not in {listed.casefold() for listed in self.player_commands}
+
+    async def async_send(self, *commands: str, delay: float = 0.4, turning_off: bool = False) -> None:
+        """Press remote buttons and run "PlayYouTube:<id>" commands in order, validated up front.
+
+        turning_off: the media player's own turn off, which sends Power whether or not it is listed.
+        """
         steps: list[tuple[str, str | None]] = []  # (command, YouTube payload or None for a button)
         try:
             for command in commands:
@@ -394,6 +411,14 @@ class SonyBdpCoordinator(DataUpdateCoordinator[SonyBdpData]):
                 translation_domain=DOMAIN, translation_key="limited_buttons"
             )
         self.require_ready()
+        if not turning_off:
+            for command, payload in steps:
+                if payload is None and self._not_reported(command):
+                    raise ServiceValidationError(
+                        translation_domain=DOMAIN,
+                        translation_key="unreported_command",
+                        translation_placeholders={"command": command},
+                    )
         for index, (command, payload) in enumerate(steps):
             try:
                 if payload is None:
@@ -466,7 +491,7 @@ class SonyBdpCoordinator(DataUpdateCoordinator[SonyBdpData]):
         if self.data is None or not self.data.ready:
             _LOGGER.debug("Ignoring turn-off: the player is not up")
             return
-        await self.async_send("Power")
+        await self.async_send("Power", turning_off=True)
         self.boost(60)
 
     async def async_launch_app(self, name: str) -> None:

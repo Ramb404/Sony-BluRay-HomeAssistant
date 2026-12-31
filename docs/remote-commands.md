@@ -5,7 +5,7 @@
 
 Use these names with `remote.send_command` (case-insensitive). Raw base64 IRCC codes are also accepted.
 
-**Which buttons exist depends on your player.** The [list below](#commands) is the complete set of possible actions. Your player may have more, and some of these may do nothing on it. See [Commands only your player has](#commands-only-your-player-has) to find out what yours reports.
+**Which buttons exist depends on your player.** Playback and navigation buttons are always sent. Every other button is sent only if your player lists it. Your player may also have buttons beyond the [list below](#commands). See [Commands only your player has](#commands-only-your-player-has) to find out what yours reports.
 
 ```yaml
 action: remote.send_command
@@ -84,7 +84,12 @@ The same thing works from the media player: `media_player.play_media` with `medi
 
 These are the 43 commands known so far. The UBP-X700 and BDP-S3700 each report exactly this list with identical codes, and every button has been tested on a UBP-X700. `Power` is a toggle; prefer the media player's turn on / turn off.
 
-The integration sends any name in this table whether or not your player lists it, so a button your player does not have will simply do nothing. Other models can have fewer or more buttons.
+The **Navigation** and **Playback** rows are always sent, so one your player does not have will simply do nothing. The other rows are sent only if your player lists them; otherwise the action fails with an error and nothing in that call is sent. Two cases are different:
+
+- The media player's *turn off* sends `Power` either way.
+- If the integration has no command list from the player (not read yet, or the player would not give one), every name in the table is sent.
+
+Raw base64 codes are not checked against the list. Other models can have fewer or more buttons.
 
 ## Commands only your player has
 

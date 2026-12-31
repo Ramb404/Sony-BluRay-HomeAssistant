@@ -173,7 +173,7 @@
       },
       "list_commands": {
         "title": "Comandos de controle remoto do reprodutor",
-        "description": "O reprodutor informa {count} comandos de controle remoto. Envie-os com `remote.send_command` pelo nome (maiúsculas não importam):\n\n{commands}\n\nAdicionados do seu reprodutor porque esta integração não tinha um nome interno para eles: {added}\n\nA lista própria da integração (veja a documentação) também funciona, mesmo para botões que seu reprodutor não informa."
+        "description": "O reprodutor informa {count} comandos de controle remoto. Envie-os com `remote.send_command` pelo nome (maiúsculas não importam):\n\n{commands}\n\nAdicionados do seu reprodutor porque esta integração não tinha um nome interno para eles: {added}\n\nDos botões da própria integração, apenas os de reprodução e navegação são enviados mesmo que seu reprodutor não os liste."
       }
     },
     "error": {
@@ -282,6 +282,9 @@
   "exceptions": {
     "player_off": {
       "message": "O reprodutor está desligado ou não responde. Ligue-o primeiro."
+    },
+    "unreported_command": {
+      "message": "Seu reprodutor não lista o comando {command}, por isso ele não foi enviado."
     },
     "unknown_command": {
       "message": "Comando de controle remoto desconhecido: {command}"

@@ -173,7 +173,7 @@
       },
       "list_commands": {
         "title": "The player's remote commands",
-        "description": "The player reports {count} remote commands. Send any of them with `remote.send_command` by name (capital letters do not matter):\n\n{commands}\n\nAdded from your player because this integration had no built-in name for them: {added}\n\nThe integration's own list (see the documentation) also works, even for buttons your player does not report."
+        "description": "The player reports {count} remote commands. Send any of them with `remote.send_command` by name (capital letters do not matter):\n\n{commands}\n\nAdded from your player because this integration had no built-in name for them: {added}\n\nOf the integration's own buttons, only playback and navigation are also sent when your player does not list them."
       }
     },
     "error": {
@@ -282,6 +282,9 @@
   "exceptions": {
     "player_off": {
       "message": "The player is off or not responding. Turn it on first."
+    },
+    "unreported_command": {
+      "message": "Your player does not list the command {command}, so it was not sent."
     },
     "unknown_command": {
       "message": "Unknown remote command: {command}"
