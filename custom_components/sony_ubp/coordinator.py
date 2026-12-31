@@ -40,6 +40,7 @@ from .const import (
     BOOST_INTERVAL,
     APP_SCAN_GAP,
     BOOST_SECONDS,
+    CONF_ALWAYS_SEND,
     CONF_APP_SCAN_INTERVAL,
     CONF_LIMITED,
     CONF_MAC,
@@ -154,6 +155,8 @@ class SonyBdpCoordinator(DataUpdateCoordinator[SonyBdpData]):
         self.extra_commands: dict[str, str] = {}
         self.commands_scanned = False
         self.player_commands: dict[str, str] = {}  # everything the player listed, {name: code}
+        # Buttons the owner added in the options: sent whether or not the player lists them.
+        self.always_send = {name.casefold() for name in options.get(CONF_ALWAYS_SEND, [])}
         self.command_scan: Callable[[], Awaitable[Any]] | None = None
         self._was_ready = False
         self._boost_until = 0.0
@@ -380,7 +383,7 @@ class SonyBdpCoordinator(DataUpdateCoordinator[SonyBdpData]):
         Raw IRCC codes are not names, so they are sent as given.
         """
         name = command.strip().casefold()
-        if not self.player_commands or name in ALWAYS_SENT_FOLDED:
+        if not self.player_commands or name in ALWAYS_SENT_FOLDED | self.always_send:
             return False
         if name not in {known.casefold() for known in IRCC_CODES}:
             return False

@@ -117,6 +117,9 @@ ALWAYS_SENT_COMMANDS = (
 )
 ALWAYS_SENT_FOLDED = {name.casefold() for name in ALWAYS_SENT_COMMANDS}
 
+# Option: built-in button names the owner wants sent even though the player does not list them.
+CONF_ALWAYS_SEND = "always_send_commands"
+
 # Player events (for device triggers): fired on the Home Assistant bus as EVENT_PLAYER.
 EVENT_PLAYER = f"{DOMAIN}_event"
 EVENT_POWER_ON = "power_on"

@@ -152,13 +152,15 @@
               "show_diagnostic_sensors": "显示诊断传感器",
               "app_scan_interval": "每隔多少秒查找一次已打开的应用（0 = 从不）",
               "scan_commands": "立即扫描未使用的命令",
-              "list_commands": "列出播放器的遥控命令"
+              "list_commands": "列出播放器的遥控命令",
+              "always_send_commands": "即使未列出也发送的按键"
             },
             "data_description": {
               "show_diagnostic_sensors": "添加三个传感器“电源”、“CERS viewing”和“DIAL video player running”，显示“活动状态”背后的原始信号。仅在排查问题时需要。",
               "app_scan_interval": "在没有光盘播放时，集成会通过向播放机询问每个应用（约十个请求）来查找已打开的应用（Netflix、YouTube、Prime Video 等），每隔此秒数查找一次。找到应用后，每次常规轮询只检查该应用。缺点：播放机的网络栈很脆弱，这会带来额外流量；某个响应慢的应用可能使一次更新延迟几秒；刚打开的应用最多可能要等待这么久才会被发现。设为 0 可关闭：此时不会检测应用，应用打开期间播放机会显示为空闲。建议：60 或更大。",
               "scan_commands": "向播放器请求遥控命令列表，并在“修复”中报告此集成尚未使用的命令（没有则不显示任何内容）。与每次启动时的检查相同，并会恢复已忽略的提示。播放器必须处于开机状态。",
-              "list_commands": "显示播放器报告的所有遥控命令，可通过 remote.send_command 按名称发送。播放器必须处于开机状态。"
+              "list_commands": "显示播放器报告的所有遥控命令，可通过 remote.send_command 按名称发送。播放器必须处于开机状态。",
+              "always_send_commands": "本集成自带按键的名称，用逗号分隔，例如 Num1, Netflix。即使播放器未列出也会发送。留空则不添加。"
             }
           }
         }
@@ -173,11 +175,12 @@
       },
       "list_commands": {
         "title": "播放器的遥控命令",
-        "description": "播放器报告了 {count} 个遥控命令。可通过 `remote.send_command` 按名称发送（不区分大小写）：\n\n{commands}\n\n因此集成没有内置名称而从你的播放器添加的命令：{added}\n\n在本集成自带的按键中，只有播放和导航按键在播放器未列出时也会发送。"
+        "description": "播放器报告了 {count} 个遥控命令。可通过 `remote.send_command` 按名称发送（不区分大小写）：\n\n{commands}\n\n因此集成没有内置名称而从你的播放器添加的命令：{added}\n\n在本集成自带的按键中，只有播放和导航按键在播放器未列出时也会发送。在*高级*中添加的按键同样适用。"
       }
     },
     "error": {
-      "scan_failed": "无法向播放器请求命令。请开机后重试。"
+      "scan_failed": "无法向播放器请求命令。请开机后重试。",
+      "unknown_command_names": "本集成没有以下名称的按键：{names}"
     }
   },
   "services": {
@@ -284,7 +287,7 @@
       "message": "播放器已关闭或没有响应。请先打开它。"
     },
     "unreported_command": {
-      "message": "播放器的命令列表中没有 {command}，因此未发送。"
+      "message": "播放器的命令列表中没有 {command}，因此未发送。可在播放器选项的“高级”中允许发送。"
     },
     "unknown_command": {
       "message": "未知的遥控器命令：{command}"

@@ -152,13 +152,15 @@
               "show_diagnostic_sensors": "Mostra i sensori diagnostici",
               "app_scan_interval": "Cerca un'app aperta ogni (secondi, 0 = mai)",
               "scan_commands": "Cerca ora i comandi non utilizzati",
-              "list_commands": "Elenca i comandi del telecomando del lettore"
+              "list_commands": "Elenca i comandi del telecomando del lettore",
+              "always_send_commands": "Tasti da inviare anche se non elencati"
             },
             "data_description": {
               "show_diagnostic_sensors": "Aggiunge tre sensori, Power, CERS viewing e DIAL video player running, che mostrano i segnali grezzi alla base di Attività. Sono necessari solo per la risoluzione dei problemi.",
               "app_scan_interval": "Quando non è in riproduzione alcun disco, l'integrazione cerca le app aperte (Netflix, YouTube, Prime Video e altre) interrogando il lettore per ciascuna app: circa dieci richieste per ogni intervallo impostato. Quando viene individuata un'app, durante ogni normale controllo viene verificata solo quella. Svantaggi: lo stack di rete del lettore è fragile e questo genera traffico aggiuntivo; un'app lenta può ritardare un aggiornamento di alcuni secondi; inoltre, il rilevamento di una nuova app aperta può richiedere fino all'intero intervallo. Imposta 0 per disattivare la funzione: le app non verranno rilevate e il lettore risulterà inattivo mentre un'app è aperta. Consigliato: 60 o più.",
               "scan_commands": "Chiede al lettore l'elenco dei suoi comandi remoti e segnala in Riparazioni quelli che questa integrazione non utilizza ancora (se non ce ne sono, non viene mostrato nulla). Esegue lo stesso controllo effettuato a ogni avvio e ripristina anche un avviso che avevi ignorato. Il lettore deve essere acceso.",
-              "list_commands": "Mostra tutti i comandi del telecomando comunicati dal lettore, che puoi inviare per nome con remote.send_command. Il lettore deve essere acceso."
+              "list_commands": "Mostra tutti i comandi del telecomando comunicati dal lettore, che puoi inviare per nome con remote.send_command. Il lettore deve essere acceso.",
+              "always_send_commands": "Nomi dei tasti dell'integrazione, separati da virgole, ad esempio Num1, Netflix. Vengono inviati anche se il lettore non li elenca. Lascia vuoto per non aggiungerne."
             }
           }
         }
@@ -173,11 +175,12 @@
       },
       "list_commands": {
         "title": "Comandi del telecomando del lettore",
-        "description": "Il lettore segnala {count} comandi del telecomando. Puoi inviarli con `remote.send_command` usando il loro nome (le maiuscole non fanno differenza):\n\n{commands}\n\nComandi aggiunti dall'elenco del tuo lettore perché questa integrazione non aveva un nome predefinito: {added}\n\nTra i tasti dell'integrazione, solo quelli di riproduzione e navigazione vengono inviati anche se il lettore non li elenca."
+        "description": "Il lettore segnala {count} comandi del telecomando. Puoi inviarli con `remote.send_command` usando il loro nome (le maiuscole non fanno differenza):\n\n{commands}\n\nComandi aggiunti dall'elenco del tuo lettore perché questa integrazione non aveva un nome predefinito: {added}\n\nTra i tasti dell'integrazione, solo quelli di riproduzione e navigazione vengono inviati anche se il lettore non li elenca. Lo stesso vale per i tasti che aggiungi in *Avanzate*."
       }
     },
     "error": {
-      "scan_failed": "Impossibile richiedere al lettore l'elenco dei comandi. Accendilo e riprova."
+      "scan_failed": "Impossibile richiedere al lettore l'elenco dei comandi. Accendilo e riprova.",
+      "unknown_command_names": "L'integrazione non ha nessun tasto chiamato: {names}"
     }
   },
   "services": {
@@ -284,7 +287,7 @@
       "message": "Il lettore è spento o non risponde. Accendilo prima."
     },
     "unreported_command": {
-      "message": "Il lettore non elenca il comando {command}, quindi non è stato inviato."
+      "message": "Il lettore non elenca il comando {command}, quindi non è stato inviato. Puoi consentirlo in Avanzate, nelle opzioni del lettore."
     },
     "unknown_command": {
       "message": "Comando del telecomando sconosciuto: {command}"

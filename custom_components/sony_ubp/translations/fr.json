@@ -152,13 +152,15 @@
               "show_diagnostic_sensors": "Afficher les capteurs de diagnostic",
               "app_scan_interval": "Chercher une application ouverte toutes les (secondes, 0 = jamais)",
               "scan_commands": "Rechercher maintenant les commandes inutilisées",
-              "list_commands": "Lister les commandes du lecteur"
+              "list_commands": "Lister les commandes du lecteur",
+              "always_send_commands": "Touches à envoyer même si elles ne sont pas listées"
             },
             "data_description": {
               "show_diagnostic_sensors": "Ajoute trois capteurs, « Alimentation », « CERS viewing » et « DIAL video player running », qui montrent les signaux bruts derrière « Activité ». Utile uniquement pour le dépannage.",
               "app_scan_interval": "Tant qu'aucun disque n'est en lecture, l'intégration cherche une application ouverte (Netflix, YouTube, Prime Video et d'autres) en interrogeant le lecteur sur chaque application, soit une dizaine de requêtes, une fois par ce nombre de secondes. Quand une application est trouvée, seule celle-ci est vérifiée à chaque interrogation normale. Inconvénients : la pile réseau du lecteur est fragile et cela représente du trafic en plus ; une application lente peut retarder une mise à jour de quelques secondes ; et une application qui vient de s'ouvrir peut mettre jusqu'à ce délai à être détectée. Mettez 0 pour désactiver : les applications ne sont alors pas détectées et le lecteur apparaît inactif pendant qu'une application est ouverte. Recommandé : 60 ou plus.",
               "scan_commands": "Demande au lecteur sa liste de commandes et signale dans Réparations celles que cette intégration n'utilise pas encore (rien n'apparaît s'il n'y en a pas). Fait la même vérification qu'à chaque démarrage et fait revenir un avis ignoré. Le lecteur doit être allumé.",
-              "list_commands": "Affiche toutes les commandes de télécommande que le lecteur indique, utilisables avec remote.send_command par leur nom. Le lecteur doit être allumé."
+              "list_commands": "Affiche toutes les commandes de télécommande que le lecteur indique, utilisables avec remote.send_command par leur nom. Le lecteur doit être allumé.",
+              "always_send_commands": "Noms de touches propres à l'intégration, séparés par des virgules, par exemple Num1, Netflix. Elles sont envoyées même si votre lecteur ne les indique pas. Laissez vide pour n'en ajouter aucune."
             }
           }
         }
@@ -173,11 +175,12 @@
       },
       "list_commands": {
         "title": "Commandes de télécommande du lecteur",
-        "description": "Le lecteur indique {count} commandes de télécommande. Envoyez-les avec `remote.send_command` par leur nom (la casse n'importe pas) :\n\n{commands}\n\nAjoutées depuis votre lecteur car cette intégration n'avait pas de nom intégré pour elles : {added}\n\nParmi les touches propres à l'intégration, seules la lecture et la navigation sont envoyées même si votre lecteur ne les indique pas."
+        "description": "Le lecteur indique {count} commandes de télécommande. Envoyez-les avec `remote.send_command` par leur nom (la casse n'importe pas) :\n\n{commands}\n\nAjoutées depuis votre lecteur car cette intégration n'avait pas de nom intégré pour elles : {added}\n\nParmi les touches propres à l'intégration, seules la lecture et la navigation sont envoyées même si votre lecteur ne les indique pas. Il en va de même pour les touches ajoutées sous *Avancé*."
       }
     },
     "error": {
-      "scan_failed": "Impossible de demander ses commandes au lecteur. Allumez-le et réessayez."
+      "scan_failed": "Impossible de demander ses commandes au lecteur. Allumez-le et réessayez.",
+      "unknown_command_names": "L'intégration n'a aucune touche nommée : {names}"
     }
   },
   "services": {
@@ -284,7 +287,7 @@
       "message": "Le lecteur est éteint ou ne répond pas. Allumez-le d'abord."
     },
     "unreported_command": {
-      "message": "Votre lecteur n'indique pas la commande {command}, elle n'a donc pas été envoyée."
+      "message": "Votre lecteur n'indique pas la commande {command}, elle n'a donc pas été envoyée. Vous pouvez l'autoriser sous Avancé, dans les options du lecteur."
     },
     "unknown_command": {
       "message": "Commande de télécommande inconnue : {command}"

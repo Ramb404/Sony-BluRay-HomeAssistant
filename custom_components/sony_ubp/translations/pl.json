@@ -152,13 +152,15 @@
               "show_diagnostic_sensors": "Pokaż czujniki diagnostyczne",
               "app_scan_interval": "Sprawdzaj, czy aplikacja jest otwarta, co (sekundy, 0 = nigdy)",
               "scan_commands": "Wyszukaj teraz nieużywane polecenia",
-              "list_commands": "Wyświetl polecenia pilota zgłaszane przez odtwarzacz"
+              "list_commands": "Wyświetl polecenia pilota zgłaszane przez odtwarzacz",
+              "always_send_commands": "Przyciski wysyłane, nawet jeśli nie ma ich na liście"
             },
             "data_description": {
               "show_diagnostic_sensors": "Dodaje trzy czujniki: Power, CERS viewing i DIAL video player running. Pokazują one surowe sygnały, na podstawie których określana jest aktywność. Przydatne tylko podczas diagnozowania problemów.",
               "app_scan_interval": "Gdy żadna płyta nie jest odtwarzana, integracja sprawdza, czy otwarta jest aplikacja (Netflix, YouTube, Prime Video i inne), pytając odtwarzacz o każdą z nich. Jedno sprawdzenie obejmuje około dziesięciu żądań i jest wykonywane co określoną liczbę sekund. Po wykryciu aplikacji podczas każdej zwykłej kontroli sprawdzana jest już tylko ta aplikacja. Wady: stos sieciowy odtwarzacza jest niestabilny, a dodatkowe zapytania zwiększają ruch sieciowy; wolna aplikacja może opóźnić aktualizację o kilka sekund; wykrycie nowo otwartej aplikacji może potrwać do ustawionego czasu. Ustaw 0, aby wyłączyć tę funkcję: aplikacje nie będą wtedy wykrywane, a odtwarzacz będzie pokazywany jako bezczynny, gdy aplikacja będzie otwarta. Zalecana wartość: 60 lub więcej.",
               "scan_commands": "Pobiera odtwarzacza listę jego poleceń pilota i zgłasza w sekcji Naprawy te, których integracja jeszcze nie obsługuje (jeśli nie ma takich poleceń, nic się nie pojawi). Działa tak samo jak kontrola wykonywana przy każdym uruchomieniu; ponownie wyświetla również wcześniej zignorowane powiadomienie. Odtwarzacz musi być włączony.",
-              "list_commands": "Wyświetla wszystkie polecenia pilota zgłaszane przez odtwarzacz. Można je wysyłać według nazwy za pomocą remote.send_command. Odtwarzacz musi być włączony."
+              "list_commands": "Wyświetla wszystkie polecenia pilota zgłaszane przez odtwarzacz. Można je wysyłać według nazwy za pomocą remote.send_command. Odtwarzacz musi być włączony.",
+              "always_send_commands": "Nazwy przycisków integracji oddzielone przecinkami, na przykład Num1, Netflix. Są wysyłane, nawet jeśli odtwarzacz ich nie podaje. Pozostaw puste, aby nie dodawać żadnych."
             }
           }
         }
@@ -173,11 +175,12 @@
       },
       "list_commands": {
         "title": "Polecenia pilota zgłaszane przez odtwarzacz",
-        "description": "Odtwarzacz zgłasza {count} poleceń pilota. Możesz wysłać dowolne z nich za pomocą `remote.send_command`, podając nazwę (wielkość liter nie ma znaczenia):\n\n{commands}\n\nPolecenia dodane na podstawie listy odtwarzacza, ponieważ integracja nie miała dla nich wbudowanych nazw: {added}\n\nZ przycisków integracji tylko przyciski odtwarzania i nawigacji są wysyłane także wtedy, gdy odtwarzacz ich nie podaje."
+        "description": "Odtwarzacz zgłasza {count} poleceń pilota. Możesz wysłać dowolne z nich za pomocą `remote.send_command`, podając nazwę (wielkość liter nie ma znaczenia):\n\n{commands}\n\nPolecenia dodane na podstawie listy odtwarzacza, ponieważ integracja nie miała dla nich wbudowanych nazw: {added}\n\nZ przycisków integracji tylko przyciski odtwarzania i nawigacji są wysyłane także wtedy, gdy odtwarzacz ich nie podaje. To samo dotyczy przycisków dodanych w sekcji *Zaawansowane*."
       }
     },
     "error": {
-      "scan_failed": "Nie udało się pobrać listy poleceń odtwarzacza. Włącz odtwarzacz i spróbuj ponownie."
+      "scan_failed": "Nie udało się pobrać listy poleceń odtwarzacza. Włącz odtwarzacz i spróbuj ponownie.",
+      "unknown_command_names": "Integracja nie ma przycisku o nazwie: {names}"
     }
   },
   "services": {
@@ -284,7 +287,7 @@
       "message": "Odtwarzacz jest wyłączony lub nie odpowiada. Najpierw go włącz."
     },
     "unreported_command": {
-      "message": "Odtwarzacz nie podaje polecenia {command}, więc nie zostało wysłane."
+      "message": "Odtwarzacz nie podaje polecenia {command}, więc nie zostało wysłane. Możesz na nie zezwolić w sekcji Zaawansowane w opcjach odtwarzacza."
     },
     "unknown_command": {
       "message": "Nieznane polecenie pilota: {command}"

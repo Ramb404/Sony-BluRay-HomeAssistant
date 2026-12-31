@@ -47,6 +47,8 @@ from .client import (
     normalize_mac,
 )
 from .const import (
+    CONF_ALWAYS_SEND,
+    IRCC_CODES,
     CLIENT_NAME,
     CONF_APP_SCAN_INTERVAL,
     CONF_AUTO_DISCOVERY,
@@ -775,6 +777,20 @@ class SonyBdpConfigFlow(ConfigFlow, domain=DOMAIN):
 _interval_validator = vol.All(vol.Coerce(float), vol.Range(min=0, min_included=False))
 
 
+def _parse_command_names(text: str) -> tuple[list[str], list[str]]:
+    """Split typed button names: (built-in names as the integration spells them, names it does not have)."""
+    known = {name.casefold(): name for name in IRCC_CODES}
+    names: list[str] = []
+    unknown: list[str] = []
+    for word in text.replace(",", " ").split():
+        name = known.get(word.casefold())
+        if name is None:
+            unknown.append(word)
+        elif name not in names:
+            names.append(name)
+    return names, unknown
+
+
 class SonyBdpOptionsFlow(OptionsFlowBase):
     """Polling interval and auto discovery."""
 
@@ -789,7 +805,18 @@ class SonyBdpOptionsFlow(OptionsFlowBase):
             advanced = dict(user_input.get("advanced", {}))
             scan = advanced.pop("scan_commands", False)  # one-shot actions, never stored
             listing = advanced.pop("list_commands", False)
+            typed = advanced.pop(CONF_ALWAYS_SEND, "")
+            names, unknown = _parse_command_names(typed)
+            if unknown:
+                return self.async_show_form(
+                    step_id="init",
+                    data_schema=self._schema(typed),
+                    errors={"base": "unknown_command_names"},
+                    description_placeholders={"names": ", ".join(unknown)},
+                )
             flat.update(advanced)
+            if names:
+                flat[CONF_ALWAYS_SEND] = names
             if not (scan or listing):
                 return self.async_create_entry(data=flat)
             found = await async_scan_remote_commands(self.hass, self.config_entry)
@@ -835,7 +862,8 @@ class SonyBdpOptionsFlow(OptionsFlowBase):
     ) -> ConfigFlowResult:
         return self.async_create_entry(data=self._flat)
 
-    def _schema(self) -> vol.Schema:
+    def _schema(self, typed: str | None = None) -> vol.Schema:
+        """typed: what is in the button name box, to show it again after an error."""
         options = self.config_entry.options
         options_limited = bool(self.config_entry.data.get(CONF_LIMITED))
         return vol.Schema(
@@ -880,6 +908,14 @@ class SonyBdpOptionsFlow(OptionsFlowBase):
                                     else {
                                         vol.Required("scan_commands", default=False): bool,
                                         vol.Required("list_commands", default=False): bool,
+                                        vol.Optional(
+                                            CONF_ALWAYS_SEND,
+                                            description={
+                                                "suggested_value": ", ".join(options.get(CONF_ALWAYS_SEND, []))
+                                                if typed is None
+                                                else typed
+                                            },
+                                        ): str,
                                     }
                                 ),
                             }

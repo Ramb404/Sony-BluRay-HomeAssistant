@@ -152,13 +152,15 @@
               "show_diagnostic_sensors": "Diagnosesensoren weergeven",
               "app_scan_interval": "Controleren op een geopende app, elke (seconden, 0 = nooit)",
               "scan_commands": "Nu zoeken naar ongebruikte opdrachten",
-              "list_commands": "De afstandsbedieningsopdrachten van de speler weergeven"
+              "list_commands": "De afstandsbedieningsopdrachten van de speler weergeven",
+              "always_send_commands": "Knoppen die ook worden verzonden als ze niet vermeld staan"
             },
             "data_description": {
               "show_diagnostic_sensors": "Voegt drie sensoren toe: Power, CERS viewing en DIAL video player running. Deze tonen de ruwe signalen waarop Activiteit is gebaseerd. Alleen nodig bij het oplossen van problemen.",
               "app_scan_interval": "Zolang er geen schijf wordt afgespeeld, zoekt de integratie naar een geopende app (Netflix, YouTube, Prime Video en andere) door de speler naar elke app te vragen. Dit zijn ongeveer tien verzoeken per controle-interval. Zodra een app is gevonden, wordt bij elke normale controle alleen die app gecontroleerd. Nadelen: de netwerkstack van de speler is kwetsbaar en dit zorgt voor extra netwerkverkeer; een trage app kan een update enkele seconden vertragen; en het kan maximaal dit aantal seconden duren voordat een nieuw geopende app wordt opgemerkt. Stel dit in op 0 om de functie uit te schakelen: apps worden dan niet gedetecteerd en de speler wordt als inactief weergegeven terwijl er een app geopend is. Aanbevolen: 60 of hoger.",
               "scan_commands": "Vraagt de speler om zijn lijst met afstandsbedieningsopdrachten en meldt onder Reparaties welke opdrachten deze integratie nog niet gebruikt (er verschijnt niets als er geen zijn). Dit doet hetzelfde als de controle bij elke start en toont ook een melding opnieuw als je die eerder hebt genegeerd. De speler moet aanstaan.",
-              "list_commands": "Toont alle afstandsbedieningsopdrachten die de speler meldt. Je kunt ze op naam versturen met remote.send_command. De speler moet aanstaan."
+              "list_commands": "Toont alle afstandsbedieningsopdrachten die de speler meldt. Je kunt ze op naam versturen met remote.send_command. De speler moet aanstaan.",
+              "always_send_commands": "Namen van de eigen knoppen van de integratie, gescheiden door komma's, bijvoorbeeld Num1, Netflix. Ze worden ook verzonden als je speler ze niet vermeldt. Laat leeg om er geen toe te voegen."
             }
           }
         }
@@ -173,11 +175,12 @@
       },
       "list_commands": {
         "title": "Afstandsbedieningsopdrachten van de speler",
-        "description": "De speler meldt {count} afstandsbedieningsopdrachten. Verstuur ze op naam met `remote.send_command` (hoofdletters en kleine letters maken niet uit):\n\n{commands}\n\nOpdrachten die rechtstreeks van je speler zijn toegevoegd omdat deze integratie er nog geen ingebouwde naam voor had: {added}\n\nVan de eigen knoppen van de integratie worden alleen afspeel- en navigatieknoppen ook verzonden als je speler ze niet vermeldt."
+        "description": "De speler meldt {count} afstandsbedieningsopdrachten. Verstuur ze op naam met `remote.send_command` (hoofdletters en kleine letters maken niet uit):\n\n{commands}\n\nOpdrachten die rechtstreeks van je speler zijn toegevoegd omdat deze integratie er nog geen ingebouwde naam voor had: {added}\n\nVan de eigen knoppen van de integratie worden alleen afspeel- en navigatieknoppen ook verzonden als je speler ze niet vermeldt. Hetzelfde geldt voor knoppen die je onder *Geavanceerd* toevoegt."
       }
     },
     "error": {
-      "scan_failed": "De opdrachtenlijst van de speler kon niet worden opgevraagd. Zet de speler aan en probeer het opnieuw."
+      "scan_failed": "De opdrachtenlijst van de speler kon niet worden opgevraagd. Zet de speler aan en probeer het opnieuw.",
+      "unknown_command_names": "De integratie heeft geen knop met de naam: {names}"
     }
   },
   "services": {
@@ -284,7 +287,7 @@
       "message": "De speler staat uit of reageert niet. Zet hem eerst aan."
     },
     "unreported_command": {
-      "message": "Je speler vermeldt de opdracht {command} niet, dus die is niet verzonden."
+      "message": "Je speler vermeldt de opdracht {command} niet, dus die is niet verzonden. Je kunt dit toestaan onder Geavanceerd in de opties van de speler."
     },
     "unknown_command": {
       "message": "Onbekend afstandsbedieningscommando: {command}"

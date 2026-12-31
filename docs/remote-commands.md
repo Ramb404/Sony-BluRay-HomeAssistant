@@ -86,6 +86,8 @@ Sent whether or not your player lists them, so one your player does not have wil
 
 If your player does not list one, the action fails with an error and nothing in that call is sent.
 
+To send one anyway, open the player's options, expand *Advanced* and type its name under *Buttons to send even if not listed* (several are separated by commas, for example `Num1, Netflix`). Only names in the two tables here can be added; a raw base64 code needs no adding.
+
 | Group | Commands |
 | --- | --- |
 | Numbers | `Num0`, `Num1`, `Num2`, `Num3`, `Num4`, `Num5`, `Num6`, `Num7`, `Num8`, `Num9` |
