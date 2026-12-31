@@ -73,10 +73,21 @@ The same thing works from the media player: `media_player.play_media` with `medi
 
 ## Commands
 
+### Always sent
+
+Sent whether or not your player lists them, so one your player does not have will simply do nothing.
+
 | Group | Commands |
 | --- | --- |
 | Navigation | `Up`, `Down`, `Left`, `Right`, `Confirm`, `Return`, `Home`, `Options`, `TopMenu`, `PopUpMenu`, `Display` |
 | Playback | `Play`, `Pause`, `Stop`, `Rewind`, `Forward`, `Prev`, `Next`, `Replay`, `Advance`, `Eject` |
+
+### Sent only if your player lists them
+
+If your player does not list one, the action fails with an error and nothing in that call is sent.
+
+| Group | Commands |
+| --- | --- |
 | Numbers | `Num0`, `Num1`, `Num2`, `Num3`, `Num4`, `Num5`, `Num6`, `Num7`, `Num8`, `Num9` |
 | Color keys | `Red`, `Green`, `Yellow`, `Blue` |
 | Audio / video | `Audio`, `SubTitle`, `Angle`, `Mode3D`, `Karaoke` |
@@ -84,7 +95,7 @@ The same thing works from the media player: `media_player.play_media` with `medi
 
 These are the 43 commands known so far. The UBP-X700 and BDP-S3700 each report exactly this list with identical codes, and every button has been tested on a UBP-X700. `Power` is a toggle; prefer the media player's turn on / turn off.
 
-The **Navigation** and **Playback** rows are always sent, so one your player does not have will simply do nothing. The other rows are sent only if your player lists them; otherwise the action fails with an error and nothing in that call is sent. Two cases are different:
+Two cases are different for the second table:
 
 - The media player's *turn off* sends `Power` either way.
 - If the integration has no command list from the player (not read yet, or the player would not give one), every name in the table is sent.
