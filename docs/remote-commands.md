@@ -5,7 +5,7 @@
 
 Use these names with `remote.send_command` (case-insensitive). Raw base64 IRCC codes are also accepted.
 
-**Which buttons exist depends on your player.** Playback and navigation buttons are always sent. Every other button is sent only if your player lists it. Your player may also have buttons beyond the [list below](#commands). See [Commands only your player has](#commands-only-your-player-has) to find out what yours reports.
+**Which buttons exist depends on your player.** Playback and navigation buttons are always sent. Every other button is sent only if your player lists it. Your player may also have buttons beyond the [list below](#commands). See [List commands your player supports](#list-commands-your-player-supports) to find out what yours reports.
 
 ```yaml
 action: remote.send_command
@@ -93,7 +93,7 @@ Raw base64 codes are not checked against the list. Other models can have fewer o
 
 ## Commands only your player has
 
-Players can report buttons that are not in the table above. A BDP-S3100 (from 2013) reports eight, which its owner looked up. They are accepted by name like any other, using the player's own code, but they are known, so they raise no notice:
+Players can report buttons that are not in the table above. They are accepted by name like any other, using the player's own code, but they are known, so they raise no notice:
 
 | Command | What it is for |
 | --- | --- |
@@ -103,5 +103,7 @@ Players can report buttons that are not in the table above. A BDP-S3100 (from 20
 | `ZoomIn`, `ZoomOut` | Probably for browser content. Not checked. |
 
 None of these has been tested here, and they may do nothing on newer players.
+
+## List commands your player supports
 
 If your player lists other remote commands that are in neither table, the integration adds them automatically when it reads the player's own command list (at start, or the first time the player is seen on). They work with `remote.send_command` by the name the player gives them, in any capitalisation, using the player's own code. To see everything your player reports, open the player's options, expand *Advanced*, tick *List the player's remote commands* and submit (the player must be on). The notice under *Settings > Repairs* also names them. Please report them with the notice's link.
