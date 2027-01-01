@@ -11,7 +11,7 @@
 | While the player is **off** | 30 | 10 |
 
 The minimums are advice only. Any value above zero is accepted, and a warning is logged if you go below the
-recommendation. Lower values could make the player unresponsive. A lower value for the piwered off polling delay is unlikely to cuase issues besides creating unnecessary traffic. After a power command the integration polls every 5 s
+recommendation. Lower values could make the player unresponsive. A lower value for the powered off polling delay is unlikely to cause issues besides creating unnecessary traffic. After a power command the integration polls every 5 s
 for about a minute regardless. An older single `scan_interval` setting is read as the "on" interval.
 
 ## When the player shows as off
@@ -19,5 +19,5 @@ for about a minute regardless. An older single `scan_interval` setting is read a
 A busy player can miss a single check, so a player that was on has to miss two in a row before it shows as off (or
 unavailable). The second check comes one normal "on" interval later. There is no second check when:
 
-- with full control, the player refuses the connection, which is what a player in standby with Quick Start does
+- With full control, the player refuses the connection, which is what a player in standby with Quick Start does
 - *Power* was pressed from Home Assistant in the last minute
