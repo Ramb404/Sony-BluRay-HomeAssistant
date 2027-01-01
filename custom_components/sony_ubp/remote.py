@@ -6,8 +6,6 @@ from collections.abc import Iterable
 from typing import Any
 
 from homeassistant.components.remote import (
-    ATTR_DELAY_SECS,
-    ATTR_NUM_REPEATS,
     DEFAULT_DELAY_SECS,
     RemoteEntity,
 )
@@ -47,7 +45,7 @@ class SonyBdpRemote(SonyBdpEntity, RemoteEntity):
         await self.coordinator.async_power_off()
 
     async def async_send_command(self, command: Iterable[str], **kwargs: Any) -> None:
-        repeats = kwargs.get(ATTR_NUM_REPEATS, 1)
-        delay = kwargs.get(ATTR_DELAY_SECS, DEFAULT_DELAY_SECS)
+        repeats = kwargs.get("num_repeats", 1)
+        delay = kwargs.get("delay_secs", DEFAULT_DELAY_SECS)
         commands = [cmd for cmd in command for _ in range(repeats)]
         await self.coordinator.async_send(*commands, delay=delay)
