@@ -109,6 +109,17 @@ IRCC_CODES: dict[str, str] = {
     "Mode3D": "AAAAAwAAHFoAAABNAw==",
 }
 
+# Playback and navigation are sent even if the player does not list them. Every other built-in button
+# is sent only when the player's own command list has it.
+ALWAYS_SENT_COMMANDS = (
+    "Up", "Down", "Left", "Right", "Confirm", "Return", "Home", "Options", "TopMenu", "PopUpMenu", "Display",
+    "Play", "Pause", "Stop", "Rewind", "Forward", "Prev", "Next", "Replay", "Advance", "Eject",
+)
+ALWAYS_SENT_FOLDED = {name.casefold() for name in ALWAYS_SENT_COMMANDS}
+
+# Option: built-in button names the owner wants sent even though the player does not list them.
+CONF_ALWAYS_SEND = "always_send_commands"
+
 # Player events (for device triggers): fired on the Home Assistant bus as EVENT_PLAYER.
 EVENT_PLAYER = f"{DOMAIN}_event"
 EVENT_POWER_ON = "power_on"

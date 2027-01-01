@@ -1079,6 +1079,93 @@ async def test_remote_rejects_unknown_before_sending(hass: HomeAssistant, mock_p
     assert mock_player.ircc == []  # nothing sent, even the valid first command
 
 
+async def test_unlisted_buttons_are_held_back_except_playback_and_navigation(
+    hass: HomeAssistant, mock_player: MockPlayer, setup
+) -> None:
+    remote = entity_id(hass, "remote", "remote")
+    coordinator = setup.runtime_data
+    coordinator.player_commands = {"num1": IRCC_CODES["Num1"]}  # a player that lists only this
+
+    async def send(*commands: str) -> None:
+        await hass.services.async_call(
+            "remote", "send_command", {"entity_id": remote, "command": list(commands), "delay_secs": 0}, blocking=True
+        )
+
+    await send("Up", "eject", "Num1", IRCC_CODES["Red"])
+    assert mock_player.ircc == [IRCC_CODES[n] for n in ("Up", "Eject", "Num1", "Red")]
+
+    mock_player.ircc.clear()
+    for unlisted in ("Num2", "Netflix", "Power"):
+        with pytest.raises(ServiceValidationError, match="does not list"):
+            await send("Play", unlisted)
+    assert mock_player.ircc == []  # nothing sent, not even the valid button before it
+
+    await coordinator.async_power_off()  # turning off still works
+    assert mock_player.ircc == [IRCC_CODES["Power"]]
+
+    mock_player.ircc.clear()
+    mock_player.on = True
+    coordinator.player_commands = {}  # no list to go by
+    await coordinator.async_refresh()
+    await send("Num2")
+    assert mock_player.ircc == [IRCC_CODES["Num2"]]
+
+
+async def test_options_add_buttons_to_send_even_if_not_listed(
+    hass: HomeAssistant, mock_player: MockPlayer
+) -> None:
+    mock_player.remote_commands = {"Play": IRCC_CODES["Play"]}
+    entry = make_entry()
+    entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+
+    async def submit(flow_id: str, text: str | None):
+        advanced = {CONF_APP_SCAN_INTERVAL: 60}
+        if text is not None:
+            advanced["always_send_commands"] = text
+        return await hass.config_entries.options.async_configure(
+            flow_id,
+            {
+                CONF_SCAN_INTERVAL_ON: 20,
+                CONF_SCAN_INTERVAL_OFF: 60,
+                CONF_AUTO_DISCOVERY: True,
+                CONF_QUICK_START: False,
+                "advanced": advanced,
+            },
+        )
+
+    result = await hass.config_entries.options.async_init(entry.entry_id)
+    result = await submit(result["flow_id"], "Num1, Bogus")
+    assert result["errors"] == {"base": "unknown_command_names"}
+    assert result["description_placeholders"] == {"names": "Bogus"}
+
+    result = await submit(result["flow_id"], "num1,netflix  Num1")
+    assert result["data"]["always_send_commands"] == ["Num1", "Netflix"]
+    await hass.async_block_till_done()
+    remote = entity_id(hass, "remote", "remote")
+
+    async def send(command: str) -> None:
+        await hass.services.async_call(
+            "remote", "send_command", {"entity_id": remote, "command": [command]}, blocking=True
+        )
+
+    await send("Num1")
+    await send("Netflix")
+    assert mock_player.ircc == [IRCC_CODES["Num1"], IRCC_CODES["Netflix"]]
+    with pytest.raises(ServiceValidationError, match="does not list"):
+        await send("Num2")
+
+    # Emptying the box removes them again.
+    result = await hass.config_entries.options.async_init(entry.entry_id)
+    result = await submit(result["flow_id"], None)
+    assert "always_send_commands" not in result["data"]
+    await hass.async_block_till_done()
+    with pytest.raises(ServiceValidationError, match="does not list"):
+        await send("Num1")
+    await hass.config_entries.async_unload(entry.entry_id)
+
+
 async def test_commands_fail_cleanly_when_off(hass: HomeAssistant, mock_player: MockPlayer, setup) -> None:
     remote = entity_id(hass, "remote", "remote")
     mock_player.on = False

@@ -5,7 +5,7 @@
 
 Use these names with `remote.send_command` (case-insensitive). Raw base64 IRCC codes are also accepted.
 
-**Which buttons exist depends on your player.** The [list below](#commands) is the complete set of possible actions. Your player may have more, and some of these may do nothing on it. See [Commands only your player has](#commands-only-your-player-has) to find out what yours reports.
+**Which buttons exist depends on your player.** Playback and navigation buttons are always sent. Every other button is sent only if your player lists it. Your player may also have buttons beyond the [list below](#commands). See [List commands your player supports](#list-commands-your-player-supports) to find out what yours reports.
 
 ```yaml
 action: remote.send_command
@@ -73,10 +73,23 @@ The same thing works from the media player: `media_player.play_media` with `medi
 
 ## Commands
 
+### Always sent
+
+Sent whether or not your player lists them, so one your player does not have will simply do nothing.
+
 | Group | Commands |
 | --- | --- |
 | Navigation | `Up`, `Down`, `Left`, `Right`, `Confirm`, `Return`, `Home`, `Options`, `TopMenu`, `PopUpMenu`, `Display` |
 | Playback | `Play`, `Pause`, `Stop`, `Rewind`, `Forward`, `Prev`, `Next`, `Replay`, `Advance`, `Eject` |
+
+### Sent only if your player lists them
+
+If your player does not list one, the action fails with an error and nothing in that call is sent.
+
+To send one anyway, open the player's options, expand *Advanced* and type its name under *Buttons to send even if not listed* (several are separated by commas, for example `Num1, Netflix`). Only names in the two tables here can be added; a raw base64 code needs no adding.
+
+| Group | Commands |
+| --- | --- |
 | Numbers | `Num0`, `Num1`, `Num2`, `Num3`, `Num4`, `Num5`, `Num6`, `Num7`, `Num8`, `Num9` |
 | Color keys | `Red`, `Green`, `Yellow`, `Blue` |
 | Audio / video | `Audio`, `SubTitle`, `Angle`, `Mode3D`, `Karaoke` |
@@ -84,7 +97,12 @@ The same thing works from the media player: `media_player.play_media` with `medi
 
 These are the 43 commands known so far. The UBP-X700 and BDP-S3700 each report exactly this list with identical codes, and every button has been tested on a UBP-X700. `Power` is a toggle; prefer the media player's turn on / turn off.
 
-The integration sends any name in this table whether or not your player lists it, so a button your player does not have will simply do nothing. Other models can have fewer or more buttons.
+Two cases are different for the second table:
+
+- The media player's *turn off* sends `Power` either way.
+- If the integration has no command list from the player (not read yet, or the player would not give one), every name in the table is sent.
+
+Raw base64 codes are not checked against the list. Other models can have fewer or more buttons.
 
 ## Commands only your player has
 

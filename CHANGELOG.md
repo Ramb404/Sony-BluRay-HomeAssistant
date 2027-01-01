@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Only playback and navigation buttons are sent when the player does not list them. Number, colour, audio/video, `Netflix`, `Favorites` and `Power` buttons sent with `remote.send_command` now need to be in the player's command list, or be added under *Advanced > Buttons to send even if not listed* in the options, or the action fails with an error. *Turn off* is unaffected.
+- Dutch and Polish setup screens and notices show line breaks instead of a literal `\n`.
 - Setup says to leave the player on its Home screen before pairing, and what to do if no PIN appears.
 - Error messages from actions and *Enter an address manually* in setup are shown in your Home Assistant language.
 - After *turn on*, the faster checking starts right away instead of after the next slow check, so the player shows as on sooner.

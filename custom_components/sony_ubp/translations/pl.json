@@ -51,14 +51,14 @@
       },
       "limited": {
         "title": "Tryb ograniczony dla {name}",
-        "description": "Home Assistant wykrywa **{name}** ({host}), ale nie może go sparować, ponieważ porty sterujące są zamknięte. Tak zachowują się niektóre nowsze modele, na przykład UBP-X800M2.\\n\\n**Zanim przejdziesz dalej, spróbuj zmienić ustawienia odtwarzacza:** w sekcji *Network Settings* włącz **Auto Home Network Access Permission**, sprawdź ustawienie **Home Network Access Control** i zezwól na dostęp urządzeniom. Upewnij się również, że opcja **Remote Start** jest włączona. Następnie uruchom ponownie odtwarzacz i dodaj go ponownie. Może to umożliwić pełne sterowanie.\\n\\n**W trybie ograniczonym możesz:**\\n- uruchamiać aplikacje (Netflix, YouTube i inne), a także filmy i playlisty YouTube\\n- sprawdzać, czy otwarty jest wbudowany odtwarzacz wideo lub aplikacja (informacje są pobierane z odtwarzacza, więc wykrycie może zająć trochę czasu)\\n- włączać odtwarzacz przez Wake-on-LAN (wymaga opcji Remote Start)\\n\\n**Nie możesz:**\\n- używać przycisków pilota (strzałek, Enter, odtwarzania, pauzy, zatrzymania itd.) ani wyłączać odtwarzacza\\n- odczytywać informacji o płycie, wysuwać jej ani sprawdzać stanu tacki\\n- polegać na dokładnym stanie włączenia: odtwarzacz jest uznawany za włączony za każdym razem, gdy odpowiada w sieci, również w trybie czuwania sieciowego\\n\\nTen tryb jest nowy. Jeśli z niego korzystasz, otwórz zgłoszenie w GitHub, podając model i wersję oprogramowania, oraz opisz swoje doświadczenia.",
+        "description": "Home Assistant wykrywa **{name}** ({host}), ale nie może go sparować, ponieważ porty sterujące są zamknięte. Tak zachowują się niektóre nowsze modele, na przykład UBP-X800M2.\n\n**Zanim przejdziesz dalej, spróbuj zmienić ustawienia odtwarzacza:** w sekcji *Network Settings* włącz **Auto Home Network Access Permission**, sprawdź ustawienie **Home Network Access Control** i zezwól na dostęp urządzeniom. Upewnij się również, że opcja **Remote Start** jest włączona. Następnie uruchom ponownie odtwarzacz i dodaj go ponownie. Może to umożliwić pełne sterowanie.\n\n**W trybie ograniczonym możesz:**\n- uruchamiać aplikacje (Netflix, YouTube i inne), a także filmy i playlisty YouTube\n- sprawdzać, czy otwarty jest wbudowany odtwarzacz wideo lub aplikacja (informacje są pobierane z odtwarzacza, więc wykrycie może zająć trochę czasu)\n- włączać odtwarzacz przez Wake-on-LAN (wymaga opcji Remote Start)\n\n**Nie możesz:**\n- używać przycisków pilota (strzałek, Enter, odtwarzania, pauzy, zatrzymania itd.) ani wyłączać odtwarzacza\n- odczytywać informacji o płycie, wysuwać jej ani sprawdzać stanu tacki\n- polegać na dokładnym stanie włączenia: odtwarzacz jest uznawany za włączony za każdym razem, gdy odpowiada w sieci, również w trybie czuwania sieciowego\n\nTen tryb jest nowy. Jeśli z niego korzystasz, otwórz zgłoszenie w GitHub, podając model i wersję oprogramowania, oraz opisz swoje doświadczenia.",
         "data": {
           "understand": "Rozumiem ograniczenia trybu ograniczonego"
         }
       },
       "skip_pairing": {
         "title": "Pomijanie parowania nie jest zalecane",
-        "description": "**Parowanie zapewnia pełne sterowanie. Pominięcie go oznacza utratę większości tych możliwości.** W trybie ograniczonym nadal możesz uruchamiać aplikacje (Netflix, YouTube i inne), filmy i playlisty YouTube, sprawdzać, czy aplikacja jest otwarta, oraz włączać odtwarzacz przez Wake-on-LAN. **Nie będziesz mieć** dostępu do przycisków pilota (strzałek, Enter, odtwarzania, pauzy, zatrzymania itd.), możliwości wyłączenia odtwarzacza, informacji o płycie, wysuwania płyty ani stanu tacki. Odtwarzacz będzie też pokazywany jako włączony za każdym razem, gdy odpowie w sieci.\\n\\nParowanie trwa minutę i nie zmienia żadnych ustawień odtwarzacza. Wróć do poprzedniego kroku i wpisz kod PIN, chyba że masz pewność, że chcesz pominąć parowanie.",
+        "description": "**Parowanie zapewnia pełne sterowanie. Pominięcie go oznacza utratę większości tych możliwości.** W trybie ograniczonym nadal możesz uruchamiać aplikacje (Netflix, YouTube i inne), filmy i playlisty YouTube, sprawdzać, czy aplikacja jest otwarta, oraz włączać odtwarzacz przez Wake-on-LAN. **Nie będziesz mieć** dostępu do przycisków pilota (strzałek, Enter, odtwarzania, pauzy, zatrzymania itd.), możliwości wyłączenia odtwarzacza, informacji o płycie, wysuwania płyty ani stanu tacki. Odtwarzacz będzie też pokazywany jako włączony za każdym razem, gdy odpowie w sieci.\n\nParowanie trwa minutę i nie zmienia żadnych ustawień odtwarzacza. Wróć do poprzedniego kroku i wpisz kod PIN, chyba że masz pewność, że chcesz pominąć parowanie.",
         "data": {
           "understand": "Rozumiem i chcę używać trybu ograniczonego dla {name}"
         }
@@ -152,13 +152,15 @@
               "show_diagnostic_sensors": "Pokaż czujniki diagnostyczne",
               "app_scan_interval": "Sprawdzaj, czy aplikacja jest otwarta, co (sekundy, 0 = nigdy)",
               "scan_commands": "Wyszukaj teraz nieużywane polecenia",
-              "list_commands": "Wyświetl polecenia pilota zgłaszane przez odtwarzacz"
+              "list_commands": "Wyświetl polecenia pilota zgłaszane przez odtwarzacz",
+              "always_send_commands": "Przyciski wysyłane, nawet jeśli nie ma ich na liście"
             },
             "data_description": {
               "show_diagnostic_sensors": "Dodaje trzy czujniki: Power, CERS viewing i DIAL video player running. Pokazują one surowe sygnały, na podstawie których określana jest aktywność. Przydatne tylko podczas diagnozowania problemów.",
               "app_scan_interval": "Gdy żadna płyta nie jest odtwarzana, integracja sprawdza, czy otwarta jest aplikacja (Netflix, YouTube, Prime Video i inne), pytając odtwarzacz o każdą z nich. Jedno sprawdzenie obejmuje około dziesięciu żądań i jest wykonywane co określoną liczbę sekund. Po wykryciu aplikacji podczas każdej zwykłej kontroli sprawdzana jest już tylko ta aplikacja. Wady: stos sieciowy odtwarzacza jest niestabilny, a dodatkowe zapytania zwiększają ruch sieciowy; wolna aplikacja może opóźnić aktualizację o kilka sekund; wykrycie nowo otwartej aplikacji może potrwać do ustawionego czasu. Ustaw 0, aby wyłączyć tę funkcję: aplikacje nie będą wtedy wykrywane, a odtwarzacz będzie pokazywany jako bezczynny, gdy aplikacja będzie otwarta. Zalecana wartość: 60 lub więcej.",
               "scan_commands": "Pobiera odtwarzacza listę jego poleceń pilota i zgłasza w sekcji Naprawy te, których integracja jeszcze nie obsługuje (jeśli nie ma takich poleceń, nic się nie pojawi). Działa tak samo jak kontrola wykonywana przy każdym uruchomieniu; ponownie wyświetla również wcześniej zignorowane powiadomienie. Odtwarzacz musi być włączony.",
-              "list_commands": "Wyświetla wszystkie polecenia pilota zgłaszane przez odtwarzacz. Można je wysyłać według nazwy za pomocą remote.send_command. Odtwarzacz musi być włączony."
+              "list_commands": "Wyświetla wszystkie polecenia pilota zgłaszane przez odtwarzacz. Można je wysyłać według nazwy za pomocą remote.send_command. Odtwarzacz musi być włączony.",
+              "always_send_commands": "Nazwy przycisków integracji oddzielone przecinkami, na przykład Num1, Netflix. Są wysyłane, nawet jeśli odtwarzacz ich nie podaje. Pozostaw puste, aby nie dodawać żadnych."
             }
           }
         }
@@ -173,11 +175,12 @@
       },
       "list_commands": {
         "title": "Polecenia pilota zgłaszane przez odtwarzacz",
-        "description": "Odtwarzacz zgłasza {count} poleceń pilota. Możesz wysłać dowolne z nich za pomocą `remote.send_command`, podając nazwę (wielkość liter nie ma znaczenia):\\n\\n{commands}\\n\\nPolecenia dodane na podstawie listy odtwarzacza, ponieważ integracja nie miała dla nich wbudowanych nazw: {added}\\n\\nWbudowana lista integracji (zobacz dokumentację) również działa, nawet w przypadku przycisków, których odtwarzacz nie zgłasza."
+        "description": "Odtwarzacz zgłasza {count} poleceń pilota. Możesz wysłać dowolne z nich za pomocą `remote.send_command`, podając nazwę (wielkość liter nie ma znaczenia):\n\n{commands}\n\nPolecenia dodane na podstawie listy odtwarzacza, ponieważ integracja nie miała dla nich wbudowanych nazw: {added}\n\nZ przycisków integracji tylko przyciski odtwarzania i nawigacji są wysyłane także wtedy, gdy odtwarzacz ich nie podaje. To samo dotyczy przycisków dodanych w sekcji *Zaawansowane*."
       }
     },
     "error": {
-      "scan_failed": "Nie udało się pobrać listy poleceń odtwarzacza. Włącz odtwarzacz i spróbuj ponownie."
+      "scan_failed": "Nie udało się pobrać listy poleceń odtwarzacza. Włącz odtwarzacz i spróbuj ponownie.",
+      "unknown_command_names": "Integracja nie ma przycisku o nazwie: {names}"
     }
   },
   "services": {
@@ -193,7 +196,7 @@
         "step": {
           "confirm": {
             "title": "Quick Start w urządzeniu {name}",
-            "description": "Nowa opcja pozwala Home Assistant pokazywać odtwarzacz, który w ogóle nie odpowiada (jest odłączony od zasilania lub sieci), jako **niedostępny** zamiast **wyłączonego**. Działa tylko wtedy, gdy w ustawieniach odtwarzacza włączona jest funkcja Quick Start, ponieważ utrzymuje ona połączenie sieciowe odtwarzacza w trybie czuwania.\\n\\nWłącz tę opcję tylko wtedy, gdy Quick Start jest włączony w odtwarzaczu. Jeśli nie masz pewności lub Quick Start jest wyłączony, pozostaw tę opcję wyłączoną — nic się wtedy nie zmieni. Możesz zmienić to ustawienie później w opcjach integracji.",
+            "description": "Nowa opcja pozwala Home Assistant pokazywać odtwarzacz, który w ogóle nie odpowiada (jest odłączony od zasilania lub sieci), jako **niedostępny** zamiast **wyłączonego**. Działa tylko wtedy, gdy w ustawieniach odtwarzacza włączona jest funkcja Quick Start, ponieważ utrzymuje ona połączenie sieciowe odtwarzacza w trybie czuwania.\n\nWłącz tę opcję tylko wtedy, gdy Quick Start jest włączony w odtwarzaczu. Jeśli nie masz pewności lub Quick Start jest wyłączony, pozostaw tę opcję wyłączoną — nic się wtedy nie zmieni. Możesz zmienić to ustawienie później w opcjach integracji.",
             "data": {
               "quick_start": "Włączyłem opcję Quick Start w odtwarzaczu"
             }
@@ -206,7 +209,7 @@
     },
     "unsupported_remote_commands": {
       "title": "Wykryto nowe polecenia pilota w urządzeniu {name}",
-      "description": "Odtwarzacz ({model}) zgłasza polecenia pilota, dla których integracja nie ma wbudowanych nazw:\\n\\n{commands}\\n\\nZostały dodane automatycznie, więc `remote.send_command` akceptuje je według nazwy, używając kodów udostępnionych przez odtwarzacz. Mimo to skorzystaj z linku w tym powiadomieniu, aby zgłosić je w GitHub (model, nazwy i kody są już uzupełnione). Dzięki temu będzie można ustalić, co robi każde polecenie, i dodać je we właściwy sposób. Powiadomienie pozostanie widoczne, dopóki go nie zignorujesz."
+      "description": "Odtwarzacz ({model}) zgłasza polecenia pilota, dla których integracja nie ma wbudowanych nazw:\n\n{commands}\n\nZostały dodane automatycznie, więc `remote.send_command` akceptuje je według nazwy, używając kodów udostępnionych przez odtwarzacz. Mimo to skorzystaj z linku w tym powiadomieniu, aby zgłosić je w GitHub (model, nazwy i kody są już uzupełnione). Dzięki temu będzie można ustalić, co robi każde polecenie, i dodać je we właściwy sposób. Powiadomienie pozostanie widoczne, dopóki go nie zignorujesz."
     },
     "full_control_available": {
       "title": "Pełne sterowanie może być już dostępne dla {name}",
@@ -282,6 +285,9 @@
   "exceptions": {
     "player_off": {
       "message": "Odtwarzacz jest wyłączony lub nie odpowiada. Najpierw go włącz."
+    },
+    "unreported_command": {
+      "message": "Odtwarzacz nie podaje polecenia {command}, więc nie zostało wysłane. Możesz na nie zezwolić w sekcji Zaawansowane w opcjach odtwarzacza."
     },
     "unknown_command": {
       "message": "Nieznane polecenie pilota: {command}"

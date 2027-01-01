@@ -152,13 +152,15 @@
               "show_diagnostic_sensors": "Diagnosesensoren anzeigen",
               "app_scan_interval": "Nach einer geöffneten App suchen alle (Sekunden, 0 = nie)",
               "scan_commands": "Jetzt nach nicht genutzten Befehlen suchen",
-              "list_commands": "Fernbedienungsbefehle des Players anzeigen"
+              "list_commands": "Fernbedienungsbefehle des Players anzeigen",
+              "always_send_commands": "Tasten, die auch ohne Listeneintrag gesendet werden"
             },
             "data_description": {
               "show_diagnostic_sensors": "Fügt drei Sensoren hinzu, „Stromversorgung“, „CERS viewing“ und „DIAL video player running“, die die Rohsignale hinter „Aktivität“ zeigen. Nur zur Fehlersuche nötig.",
               "app_scan_interval": "Solange keine Disc läuft, sucht die Integration nach einer geöffneten App (Netflix, YouTube, Prime Video und andere), indem sie den Player zu jeder App befragt, etwa zehn Anfragen, einmal pro angegebener Zeit. Wird eine App gefunden, wird bei jeder normalen Abfrage nur noch diese App geprüft. Nachteile: Der Netzwerkstack des Players ist empfindlich und das ist zusätzlicher Datenverkehr; eine langsame App kann eine Aktualisierung um einige Sekunden verzögern; und eine neu geöffnete App wird erst nach bis zu dieser Zeit bemerkt. Mit 0 ist die Suche aus: Apps werden dann nicht erkannt und der Player erscheint im Leerlauf, während eine App offen ist. Empfohlen: 60 oder mehr.",
               "scan_commands": "Fragt den Player nach seiner Befehlsliste und meldet unter Reparaturen alle, die diese Integration noch nicht nutzt (ohne Befund erscheint nichts). Macht dasselbe wie die Prüfung bei jedem Start und holt auch eine ignorierte Meldung zurück. Der Player muss eingeschaltet sein.",
-              "list_commands": "Zeigt alle Fernbedienungsbefehle, die der Player meldet. Du kannst sie mit remote.send_command per Namen senden. Der Player muss eingeschaltet sein."
+              "list_commands": "Zeigt alle Fernbedienungsbefehle, die der Player meldet. Du kannst sie mit remote.send_command per Namen senden. Der Player muss eingeschaltet sein.",
+              "always_send_commands": "Namen der eigenen Tasten der Integration, durch Kommas getrennt, zum Beispiel Num1, Netflix. Sie werden auch gesendet, wenn dein Player sie nicht aufführt. Leer lassen, um keine hinzuzufügen."
             }
           }
         }
@@ -173,11 +175,12 @@
       },
       "list_commands": {
         "title": "Fernbedienungsbefehle des Players",
-        "description": "Der Player meldet {count} Fernbedienungsbefehle. Sende sie mit `remote.send_command` per Namen (Groß- und Kleinschreibung egal):\n\n{commands}\n\nAus deinem Player hinzugefügt, weil diese Integration keinen eingebauten Namen dafür hatte: {added}\n\nDie eigene Liste der Integration (siehe Dokumentation) funktioniert ebenfalls, auch für Tasten, die dein Player nicht meldet."
+        "description": "Der Player meldet {count} Fernbedienungsbefehle. Sende sie mit `remote.send_command` per Namen (Groß- und Kleinschreibung egal):\n\n{commands}\n\nAus deinem Player hinzugefügt, weil diese Integration keinen eingebauten Namen dafür hatte: {added}\n\nVon den eigenen Tasten der Integration werden nur Wiedergabe- und Navigationstasten auch dann gesendet, wenn dein Player sie nicht aufführt. Das gilt auch für Tasten, die du unter *Erweitert* hinzufügst."
       }
     },
     "error": {
-      "scan_failed": "Der Player konnte nicht nach seinen Befehlen gefragt werden. Schalte ihn ein und versuche es erneut."
+      "scan_failed": "Der Player konnte nicht nach seinen Befehlen gefragt werden. Schalte ihn ein und versuche es erneut.",
+      "unknown_command_names": "Die Integration hat keine Taste mit dem Namen: {names}"
     }
   },
   "services": {
@@ -282,6 +285,9 @@
   "exceptions": {
     "player_off": {
       "message": "Der Player ist aus oder antwortet nicht. Schalte ihn zuerst ein."
+    },
+    "unreported_command": {
+      "message": "Dein Player führt den Befehl {command} nicht auf, daher wurde er nicht gesendet. Du kannst ihn in den Optionen des Players unter „Erweitert“ zulassen."
     },
     "unknown_command": {
       "message": "Unbekannter Fernbedienungsbefehl: {command}"
