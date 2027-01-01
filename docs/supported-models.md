@@ -19,6 +19,8 @@ Most Sony Blu-ray players from the same generations as the ones below work or sh
 
 ## Your model is not listed
 
-Run the [test tool](testing.md) and open an issue with its report. It takes about 10 minutes and is the fastest way to get a model added. If you own an X800 (non-M2), better support than other players have is likely possible, so a report from one is especially welcome.
+It probably will work with this integration in some capacity. Test the integration and make an issue with if it works, and what does/doesn't.
+
+If it doesn't work, is missing features, or only works in limited mode: run the [test tool](testing.md) and open an issue with its report. It takes about 10 minutes and is the fastest way to get a model added. If you own an X800 (non-M2), better support than other players have is likely possible, so a report from one is especially welcome.
 
 Using this with a player that is not listed? Please [open an issue](https://github.com/Ramb404/Sony-BluRay-HomeAssistant/issues/new/choose) with the model number and whether it works.
